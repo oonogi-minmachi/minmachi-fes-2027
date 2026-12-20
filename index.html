@@ -117,19 +117,20 @@ const AREAS = [
       {            type:"stairs",label:"階段",       x:210, y:-26, w:72,  h:36 },
       { id:"1f-c", type:"room",  label:"廊下（仮）", x:210, y:10,  w:103, h:170 },
       {            type:"plain", label:"受付",       x:210, y:180, w:103, h:36 },
-      {            type:"plain", label:"土間",       x:313, y:136, w:67,  h:110 },
+      {            type:"plain", label:"",           x:313, y:136, w:67,  h:110 },
       {            type:"wc",    label:"トイレ",     x:313, y:246, w:67,  h:41 },
       {            type:"plain", label:"くつばこ",   x:10,  y:216, w:24,  h:71, vertical:true },
-      {            type:"plain", label:"玄関",       x:34,  y:216, w:279, h:71, door:true, doorX:145 }
+      {            type:"plain", label:"玄関（土間）", x:34,  y:216, w:279, h:71, door:true, doorX:145 }
     ]
   },
   {
     id: "2f", tab: "2階", viewBox: "0 -34 360 294",
     shapes: [
       { id:"2f-a", type:"room",  label:"部屋C（和室）", x:10,  y:10,  w:200, h:115 },
-      { id:"2f-b", type:"room",  label:"部屋D（畳の大広間）", x:10,  y:125, w:200, h:125 },
+      { id:"2f-b", type:"room",  label:"部屋D（畳の大広間）", x:10,  y:125, w:298, h:125 },
       {            type:"stairs",label:"階段",       x:210, y:-26, w:72,  h:36 },
-      {            type:"plain", label:"",           points:"210,10 350,10 350,149 308,149 308,250 210,250" },
+      {            type:"plain", label:"",           x:210, y:10,  w:140, h:115 },
+      {            type:"plain", label:"",           x:308, y:125, w:42,  h:24 },
       {            type:"wc",    label:"トイレ",     x:308, y:149, w:42,  h:101, vertical:true }
     ]
   },
