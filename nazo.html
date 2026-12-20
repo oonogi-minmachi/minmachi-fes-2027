@@ -211,6 +211,7 @@ const DEMO = true;   // 本番では false にすると、下の「デモ用」�
 
 <div class="pop" id="pop" role="dialog" aria-modal="true"><div class="box" id="pop-box"></div></div>
 
+<script src="js/inapp.js?v=1"></script>
 <script src="js/log.js?v=7"></script>
 <script src="js/qrscan.js?v=4"></script>
 <script>
@@ -395,7 +396,7 @@ if (DEMO){
 MinmachiLog.mountNote($("#lognote"));
 render();
 const q = new URLSearchParams(location.search).get("p");
-if (q){
+if (q && !MinmachiInApp.leaving){
   history.replaceState(null, "", location.pathname);
   arrive(q.trim().toLowerCase());
 }
