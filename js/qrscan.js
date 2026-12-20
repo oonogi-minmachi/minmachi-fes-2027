@@ -19,11 +19,14 @@
   .qs .qs-help.show{display:block}
   .qs .qs-help b{display:block;font-size:16px;margin-bottom:6px}
   .qs .qs-help p{margin:0 0 8px}
-  .qs .qs-bottom{padding:10px 14px 18px;display:grid;gap:8px}
+  .qs .qs-bottom{padding:10px 14px 18px;display:none;gap:8px}
+  .qs .qs-bottom.show{display:grid}
+  .qs .qs-howto{margin:0;font-size:13px;line-height:1.6;color:#f3e2da;text-align:center}
+  .qs .qs-tip{font-size:13px;color:#ffe2d6}
   .qs .qs-photo{font:inherit;font-weight:700;font-size:15px;color:#55260f;background:#ffe2d6;border:none;border-radius:999px;padding:11px;cursor:pointer;width:100%}
   .qs input[type=file]{display:none}`;
 
-  let root, video, msg, help, view, fileIn, stream = null, timer = 0, detector = null, onDone = null, busy = false;
+  let root, video, msg, help, view, fileIn, bottom, started = 0, tipShown = false, stream = null, timer = 0, detector = null, onDone = null, busy = false;
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
@@ -39,7 +42,8 @@
       `<div class="qs-view"><video playsinline muted autoplay></video><div class="qs-frame"></div></div>` +
       `<div class="qs-help"></div>` +
       `<p class="qs-msg">QRコードをうつしてください（四角は目安です）</p>` +
-      `<div class="qs-bottom"><button class="qs-photo" type="button">写真をとって読む</button>` +
+      `<div class="qs-bottom"><p class="qs-howto">押すとカメラが開きます。QRコードを大きめに写してシャッターを押し、「写真を使用」を押すと自動で読みとります。</p>` +
+      `<button class="qs-photo" type="button">写真をとって読む</button>` +
       `<input type="file" accept="image/*" capture="environment"></div>`;
     document.body.appendChild(root);
     video = root.querySelector("video");
@@ -47,6 +51,7 @@
     help = root.querySelector(".qs-help");
     view = root.querySelector(".qs-view");
     fileIn = root.querySelector("input[type=file]");
+    bottom = root.querySelector(".qs-bottom");
     root.querySelector(".qs-x").addEventListener("click", close);
     root.querySelector(".qs-photo").addEventListener("click", () => fileIn.click());
     fileIn.addEventListener("change", readPhoto);
@@ -111,12 +116,13 @@
     msg.style.display = "none";
     help.innerHTML =
       `<b>${title}</b>` +
-      `<p>下の「写真をとって読む」で、QRコードを写真にとると読みとれます。</p>` +
+      `<p>かわりに、下の「写真をとって読む」が使えます。</p>` +
       `<p>スマホのカメラアプリでQRコードを読みとっても大丈夫です。</p>` +
       `<p>ページの中でカメラを使うには、カメラを許可してください。<br>` +
       `iPhone：画面の「ぁあ」か「設定」から、このサイトのカメラを「許可」<br>` +
       `Android：アドレスバーの左のマークから「権限」→「カメラ」を許可</p>`;
     help.classList.add("show");
+    bottom.classList.add("show");
   }
 
   async function open(cb){
@@ -124,6 +130,7 @@
     onDone = cb;
     busy = false;
     view.style.display = ""; msg.style.display = ""; help.classList.remove("show");
+    bottom.classList.remove("show"); msg.classList.remove("qs-tip"); tipShown = false;
     msg.textContent = "カメラを起動しています…";
     root.classList.add("show");
     try { await getDetector(); } catch(e){ /* 読みとり部品が読めなくても写真は試せる */ }
@@ -146,6 +153,7 @@
     } catch(e){}
     try { await video.play(); } catch(e){}
     msg.textContent = "QRコードをうつしてください（四角は目安です）";
+    started = Date.now();
     tick();
   }
 
@@ -158,6 +166,12 @@
       busy = false;
       if (text){ finish(text); return; }
     }
+    if (!tipShown && Date.now() - started > 7000){
+      tipShown = true;
+      msg.classList.add("qs-tip");
+      msg.textContent = "読みとれないときは、QRコードに少し近づける・明るいところで・スマホを止めて、を試してください。それでもだめなら下の「写真をとって読む」へ。";
+      bottom.classList.add("show");
+    }
     timer = setTimeout(tick, 60);
   }
 
@@ -167,7 +181,7 @@
     if (!f) return;
     stopStream();
     view.style.display = "none"; help.classList.remove("show");
-    msg.style.display = ""; msg.textContent = "写真を読みとっています…";
+    msg.style.display = ""; msg.classList.remove("qs-tip"); msg.textContent = "写真を読みとっています…";
     try {
       await getDetector();
       const url = URL.createObjectURL(f);
@@ -177,7 +191,9 @@
       URL.revokeObjectURL(url);
       if (text){ finish(text); return; }
     } catch(e){}
-    msg.textContent = "読みとれませんでした。QRコードが大きくはっきり写るように、もう一度とってください。";
+    msg.classList.add("qs-tip");
+    msg.textContent = "読みとれませんでした。QRコードが画面の半分くらいの大きさになるように近づいて、明るいところでもう一度とってください。";
+    bottom.classList.add("show");
   }
 
   function stopStream(){
