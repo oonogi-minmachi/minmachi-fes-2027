@@ -56,7 +56,8 @@
   .how{margin-top:18px;font-size:13px;color:var(--ink2);background:#fff;border-radius:14px;padding:12px 14px}
   .how p{margin:0 0 6px}
   .how p:last-child{margin:0}
-  .maplink{display:block;margin:16px 0 0;text-align:center;font-weight:700;color:var(--ink);background:#fff;
+  .links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  .links a{display:block;text-align:center;font-weight:700;color:var(--ink);background:#fff;
     border:2px solid var(--line);border-radius:999px;padding:10px;text-decoration:none}
 
   .demo{margin-top:28px;border-top:2px dotted var(--line);padding-top:14px;font-size:13px;color:var(--ink2)}
@@ -135,7 +136,7 @@ const DEMO = true;         // 本番では false にすると、下の「デモ�
     <p>LINEなど別のアプリで読みとると、スタンプが別々にたまります。いつも同じ読みとり方で。</p>
   </div>
 
-  <a class="maplink" href="./">会場マップを見る</a>
+  <div class="links"><a href="./">会場マップ</a><a href="nazo.html">謎解き（お試し）</a></div>
 
   <section class="demo" id="demo" hidden>
     <h2>デモ用（試作だけのボタン）</h2>
