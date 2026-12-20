@@ -26,6 +26,9 @@
   header .date{font-weight:700;font-size:15px;letter-spacing:.02em}
   header h1{margin:4px 0 0;font-size:24px;letter-spacing:.06em;line-height:1.2}
 
+  .sitenav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 0;padding:4px;background:#fff;border:2px solid var(--line);border-radius:999px}
+  .sitenav a{display:flex;align-items:center;justify-content:center;padding:7px 2px;border-radius:999px;font-weight:700;font-size:15px;line-height:1.3;color:var(--ink);text-decoration:none;text-align:center}
+  .sitenav a[aria-current="page"]{background:var(--pink-d);color:#fff}
   .notice{margin:14px 0 0;padding:10px 12px;border:2px dashed var(--pink-d);border-radius:12px;
     background:#fff;font-size:13px;color:var(--ink2)}
   .notice b{color:var(--ink)}
@@ -84,9 +87,6 @@
   .how{margin-top:18px;font-size:13px;color:var(--ink2);background:#fff;border-radius:14px;padding:12px 14px}
   .how p{margin:0 0 6px}
   .how p:last-child{margin:0}
-  .links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-  .links a{display:block;text-align:center;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:10px;text-decoration:none}
-
   .demo{margin-top:28px;border-top:2px dotted var(--line);padding-top:14px;font-size:13px;color:var(--ink2)}
   .demo h2{font-size:14px;margin:0 0 8px}
   .demo .btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -166,6 +166,12 @@ const DEMO = true;   // 本番では false にすると、下の「デモ用」�
     </div>
   </header>
 
+  <nav class="sitenav" aria-label="ページの切りかえ">
+    <a href="./">会場マップ</a>
+    <a href="stamp.html">スタンプラリー</a>
+    <a href="nazo.html" aria-current="page">謎解き</a>
+  </nav>
+
   <p class="notice"><b>試作のページです。</b>問題・場所・答えは、しくみを見せるための仮のサンプルです。</p>
 
   <h2 class="sec">どっちで遊ぶ？</h2>
@@ -180,7 +186,7 @@ const DEMO = true;   // 本番では false にすると、下の「デモ用」�
       <div class="row"><input id="final-in" autocomplete="off" placeholder="ここに答え"><button id="final-go">こたえる</button></div>
       <div class="msg" id="final-msg"></div>
     </div>
-    <div class="clear" id="clear"><b>クリア！</b>答えは「<span id="clear-ans"></span>」。おつかれさまでした！</div>
+    <div class="clear" id="clear"><b>クリア！</b>答えは「<span id="clear-ans"></span>」。おつかれさまでした！<div id="recv" hidden></div></div>
   </section>
 
   <button class="scan" id="scan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>カメラでQRを読みとる</button>
@@ -189,12 +195,12 @@ const DEMO = true;   // 本番では false にすると、下の「デモ用」�
   <div class="points" id="points"></div>
 
   <div class="how">
+    <p id="lognote" hidden></p>
     <p>会場のあちこちにあるQRコードを、「カメラでQRを読みとる」で読みとると問題が出ます。スマホのカメラアプリで読みとっても大丈夫です。</p>
     <p>正解すると文字が1つもらえます。全部集めたら、最後の答えを入れてね。</p>
     <p>記録はこのスマホの中に残ります。登録やログインはいりません。</p>
   </div>
 
-  <div class="links"><a href="./">会場マップ</a><a href="stamp.html">スタンプラリー</a></div>
 
   <section class="demo" id="demo" hidden>
     <h2>デモ用（試作だけのボタン）</h2>
@@ -205,6 +211,7 @@ const DEMO = true;   // 本番では false にすると、下の「デモ用」�
 
 <div class="pop" id="pop" role="dialog" aria-modal="true"><div class="box" id="pop-box"></div></div>
 
+<script src="js/log.js"></script>
 <script src="js/qrscan.js"></script>
 <script>
 const KEY = "minmachi-fes-2027-nazo";
@@ -248,6 +255,7 @@ function render(){
   $("#final").classList.toggle("show", all && !st.clear);
   $("#final-q").textContent = st.level === "hard" ? FINAL.hard : FINAL.easy;
   $("#clear").classList.toggle("show", st.clear);
+  if (st.clear) MinmachiLog.mountReceive($("#recv"), "謎解き", DEMO);
   $("#clear-ans").textContent = FINAL.answer;
   // ポイント一覧
   $("#points").innerHTML = POINTS.map(p => {
@@ -297,7 +305,10 @@ function answer(code, ans, btn){
     const r = $("#res"); r.textContent = "ちがうみたい。もう一回！"; r.className = "res ng";
     return;
   }
-  if (!st.solved.includes(code)) st.solved.push(code);
+  if (!st.solved.includes(code)){
+    st.solved.push(code);
+    MinmachiLog.send({ game:"謎解き", kind:"正解", no:p.no, name:p.place, level:LEVEL_NAME[st.level] }, DEMO);
+  }
   save(st); render();
   const left = POINTS.filter(x => !st.solved.includes(x.code)).length;
   openPop(`<div class="center"><h3>正解！</h3><p>文字をゲットしたよ</p><div class="gotbig">${esc(p.letter)}</div>` +
@@ -342,7 +353,7 @@ document.addEventListener("click", e => {
   if (!t) return;
   if (t.dataset.lv) setLevel(t.dataset.lv);
   else if (t.id === "chg"){
-    if (confirm("版をかえると、それまでの記録が消えます。かえますか？")){ save({}); render(); }
+    if (confirm("版をかえると、それまでの記録が消えます。かえますか？")){ save({}); MinmachiLog.clearReceived("謎解き"); MinmachiLog.renewDevice(); render(); }
   }
   else if (t.dataset.ans !== undefined) answer(t.dataset.code, t.dataset.ans, t);
   else if (t.dataset.close !== undefined) closePop();
@@ -353,6 +364,7 @@ $("#final-go").addEventListener("click", () => {
   const st = load();
   if (norm($("#final-in").value) === norm(FINAL.answer)){
     st.clear = true; save(st); render();
+    MinmachiLog.send({ game:"謎解き", kind:"クリア", level:LEVEL_NAME[st.level] }, DEMO);
     openPop(`<div class="center"><h3>クリア！</h3><p>答えは「${esc(FINAL.answer)}」。<br>おつかれさまでした！</p></div><button class="close" data-close>とじる</button>`);
     confetti();
   } else {
@@ -376,10 +388,11 @@ if (DEMO){
   $("#demo-btns").innerHTML = POINTS.map(p => `<button data-demo="${p.code}">${p.no}のQRを読む</button>`).join("");
   $("#demo-btns").addEventListener("click", e => { const c = e.target.dataset.demo; if (c) arrive(c); });
   $("#reset").addEventListener("click", () => {
-    if (confirm("このスマホの謎解きの記録をぜんぶ消しますか？")){ save({}); render(); }
+    if (confirm("このスマホの謎解きの記録をぜんぶ消しますか？")){ save({}); MinmachiLog.clearReceived("謎解き"); MinmachiLog.renewDevice(); render(); }
   });
 }
 
+MinmachiLog.mountNote($("#lognote"));
 render();
 const q = new URLSearchParams(location.search).get("p");
 if (q){

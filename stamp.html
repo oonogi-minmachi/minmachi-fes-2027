@@ -25,6 +25,9 @@
   header .date{font-weight:700;font-size:15px;letter-spacing:.02em}
   header h1{margin:4px 0 0;font-size:24px;letter-spacing:.06em;line-height:1.2}
 
+  .sitenav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 0;padding:4px;background:#fff;border:2px solid var(--line);border-radius:999px}
+  .sitenav a{display:flex;align-items:center;justify-content:center;padding:7px 2px;border-radius:999px;font-weight:700;font-size:15px;line-height:1.3;color:var(--ink);text-decoration:none;text-align:center}
+  .sitenav a[aria-current="page"]{background:var(--pink-d);color:#fff}
   .notice{margin:14px 0 0;padding:10px 12px;border:2px dashed var(--pink-d);border-radius:12px;
     background:#fff;font-size:13px;color:var(--ink2)}
   .notice b{color:var(--ink)}
@@ -59,10 +62,6 @@
   .how{margin-top:18px;font-size:13px;color:var(--ink2);background:#fff;border-radius:14px;padding:12px 14px}
   .how p{margin:0 0 6px}
   .how p:last-child{margin:0}
-  .links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-  .links a{display:block;text-align:center;font-weight:700;color:var(--ink);background:#fff;
-    border:2px solid var(--line);border-radius:999px;padding:10px;text-decoration:none}
-
   .demo{margin-top:28px;border-top:2px dotted var(--line);padding-top:14px;font-size:13px;color:var(--ink2)}
   .demo h2{font-size:14px;margin:0 0 8px}
   .demo .btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -126,6 +125,12 @@ const DEMO = true;         // 本番では false にすると、下の「デモ�
     </div>
   </header>
 
+  <nav class="sitenav" aria-label="ページの切りかえ">
+    <a href="./">会場マップ</a>
+    <a href="stamp.html" aria-current="page">スタンプラリー</a>
+    <a href="nazo.html">謎解き</a>
+  </nav>
+
   <p class="notice"><b>試作のページです。</b>ブースの名前はまだ仮のものです。</p>
 
   <div class="progress">
@@ -137,17 +142,17 @@ const DEMO = true;         // 本番では false にすると、下の「デモ�
   <button class="scan" id="scan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>カメラでQRを読みとる</button>
 
   <section class="card">
-    <div class="done" id="done"><b>全部あつまりました！</b>まわってくれて、ありがとう！</div>
+    <div class="done" id="done"><b>全部あつまりました！</b>まわってくれて、ありがとう！<div id="recv" hidden></div></div>
     <div class="grid" id="grid"></div>
   </section>
 
   <div class="how">
+    <p id="lognote" hidden></p>
     <p>各ブースにあるQRコードを、上の「カメラでQRを読みとる」で読みとるとスタンプが押されます。</p>
     <p>スマホのカメラアプリで読みとっても押せます。LINEなど別のアプリで読むとスタンプが別々にたまるので、このページのボタンで読むのがおすすめです。</p>
     <p>スタンプはこのスマホの中に残ります。登録やログインはいりません。</p>
   </div>
 
-  <div class="links"><a href="./">会場マップ</a><a href="nazo.html">謎解き（お試し）</a></div>
 
   <section class="demo" id="demo" hidden>
     <h2>デモ用（試作だけのボタン）</h2>
@@ -166,6 +171,7 @@ const DEMO = true;         // 本番では false にすると、下の「デモ�
   </div>
 </div>
 
+<script src="js/log.js"></script>
 <script src="js/qrscan.js"></script>
 <script>
 const KEY = "minmachi-fes-2027-stamps";
@@ -187,6 +193,7 @@ function render(){
   $("#total").textContent = BOOTHS.length;
   $("#bar").style.width = (n / BOOTHS.length * 100) + "%";
   $("#done").classList.toggle("show", n === BOOTHS.length);
+  if (n === BOOTHS.length) MinmachiLog.mountReceive($("#recv"), "スタンプラリー", DEMO);
   $("#grid").innerHTML = BOOTHS.map(b => {
     const on = got.includes(b.code);
     return `<div class="slot${on ? " on" : ""}"><div class="circle">${on ? hanko(b) : b.no}</div>` +
@@ -233,9 +240,11 @@ function stamp(code){
   }
   got.push(code);
   save(got);
+  MinmachiLog.send({ game:"スタンプラリー", kind:"スタンプ", no:b.no, name:b.title }, DEMO);
   render();
   const left = BOOTHS.filter(x => !got.includes(x.code)).length;
   if (left === 0){
+    MinmachiLog.send({ game:"スタンプラリー", kind:"コンプリート" }, DEMO);
     showPop(b, "全部あつまりました！", b.title, "ぜんぶのブースをまわりました。ありがとう！", true);
     confetti();
   } else {
@@ -261,10 +270,11 @@ if (DEMO){
   $("#demo-btns").innerHTML = BOOTHS.map(b => `<button data-code="${b.code}">${b.no}を押す</button>`).join("");
   $("#demo-btns").addEventListener("click", e => { const c = e.target.dataset.code; if (c) stamp(c); });
   $("#reset").addEventListener("click", () => {
-    if (confirm("このスマホのスタンプをぜんぶ消しますか？")){ save([]); render(); }
+    if (confirm("このスマホのスタンプをぜんぶ消しますか？")){ save([]); MinmachiLog.clearReceived("スタンプラリー"); MinmachiLog.renewDevice(); render(); }
   });
 }
 
+MinmachiLog.mountNote($("#lognote"));
 render();
 const q = new URLSearchParams(location.search).get("s");
 if (q){
