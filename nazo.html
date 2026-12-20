@@ -65,6 +65,9 @@
   .clear.show{display:block}
   .clear b{display:block;font-size:22px}
 
+  .scan{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:14px 0 0;font:inherit;font-weight:700;font-size:18px;
+    color:#fff;background:var(--ink);border:none;border-radius:999px;padding:14px;cursor:pointer;box-shadow:0 3px 0 rgba(85,38,15,.25)}
+  .scan svg{width:24px;height:24px;flex:none}
   /* ポイント一覧 */
   .points{display:grid;gap:10px}
   .pt{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;width:100%;text-align:left;color:var(--ink)}
@@ -180,11 +183,13 @@ const DEMO = true;   // 本番では false にすると、下の「デモ用」�
     <div class="clear" id="clear"><b>クリア！</b>答えは「<span id="clear-ans"></span>」。おつかれさまでした！</div>
   </section>
 
+  <button class="scan" id="scan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>カメラでQRを読みとる</button>
+
   <h2 class="sec">謎のポイント</h2>
   <div class="points" id="points"></div>
 
   <div class="how">
-    <p>会場のあちこちにあるQRコードを、スマホのカメラで読みとると問題が出ます。</p>
+    <p>会場のあちこちにあるQRコードを、「カメラでQRを読みとる」で読みとると問題が出ます。スマホのカメラアプリで読みとっても大丈夫です。</p>
     <p>正解すると文字が1つもらえます。全部集めたら、最後の答えを入れてね。</p>
     <p>記録はこのスマホの中に残ります。登録やログインはいりません。</p>
   </div>
@@ -200,6 +205,7 @@ const DEMO = true;   // 本番では false にすると、下の「デモ用」�
 
 <div class="pop" id="pop" role="dialog" aria-modal="true"><div class="box" id="pop-box"></div></div>
 
+<script src="js/qrscan.js"></script>
 <script>
 const KEY = "minmachi-fes-2027-nazo";
 const $ = s => document.querySelector(s);
@@ -354,6 +360,16 @@ $("#final-go").addEventListener("click", () => {
   }
 });
 $("#final-in").addEventListener("keydown", e => { if (e.key === "Enter") $("#final-go").click(); });
+
+function onScan(text){
+  const r = QRScan.parse(text, "p");
+  if (!r.other && r.page === "nazo.html" && r.code){ arrive(r.code); return; }
+  if (!r.other && r.page === "stamp.html"){ location.href = r.url; return; }
+  const raw = String(text).trim().toLowerCase();
+  if (POINTS.some(p => p.code === raw)){ arrive(raw); return; }
+  openPop(`<div class="center"><h3>読みとれませんでした</h3><p>このQRコードは、この謎解きのものではないようです。</p></div><button class="close" data-close>とじる</button>`);
+}
+$("#scan").addEventListener("click", () => QRScan.open(onScan));
 
 if (DEMO){
   $("#demo").hidden = false;
