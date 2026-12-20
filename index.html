@@ -139,8 +139,7 @@ const AREAS = [
       { id:"1f-z1", label:"知図展エリア",     x:18,  y:42,  w:184, h:110 },
       { id:"1f-z2", label:"活動展示",         x:18,  y:158, w:88,  h:84 },
       { id:"1f-z3", label:"写真展",           x:114, y:158, w:88,  h:84 },
-      { id:"1f-z4", label:"駄菓子屋",         x:18,  y:248, w:88,  h:84 },
-      { id:"1f-z5", label:"おにぎり",       x:114, y:248, w:88,  h:84 }
+      { id:"1f-z4", label:"駄菓子屋",         x:18,  y:248, w:184, h:84 }
     ]
   },
   {
@@ -161,7 +160,8 @@ const AREAS = [
     zones: [
       { id:"soto-a", label:"コーンホール", fair:true, points:"255,132 291,132 269,290 233,290", lx:296, ly:170, anchor:"start" },
       { id:"soto-b", label:"野菜販売",     fair:true, points:"231,300 267,300 245,458 209,458", lx:256, ly:430, anchor:"start" },
-      { id:"soto-c", label:"がらくた市",   fair:true, points:"30,318 174,318 166,388 58,388",  lx:44,  ly:334, anchor:"start" }
+      { id:"soto-c", label:"がらくた市",   fair:true, points:"30,318 100,318 100,388 58,388",  lx:38,  ly:334, anchor:"start" },
+      { id:"soto-d", label:"おにぎり",     fair:true, points:"108,318 174,318 166,388 108,388", lx:114, ly:334, anchor:"start" }
     ]
   }
 ];
@@ -175,12 +175,12 @@ const EVENTS = [
   { no:3,  area:"1f",   room:"1f-z2", color:"c2", title:"みんまちプロジェクトの展示", sub:"プロジェクトの思いや活動の紹介", time:"", host:"", kari:true },
   { no:4,  area:"1f",   room:"1f-z3", color:"c5", title:"写真展", sub:"", time:"", host:"ゆーだいさん", kari:true },
   { no:5,  area:"1f",   room:"1f-z4", color:"c7", title:"みんまち駄菓子屋さん", sub:"", time:"", host:"", kari:true },
-  { no:6,  area:"1f",   room:"1f-z5", color:"c4", title:"おにぎりとお味噌汁", sub:"", time:"", host:"", kari:true },
-  { no:7,  area:"1f",   room:"1f-c",  color:"c1", title:"謎解き", sub:"親子で回れる。会館の中がメイン", time:"", host:"", kari:true },
-  { no:8,  area:"2f",   room:"2f-a",  color:"c1", title:"むかしあそび体験", sub:"こま・けん玉・お手玉・折り紙・三ツ川カルタ", time:"", host:"大野木学童", kari:true },
-  { no:9,  area:"2f",   room:"2f-b",  color:"c2", title:"ボッチャ体験", sub:"レクチャー会のあと体験会（出入り自由）", time:"13:00〜", host:"大野木学区 老人クラブ", kari:true },
-  { no:10, area:"soto", room:"soto-a", color:"c5", title:"大野木みんまちコーンホール", sub:"", time:"", host:"NPO法人 教員副業コーディネーター まちまち", kari:true },
-  { no:11, area:"soto", room:"soto-c", color:"c7", title:"がらくた市", sub:"子どもがお会計役", time:"", host:"", kari:true },
+  { no:6,  area:"1f",   room:"1f-c",  color:"c1", title:"謎解き", sub:"親子で回れる。会館の中がメイン", time:"", host:"", kari:true },
+  { no:7,  area:"2f",   room:"2f-a",  color:"c1", title:"むかしあそび体験", sub:"こま・けん玉・お手玉・折り紙・三ツ川カルタ", time:"", host:"大野木学童", kari:true },
+  { no:8,  area:"2f",   room:"2f-b",  color:"c2", title:"ボッチャ体験", sub:"レクチャー会のあと体験会（出入り自由）", time:"13:00〜", host:"大野木学区 老人クラブ", kari:true },
+  { no:9,  area:"soto", room:"soto-a", color:"c5", title:"大野木みんまちコーンホール", sub:"", time:"", host:"NPO法人 教員副業コーディネーター まちまち", kari:true },
+  { no:10, area:"soto", room:"soto-c", color:"c7", title:"がらくた市", sub:"子どもがお会計役", time:"", host:"", kari:true },
+  { no:11, area:"soto", room:"soto-d", color:"c4", title:"おにぎりとお味噌汁", sub:"", time:"", host:"", kari:true },
   { no:12, area:"soto", room:"soto-b", color:"c6", title:"野菜販売", sub:"", time:"", host:"グリーンズ大野木", kari:true }
 ];
 /* ===================================================================== */
@@ -337,7 +337,7 @@ function drawOutdoor(svg) {
   for (let y = L.top + 18; y < L.bot; y += 18) lot.appendChild(el("line", { x1:ll(y), y1:y, x2:ll(y) + 34, y2:y - 14 }));
   for (let y = R.top + 22; y < R.bot; y += 18) lot.appendChild(el("line", { x1:xr(y)+2+R.w, y1:y, x2:xr(y)+14, y2:y - 14 }));
   svg.appendChild(lot);
-  T("rsub", 112, 350, "駐車場");
+  T("rsub", 80, 410, "駐車場");
   T("rsub", xr(340) + 48, 344, "駐車場", "start");
   T("tag-s", xr(214) + 48, 214, "寺子屋 大の木", "start");
   // 塙家の石碑（会館の入口の右）
