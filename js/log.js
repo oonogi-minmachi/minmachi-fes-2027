@@ -118,13 +118,13 @@ const MINMACHI_LOG_URL = "";
       `<div class="px-big">${game === "謎解き" ? "謎解きクリア！" : "全部あつめました！"}<br>景品と交換</div>` +
       `<p class="px-meta">${hhmm(new Date())}　番号 ${escH(device())}</p>` +
       `<div class="px-staff"><p>スタッフの方へ：合言葉を入れて「交換済みにする」</p>` +
-      `<div class="px-row"><input type="text" class="px-pass" placeholder="合言葉" autocomplete="off" autocapitalize="off" inputmode="numeric">` +
+      `<div class="px-row"><input type="text" class="px-pass" placeholder="合言葉" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">` +
       `<button type="button" class="px-go">交換済みにする</button></div><p class="px-msg"></p></div>`;
     px.classList.add("show");
     const pass = px.querySelector(".px-pass"), go = px.querySelector(".px-go"), msg = px.querySelector(".px-msg");
     pass.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
     go.addEventListener("click", async () => {
-      const v = pass.value.trim();
+      const v = pass.value.normalize("NFKC").trim();   // 全角で入っても半角に直す
       if (!v){ msg.textContent = "合言葉を入れてください"; return; }
       go.disabled = true; msg.textContent = "";
       if (!enabled){   // デモ：このスマホの中だけ
