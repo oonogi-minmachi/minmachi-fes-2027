@@ -63,53 +63,107 @@ const MINMACHI_LOG_URL = "";
   }
 
 
-  /* ---------- 受け取り確認の部品（全部集めた画面に置く） ---------- */
+  /* ---------- 景品交換の部品（全部集めた画面に置く） ----------
+     記録の受け口URLが空のあいだは、このスマホの中だけで「交換済み」にする（デモ用の合言葉は DEMO_PASS）。
+     URLを入れたあとは、合言葉の確認と二重交換のチェックをスプレッドシート側で行う。 */
+  const DEMO_PASS = "0117";
   const RV_KEY = g => "minmachi-fes-2027-recv-" + g;
   const RV_CSS = `
-  .rv{margin-top:12px;border-top:2px dotted rgba(85,38,15,.25);padding-top:10px}
-  .rv button{font:inherit;font-weight:700;font-size:14px;color:#55260f;background:#fff;border:2px solid #c98f88;border-radius:999px;padding:7px 14px;cursor:pointer}
-  .rv .rv-row{display:flex;gap:6px;justify-content:center;margin-top:8px}
-  .rv input{font:inherit;font-size:16px;min-width:0;flex:1;max-width:200px;padding:6px 10px;border:2px solid #55260f;border-radius:10px;color:#55260f}
-  .rv .rv-go{background:#55260f;color:#fff;border-color:#55260f}
-  .rv .rv-msg{margin:8px 0 0;font-size:14px;font-weight:700}
-  .rv .rv-msg.ng{color:#b5536a}
-  .rv .rv-ok{display:inline-block;margin:0;font-weight:700;font-size:16px;background:#fff;border:2px solid #3f8f72;color:#3f8f72;border-radius:12px;padding:6px 14px}`;
-  let rvCss = false;
+  .rv{margin-top:12px}
+  .rv-open{font:inherit;font-weight:700;font-size:17px;color:#fff;background:#55260f;border:none;border-radius:999px;padding:11px 22px;cursor:pointer}
+  .rv-ok{display:inline-block;margin:0;font-weight:700;font-size:16px;background:#fff;border:2px solid #3f8f72;color:#3f8f72;border-radius:12px;padding:6px 14px}
+  .px{position:fixed;inset:0;z-index:45;background:#fbf6f2;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;text-align:center;color:#55260f;overflow:auto}
+  .px.show{display:flex}
+  .px .px-card{width:100%;max-width:380px;background:#fff;border:4px solid #c98f88;border-radius:26px;padding:22px 18px}
+  .px .px-for{font-size:14px;font-weight:700;color:#7a5240;margin:0}
+  .px .px-game{font-size:20px;font-weight:700;margin:6px 0 0}
+  .px .px-big{font-size:34px;font-weight:700;line-height:1.3;margin:10px 0 6px}
+  .px .px-meta{font-size:13px;color:#7a5240;margin:0}
+  .px .px-staff{margin-top:18px;border-top:2px dotted #d9c7bd;padding-top:14px}
+  .px .px-staff p{margin:0 0 8px;font-size:14px;font-weight:700}
+  .px .px-row{display:flex;gap:6px;justify-content:center}
+  .px input{font:inherit;font-size:18px;min-width:0;flex:1;max-width:170px;padding:8px 10px;border:2px solid #55260f;border-radius:12px;color:#55260f;text-align:center}
+  .px .px-go{font:inherit;font-weight:700;font-size:15px;color:#fff;background:#55260f;border:none;border-radius:12px;padding:0 14px;cursor:pointer}
+  .px .px-msg{margin:10px 0 0;min-height:1.4em;font-size:14px;font-weight:700;color:#b5536a}
+  .px .px-done{display:inline-block;margin:6px 0 4px;font-size:40px;font-weight:700;color:#fff;background:#3f8f72;border-radius:18px;padding:6px 22px}
+  .px .px-close{margin-top:16px;font:inherit;font-weight:700;font-size:15px;color:#55260f;background:#fff;border:2px solid #d9c7bd;border-radius:999px;padding:9px 26px;cursor:pointer}`;
+  let rvCss = false, px = null;
   const hhmm = d => { const t = new Date(d); return isNaN(t) ? "" : String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"); };
+  const escH = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 
-  function mountReceive(el, game, test){
-    if (!el) return;
-    if (!enabled){ el.innerHTML = ""; el.hidden = true; return; }
-    el.hidden = false;
-    if (!rvCss){ const st = document.createElement("style"); st.textContent = RV_CSS; document.head.appendChild(st); rvCss = true; }
-    el.classList.add("rv");
+  function css(){ if (!rvCss){ const st = document.createElement("style"); st.textContent = RV_CSS; document.head.appendChild(st); rvCss = true; } }
+
+  function showDone(game, at){
+    px.querySelector(".px-card").innerHTML =
+      `<p class="px-for">${escH(game)}</p><div class="px-done">交換済み</div>` +
+      `<p class="px-meta">${hhmm(at)} に交換しました　番号 ${escH(device())}</p>`;
+  }
+
+  function openExchange(game, test, onChange){
+    css();
+    if (!px){
+      px = document.createElement("div");
+      px.className = "px";
+      px.setAttribute("role", "dialog");
+      px.setAttribute("aria-modal", "true");
+      document.body.appendChild(px);
+    }
+    px.innerHTML = `<div class="px-card"></div><button type="button" class="px-close">とじる</button>`;
+    px.querySelector(".px-close").addEventListener("click", () => { px.classList.remove("show"); onChange(); });
     const done = get(RV_KEY(game));
-    if (done){ el.innerHTML = `<p class="rv-ok">受け取り済み（${hhmm(done)}）</p>`; return; }
-    el.innerHTML =
-      `<button type="button" class="rv-open">受け取り（スタッフが押します）</button>` +
-      `<div class="rv-form" hidden><div class="rv-row"><input type="password" class="rv-pass" placeholder="スタッフの合言葉" autocomplete="off">` +
-      `<button type="button" class="rv-go">受け取り済みにする</button></div></div><p class="rv-msg"></p>`;
-    const msg = el.querySelector(".rv-msg"), form = el.querySelector(".rv-form"), pass = el.querySelector(".rv-pass"), go = el.querySelector(".rv-go");
-    el.querySelector(".rv-open").addEventListener("click", e => { e.target.hidden = true; form.hidden = false; pass.focus(); });
+    if (done){ showDone(game, done); px.classList.add("show"); return; }
+    px.querySelector(".px-card").innerHTML =
+      `<p class="px-for">この画面をスタッフに見せてください</p>` +
+      `<p class="px-game">${escH(game)}</p>` +
+      `<div class="px-big">全部あつめました！<br>景品と交換</div>` +
+      `<p class="px-meta">${hhmm(new Date())}　番号 ${escH(device())}</p>` +
+      `<div class="px-staff"><p>スタッフの方へ：合言葉を入れて「交換済みにする」</p>` +
+      `<div class="px-row"><input type="password" class="px-pass" placeholder="合言葉" autocomplete="off" inputmode="text">` +
+      `<button type="button" class="px-go">交換済みにする</button></div><p class="px-msg"></p></div>`;
+    px.classList.add("show");
+    const pass = px.querySelector(".px-pass"), go = px.querySelector(".px-go"), msg = px.querySelector(".px-msg");
     pass.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
     go.addEventListener("click", async () => {
-      if (!pass.value.trim()){ msg.className = "rv-msg ng"; msg.textContent = "合言葉を入れてください"; return; }
-      go.disabled = true; msg.className = "rv-msg"; msg.textContent = "確認しています…";
+      const v = pass.value.trim();
+      if (!v){ msg.textContent = "合言葉を入れてください"; return; }
+      go.disabled = true; msg.textContent = "";
+      if (!enabled){   // デモ：このスマホの中だけ
+        if (v !== DEMO_PASS){ msg.textContent = "合言葉がちがいます"; go.disabled = false; return; }
+        const at = new Date().toISOString(); set(RV_KEY(game), at); showDone(game, at); return;
+      }
+      msg.style.color = "#7a5240"; msg.textContent = "確認しています…";
       try {
-        const r = await receive(game, pass.value.trim(), test);
-        if (r && r.ok){ set(RV_KEY(game), new Date().toISOString()); mountReceive(el, game, test); return; }
-        msg.className = "rv-msg ng";
+        const r = await receive(game, v, test);
+        msg.style.color = "";
+        if (r && r.ok){ const at = new Date().toISOString(); set(RV_KEY(game), at); showDone(game, at); return; }
         if (r && r.reason === "already"){
-          set(RV_KEY(game), new Date().toISOString());
-          msg.textContent = `このスマホはもう受け取り済みです（${r.at || ""}）`;
-          form.hidden = true;
-        } else if (r && r.reason === "pass") msg.textContent = "合言葉がちがいます";
-        else msg.textContent = "うまく記録できませんでした。もう一度おしてください";
+          const at = new Date(); set(RV_KEY(game), at.toISOString());
+          px.querySelector(".px-card").innerHTML =
+            `<p class="px-for">${escH(game)}</p><div class="px-done">交換済み</div>` +
+            `<p class="px-meta">この番号は ${escH(r.at || "")} にもう交換しています</p>`;
+          return;
+        }
+        msg.textContent = r && r.reason === "pass" ? "合言葉がちがいます" : "うまく記録できませんでした。もう一度おしてください";
       } catch(e){
-        msg.className = "rv-msg ng"; msg.textContent = "送れませんでした。電波のいいところでもう一度おしてください";
+        msg.style.color = ""; msg.textContent = "送れませんでした。電波のいいところでもう一度おしてください";
       }
       go.disabled = false;
     });
+  }
+
+  function mountReceive(el, game, test){
+    if (!el) return;
+    css();
+    el.hidden = false;
+    el.classList.add("rv");
+    const done = get(RV_KEY(game));
+    const redraw = () => mountReceive(el, game, test);
+    if (done){
+      el.innerHTML = `<button type="button" class="rv-ok">景品交換済み（${hhmm(done)}）</button>`;
+    } else {
+      el.innerHTML = `<button type="button" class="rv-open">景品と交換する</button>`;
+    }
+    el.querySelector("button").addEventListener("click", () => openExchange(game, test, redraw));
   }
   function clearReceived(game){ try { localStorage.removeItem(RV_KEY(game)); } catch(e){} }
   function mountNote(el){ if (el && enabled){ el.hidden = false; el.textContent = "人数を数えるため、個人がわからない形で記録します（名前や連絡先はとりません）。"; } }
