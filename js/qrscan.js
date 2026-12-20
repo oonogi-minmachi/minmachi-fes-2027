@@ -12,8 +12,8 @@
   .qs .qs-x{font:inherit;font-weight:700;font-size:15px;color:#55260f;background:#fff;border:none;border-radius:999px;padding:6px 16px;cursor:pointer}
   .qs .qs-view{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
   .qs video{width:100%;height:100%;object-fit:cover;display:block}
-  .qs .qs-frame{position:absolute;left:50%;top:50%;width:64vmin;height:64vmin;max-width:300px;max-height:300px;transform:translate(-50%,-50%);
-    border:4px solid #fff;border-radius:22px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+  .qs .qs-frame{position:absolute;left:50%;top:50%;width:70vmin;height:70vmin;max-width:340px;max-height:340px;transform:translate(-50%,-50%);
+    border:3px dashed rgba(255,255,255,.85);border-radius:22px;pointer-events:none}
   .qs .qs-msg{padding:12px 16px 4px;font-size:14px;text-align:center;line-height:1.6}
   .qs .qs-help{display:none;padding:16px;font-size:14px;line-height:1.7;background:#fff;color:#55260f;margin:12px;border-radius:16px}
   .qs .qs-help.show{display:block}
@@ -38,7 +38,7 @@
       `<div class="qs-top"><b>QRコードを読みとる</b><button class="qs-x" type="button">やめる</button></div>` +
       `<div class="qs-view"><video playsinline muted autoplay></video><div class="qs-frame"></div></div>` +
       `<div class="qs-help"></div>` +
-      `<p class="qs-msg">四角の中にQRコードをうつしてください</p>` +
+      `<p class="qs-msg">QRコードをうつしてください（四角は目安です）</p>` +
       `<div class="qs-bottom"><button class="qs-photo" type="button">写真をとって読む</button>` +
       `<input type="file" accept="image/*" capture="environment"></div>`;
     document.body.appendChild(root);
@@ -75,18 +75,35 @@
     return detector;
   }
 
-  // 画像（video / img）から読む。読めたら文字、読めなければ null
-  async function decode(src, w, h){
+  // 画像の一部（sx,sy,sw,sh）を max px までに縮めて jsQR で読む
+  function jsqrPart(src, sx, sy, sw, sh, max, invert){
+    const scale = Math.min(1, max / Math.max(sw, sh));
+    canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale);
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const r = window.jsQR(img.data, img.width, img.height, { inversionAttempts: invert ? "attemptBoth" : "dontInvert" });
+    return r && r.data ? r.data : null;
+  }
+
+  // 画像（video / img）から読む。読めたら文字、読めなければ null。
+  // 枠の中だけでなく画面全体を見る。小さく写ったQRのために、真ん中を切り出して大きいまま見る回も交互に入れる
+  let round = 0;
+  async function decode(src, w, h, photo){
     if (detector){
       try { const r = await detector.detect(src); if (r && r.length) return r[0].rawValue; } catch(e){}
-      return null;
+      if (!photo) return null;
     }
-    const scale = Math.min(1, 640 / Math.max(w, h));
-    canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
-    ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
-    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const r = window.jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });
-    return r && r.data ? r.data : null;
+    if (!window.jsQR){ try { await loadJsQR(); } catch(e){ return null; } }
+    const m = Math.min(w, h);
+    if (photo){
+      return jsqrPart(src, 0, 0, w, h, 1000, true)
+          || jsqrPart(src, (w - m * .6) / 2, (h - m * .6) / 2, m * .6, m * .6, 1000, true)
+          || jsqrPart(src, 0, 0, w, h, 600, true);
+    }
+    round++;
+    if (round % 3 === 0) return jsqrPart(src, 0, 0, w, h, 900, false);                                        // 全体
+    if (round % 3 === 1) return jsqrPart(src, (w - m * .7) / 2, (h - m * .7) / 2, m * .7, m * .7, 800, false); // 真ん中（大きめ）
+    return jsqrPart(src, (w - m * .45) / 2, (h - m * .45) / 2, m * .45, m * .45, 700, false);                // 真ん中（遠くのQR用）
   }
 
   function showHelp(title){
@@ -114,7 +131,7 @@
       showHelp("このページではカメラを起動できませんでした"); return;
     }
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     } catch(e){
       stream = null;
       if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) showHelp("カメラが許可されていません");
@@ -123,8 +140,12 @@
     }
     if (!root.classList.contains("show")){ stopStream(); return; }
     video.srcObject = stream;
+    try {   // ピントを合わせつづける（できる端末だけ）
+      const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
+      if (cap.focusMode && cap.focusMode.includes("continuous")) tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
+    } catch(e){}
     try { await video.play(); } catch(e){}
-    msg.textContent = "四角の中にQRコードをうつしてください";
+    msg.textContent = "QRコードをうつしてください（四角は目安です）";
     tick();
   }
 
@@ -137,7 +158,7 @@
       busy = false;
       if (text){ finish(text); return; }
     }
-    timer = setTimeout(tick, 180);
+    timer = setTimeout(tick, 60);
   }
 
   async function readPhoto(){
@@ -152,7 +173,7 @@
       const url = URL.createObjectURL(f);
       const img = new Image();
       await new Promise((ok, ng) => { img.onload = ok; img.onerror = ng; img.src = url; });
-      const text = await decode(img, img.naturalWidth, img.naturalHeight);
+      const text = await decode(img, img.naturalWidth, img.naturalHeight, true);
       URL.revokeObjectURL(url);
       if (text){ finish(text); return; }
     } catch(e){}
