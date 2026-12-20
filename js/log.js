@@ -3,7 +3,7 @@
    Apps Script をウェブアプリとして公開したら、そのURLを下の "" の中に貼ってください。
    "" のままなら何も記録せず、ページは今まで通り動きます。
    ===================================================================== */
-const MINMACHI_LOG_URL = "";
+const MINMACHI_LOG_URL = "https://script.google.com/macros/s/AKfycbxzJK9SAdC3MwpD97S9E0R5pSMz0uNs0w-uVCFMMI0NkzPxVUnZystBF35g4J109DkL/exec";
 /* ===================================================================== */
 
 /* 記録するのは「どのブースか・いつか・スマホごとのランダムな番号」だけ。
