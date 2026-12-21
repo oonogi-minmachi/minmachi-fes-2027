@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="みんまちフェス">
+<title>大野木みんまちフェス！ スタンプラリー（試作）</title>
+<style>
+  :root{
+    --bg:#fbf6f2; --paper:#fff; --ink:#55260f; --ink2:#7a5240; --line:#d9c7bd;
+    --pink:#e4b8b3; --pink-d:#c98f88; --room:#fdf3ee; --room-on:#ffe2d6;
+    --c1:#f2a77e; --c2:#7fb8e0; --c3:#ef8fa6; --c4:#efc84a; --c5:#c99ad0; --c6:#7fc4a8; --c7:#f08f6b;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans",sans-serif;
+    line-height:1.6;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
+
+  header{background:var(--pink);border-radius:0 0 28px 28px;padding:18px 18px 16px;margin:0 -14px;
+    display:flex;align-items:center;gap:14px}
+  header img{width:96px;height:auto;flex:none}
+  header .h-txt{flex:1;min-width:0}
+  header .date{font-weight:700;font-size:15px;letter-spacing:.02em}
+  header h1{margin:4px 0 0;font-size:24px;letter-spacing:.06em;line-height:1.2}
+
+  .sitenav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 0;padding:4px;background:#fff;border:2px solid var(--line);border-radius:999px}
+  .sitenav a{display:flex;align-items:center;justify-content:center;padding:7px 2px;border-radius:999px;font-weight:700;font-size:15px;line-height:1.3;color:var(--ink);text-decoration:none;text-align:center}
+  .sitenav a[aria-current="page"]{background:var(--pink-d);color:#fff}
+  .notice{margin:14px 0 0;padding:10px 12px;border:2px dashed var(--pink-d);border-radius:12px;
+    background:#fff;font-size:13px;color:var(--ink2)}
+  .notice b{color:var(--ink)}
+
+  .progress{margin:18px 2px 8px;display:flex;align-items:baseline;justify-content:space-between}
+  .progress .lbl{font-weight:700;font-size:16px}
+  .progress .cnt{font-weight:700;font-size:15px}
+  .progress .cnt b{font-size:26px}
+  .bar{height:10px;border-radius:999px;background:#fff;border:2px solid var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--pink-d);border-radius:999px;transition:width .5s}
+
+  .scan{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:14px 0 0;font:inherit;font-weight:700;font-size:18px;
+    color:#fff;background:var(--ink);border:none;border-radius:999px;padding:14px;cursor:pointer;box-shadow:0 3px 0 rgba(85,38,15,.25)}
+  .scan svg{width:24px;height:24px;flex:none}
+  .card{margin-top:14px;background:var(--paper);border-radius:18px;padding:18px 12px 14px;box-shadow:0 1px 0 var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px}
+  .slot{text-align:center}
+  .circle{width:84px;height:84px;margin:0 auto;border-radius:50%;border:3px dashed var(--line);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:30px;color:var(--line);position:relative}
+  .slot.on .circle{border:none;color:#fff}
+  .hanko{width:84px;height:84px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#fff;transform:rotate(-12deg);box-shadow:inset 0 0 0 4px rgba(255,255,255,.55)}
+  .hanko .n{font-size:13px;line-height:1}
+  .hanko .s{font-size:28px;line-height:1.1;letter-spacing:.05em}
+  .slot .t{font-size:12px;line-height:1.35;margin-top:6px;color:var(--ink2);min-height:2.7em}
+  .slot.on .t{color:var(--ink);font-weight:700}
+
+  .done{display:none;margin:0 0 14px;padding:12px;border-radius:14px;background:var(--room-on);text-align:center}
+  .done.show{display:block}
+  .done b{display:block;font-size:20px}
+
+  .how{margin-top:18px;font-size:13px;color:var(--ink2);background:#fff;border-radius:14px;padding:12px 14px}
+  .how p{margin:0 0 6px}
+  .how p:last-child{margin:0}
+  .demo{margin-top:28px;border-top:2px dotted var(--line);padding-top:14px;font-size:13px;color:var(--ink2)}
+  .demo h2{font-size:14px;margin:0 0 8px}
+  .demo .btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .demo button{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);
+    border-radius:999px;padding:6px 12px;cursor:pointer}
+  .demo button.reset{border-color:var(--pink-d)}
+
+  /* スタンプを押したときの画面 */
+  .pop{position:fixed;inset:0;z-index:20;background:rgba(85,38,15,.45);display:none;align-items:center;justify-content:center;padding:20px}
+  .pop.show{display:flex}
+  .pop .box{background:#fff;border-radius:22px;padding:24px 20px 18px;width:100%;max-width:340px;text-align:center}
+  .pop .big{width:150px;height:150px;margin:6px auto 14px}
+  .pop .big .hanko{width:150px;height:150px;box-shadow:inset 0 0 0 7px rgba(255,255,255,.55)}
+  .pop .big .hanko .n{font-size:20px}
+  .pop .big .hanko .s{font-size:50px}
+  .pop.anim .big .hanko{animation:press .45s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes press{0%{transform:scale(2.2) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(-12deg);opacity:1}}
+  .pop h2{margin:0;font-size:22px}
+  .pop .what{margin:4px 0 0;font-weight:700}
+  .pop .rest{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+  .pop button{font:inherit;font-weight:700;font-size:16px;color:#fff;background:var(--ink);border:none;border-radius:999px;
+    padding:10px 0;width:100%;margin-top:16px;cursor:pointer}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+  .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.4s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<script>
+/* =====================================================================
+   ブースの一覧。会場マップ（index.html）の EVENTS と同じ並びにしています（中身は仮）。
+   code … QRコードに入れる合言葉（stamp.html?s=合言葉 で開くとスタンプが押される）。
+          番号ではなく合言葉にしているのは、URLを書きかえて押せないようにするため。
+   color は c1〜c7 のどれか。
+   ===================================================================== */
+const BOOTHS = [
+  { no:1, code:"vrvn", color:"c3", title:"大野木学区 みんま知図展" },
+  { no:2, code:"i5jc", color:"c6", title:"知図を囲んでおしゃべり" },
+  { no:3, code:"6fw6", color:"c2", title:"みんまちプロジェクトの展示" },
+  { no:4, code:"mme9", color:"c5", title:"写真展" },
+  { no:5, code:"tv2k", color:"c7", title:"みんまち駄菓子屋さん" },
+  { no:6, code:"n9hj", color:"c4", title:"おにぎりとお味噌汁" },
+  { no:7, code:"39q4", color:"c1", title:"謎解き" },
+  { no:8, code:"56fm", color:"c1", title:"むかしあそび体験" },
+  { no:9, code:"zbiw", color:"c2", title:"ボッチャ体験" },
+  { no:10, code:"zigx", color:"c5", title:"大野木みんまちコーンホール" },
+  { no:11, code:"vjy8", color:"c7", title:"がらくた市" },
+  { no:12, code:"axjn", color:"c6", title:"野菜販売" }
+];
+const STAMP_MARK = "済";   // スタンプの真ん中の字
+const DEMO = true;         // 本番では false にすると、下の「デモ用」ボタンが消える
+/* ===================================================================== */
+</script>
+
+<div class="wrap">
+  <header>
+    <img src="img/logo.png" alt="大野木みんまちフェス！">
+    <div class="h-txt">
+      <div class="date">2027年1月17日（日）</div>
+      <h1>スタンプラリー</h1>
+    </div>
+  </header>
+
+  <nav class="sitenav" aria-label="ページの切りかえ">
+    <a href="./">会場マップ</a>
+    <a href="stamp.html" aria-current="page">スタンプラリー</a>
+    <a href="nazo.html">謎解き</a>
+  </nav>
+
+  <p class="notice"><b>試作のページです。</b>ブースの名前はまだ仮のものです。</p>
+
+  <div class="progress">
+    <span class="lbl">あつめたスタンプ</span>
+    <span class="cnt"><b id="cnt">0</b> / <span id="total">0</span></span>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+
+  <button class="scan" id="scan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>カメラでQRを読みとる</button>
+
+  <section class="card">
+    <div class="done" id="done"><b>全部あつまりました！</b>まわってくれて、ありがとう！<div id="recv" hidden></div></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <div class="how">
+    <p id="lognote" hidden></p>
+    <p>各ブースにあるQRコードを、上の「カメラでQRを読みとる」で読みとるとスタンプが押されます。</p>
+    <p>スマホのカメラアプリで読みとっても押せます。LINEなど別のアプリで読むとスタンプが別々にたまるので、このページのボタンで読むのがおすすめです。</p>
+    <p>スタンプはこのスマホの中に残ります。登録やログインはいりません。</p>
+  </div>
+
+
+  <section class="demo" id="demo" hidden>
+    <h2>デモ用（試作だけのボタン）</h2>
+    <div class="btns" id="demo-btns"></div>
+    <button class="reset" id="reset">スタンプをぜんぶ消す</button>
+  </section>
+</div>
+
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-h">
+  <div class="box">
+    <div class="big" id="pop-stamp"></div>
+    <h2 id="pop-h"></h2>
+    <p class="what" id="pop-what"></p>
+    <p class="rest" id="pop-rest"></p>
+    <button id="pop-close">とじる</button>
+  </div>
+</div>
+
+<script src="js/inapp.js?v=1"></script>
+<script src="js/log.js?v=7"></script>
+<script src="js/qrscan.js?v=4"></script>
+<script>
+const KEY = "minmachi-fes-2027-stamps";
+const $ = s => document.querySelector(s);
+const color = c => getComputedStyle(document.documentElement).getPropertyValue("--" + c).trim() || "#c98f88";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+function load(){
+  try { const a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function save(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} }
+const hanko = b => `<div class="hanko" style="background:${color(b.color)}"><span class="n">${b.no}</span><span class="s">${STAMP_MARK}</span></div>`;
+
+function render(){
+  const got = load();
+  const n = BOOTHS.filter(b => got.includes(b.code)).length;
+  $("#cnt").textContent = n;
+  $("#total").textContent = BOOTHS.length;
+  $("#bar").style.width = (n / BOOTHS.length * 100) + "%";
+  $("#done").classList.toggle("show", n === BOOTHS.length);
+  if (n === BOOTHS.length) MinmachiLog.mountReceive($("#recv"), "スタンプラリー", DEMO);
+  $("#grid").innerHTML = BOOTHS.map(b => {
+    const on = got.includes(b.code);
+    return `<div class="slot${on ? " on" : ""}"><div class="circle">${on ? hanko(b) : b.no}</div>` +
+           `<div class="t">${esc(b.title)}</div></div>`;
+  }).join("");
+}
+
+function confetti(){
+  const box = document.createElement("div");
+  box.className = "confetti";
+  const cs = ["c1","c2","c3","c4","c5","c6"].map(color);
+  for (let i = 0; i < 60; i++){
+    const p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.background = cs[i % cs.length];
+    p.style.animationDelay = Math.random() * .8 + "s";
+    p.style.animationDuration = 1.8 + Math.random() * 1.2 + "s";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 4000);
+}
+
+function showPop(b, title, what, rest, fresh){
+  $("#pop-stamp").innerHTML = b ? hanko(b) : "";
+  $("#pop-stamp").style.display = b ? "" : "none";
+  $("#pop-h").textContent = title;
+  $("#pop-what").textContent = what;
+  $("#pop-rest").textContent = rest;
+  const pop = $("#pop");
+  pop.classList.remove("anim");
+  void pop.offsetWidth;
+  if (fresh) pop.classList.add("anim");
+  pop.classList.add("show");
+}
+
+function stamp(code){
+  const b = BOOTHS.find(x => x.code === code);
+  if (!b){ showPop(null, "読みとれませんでした", "このQRコードは、このスタンプラリーのものではないようです。", "", false); return; }
+  const got = load();
+  if (got.includes(code)){
+    showPop(b, "もう押してあります", b.title, "", false);
+    return;
+  }
+  got.push(code);
+  save(got);
+  MinmachiLog.send({ game:"スタンプラリー", kind:"スタンプ", no:b.no, name:b.title }, DEMO);
+  render();
+  const left = BOOTHS.filter(x => !got.includes(x.code)).length;
+  if (left === 0){
+    MinmachiLog.send({ game:"スタンプラリー", kind:"コンプリート" }, DEMO);
+    showPop(b, "全部あつまりました！", b.title, "ぜんぶのブースをまわりました。ありがとう！", true);
+    confetti();
+  } else {
+    showPop(b, "スタンプゲット！", b.title, `あと ${left} こ`, true);
+  }
+}
+
+$("#pop-close").addEventListener("click", () => $("#pop").classList.remove("show"));
+$("#pop").addEventListener("click", e => { if (e.target.id === "pop") $("#pop").classList.remove("show"); });
+
+function onScan(text){
+  const r = QRScan.parse(text, "s");
+  if (!r.other && r.page === "stamp.html" && r.code){ stamp(r.code); return; }
+  if (!r.other && r.page === "nazo.html"){ location.href = r.url; return; }
+  const raw = String(text).trim().toLowerCase();
+  if (BOOTHS.some(b => b.code === raw)){ stamp(raw); return; }
+  showPop(null, "読みとれませんでした", "このQRコードは、このスタンプラリーのものではないようです。", "", false);
+}
+$("#scan").addEventListener("click", () => QRScan.open(onScan));
+
+if (DEMO){
+  $("#demo").hidden = false;
+  $("#demo-btns").innerHTML = BOOTHS.map(b => `<button data-code="${b.code}">${b.no}を押す</button>`).join("");
+  $("#demo-btns").addEventListener("click", e => { const c = e.target.dataset.code; if (c) stamp(c); });
+  $("#reset").addEventListener("click", () => {
+    if (confirm("このスマホのスタンプをぜんぶ消しますか？")){ save([]); MinmachiLog.clearReceived("スタンプラリー"); MinmachiLog.renewDevice(); render(); }
+  });
+}
+
+MinmachiLog.mountNote($("#lognote"));
+render();
+const q = new URLSearchParams(location.search).get("s");
+if (q && !MinmachiInApp.leaving){
+  history.replaceState(null, "", location.pathname);   // 読みこみ直しても二重に出ないように
+  stamp(q.trim().toLowerCase());
+}
+</script>
+</body>
+</html>

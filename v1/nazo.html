@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="みんまちフェス">
+<title>大野木みんまちフェス！ 謎解き（お試し）</title>
+<style>
+  :root{
+    --bg:#fbf6f2; --paper:#fff; --ink:#55260f; --ink2:#7a5240; --line:#d9c7bd;
+    --pink:#e4b8b3; --pink-d:#c98f88; --room:#fdf3ee; --room-on:#ffe2d6;
+    --c1:#f2a77e; --c2:#7fb8e0; --c3:#ef8fa6; --c4:#efc84a; --c5:#c99ad0; --c6:#7fc4a8; --c7:#f08f6b;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans",sans-serif;
+    line-height:1.6;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
+  button{font:inherit;cursor:pointer}
+
+  header{background:var(--pink);border-radius:0 0 28px 28px;padding:18px 18px 16px;margin:0 -14px;
+    display:flex;align-items:center;gap:14px}
+  header img{width:96px;height:auto;flex:none}
+  header .h-txt{flex:1;min-width:0}
+  header .date{font-weight:700;font-size:15px;letter-spacing:.02em}
+  header h1{margin:4px 0 0;font-size:24px;letter-spacing:.06em;line-height:1.2}
+
+  .sitenav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 0;padding:4px;background:#fff;border:2px solid var(--line);border-radius:999px}
+  .sitenav a{display:flex;align-items:center;justify-content:center;padding:7px 2px;border-radius:999px;font-weight:700;font-size:15px;line-height:1.3;color:var(--ink);text-decoration:none;text-align:center}
+  .sitenav a[aria-current="page"]{background:var(--pink-d);color:#fff}
+  .notice{margin:14px 0 0;padding:10px 12px;border:2px dashed var(--pink-d);border-radius:12px;
+    background:#fff;font-size:13px;color:var(--ink2)}
+  .notice b{color:var(--ink)}
+
+  h2.sec{font-size:16px;margin:22px 2px 8px}
+
+  /* 版えらび */
+  .levels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .levels button{background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 8px;color:var(--ink);text-align:center}
+  .levels button b{display:block;font-size:20px}
+  .levels button span{font-size:12px;color:var(--ink2)}
+  .levels button.easy b{color:#3f8f72}
+  .levels button.hard b{color:#b5536a}
+  .nowlevel{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:10px 14px}
+  .nowlevel b{font-size:17px}
+  .nowlevel button{font-size:13px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 12px}
+
+  /* 文字ボックス */
+  .letters{background:var(--paper);border-radius:18px;padding:16px 12px;box-shadow:0 1px 0 var(--line)}
+  .slots{display:flex;justify-content:center;gap:10px}
+  .slot{width:58px;height:58px;border-radius:12px;border:3px dashed var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:30px;font-weight:700;position:relative;background:#fff}
+  .slot.on{border:3px solid var(--ink);background:var(--room-on)}
+  .slot small{position:absolute;top:-10px;left:-8px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;
+    font-size:12px;display:flex;align-items:center;justify-content:center}
+  .letters .hint{font-size:12px;color:var(--ink2);text-align:center;margin:10px 0 0}
+
+  /* 最後の答え */
+  .final{margin-top:12px;background:var(--room-on);border-radius:16px;padding:14px;display:none}
+  .final.show{display:block}
+  .final p{margin:0 0 8px;font-weight:700}
+  .final .row{display:flex;gap:8px}
+  .final input{flex:1;min-width:0;font:inherit;font-size:20px;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;color:var(--ink)}
+  .final .row button{font-weight:700;font-size:16px;color:#fff;background:var(--ink);border:none;border-radius:12px;padding:0 16px}
+  .final .msg{font-size:14px;margin:8px 0 0;min-height:1.4em;color:#b5536a;font-weight:700}
+  .clear{display:none;margin-top:12px;padding:16px;border-radius:16px;background:#fff;border:3px solid var(--ink);text-align:center}
+  .clear.show{display:block}
+  .clear b{display:block;font-size:22px}
+
+  .scan{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:14px 0 0;font:inherit;font-weight:700;font-size:18px;
+    color:#fff;background:var(--ink);border:none;border-radius:999px;padding:14px;cursor:pointer;box-shadow:0 3px 0 rgba(85,38,15,.25)}
+  .scan svg{width:24px;height:24px;flex:none}
+  /* ポイント一覧 */
+  .points{display:grid;gap:10px}
+  .pt{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;width:100%;text-align:left;color:var(--ink)}
+  .pt .num{width:40px;height:40px;border-radius:50%;color:#fff;font-weight:700;font-size:19px;flex:none;display:flex;align-items:center;justify-content:center}
+  .pt .tx{flex:1;min-width:0}
+  .pt .place{font-weight:700;font-size:16px;line-height:1.35}
+  .pt .st{font-size:13px;color:var(--ink2)}
+  .pt.open{border-color:var(--ink)}
+  .pt.open .st{color:#b5536a;font-weight:700}
+  .pt.solved .st{color:#3f8f72;font-weight:700}
+  .pt .got{width:40px;height:40px;border-radius:10px;background:var(--room-on);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .pt.locked{opacity:.75}
+
+  .how{margin-top:18px;font-size:13px;color:var(--ink2);background:#fff;border-radius:14px;padding:12px 14px}
+  .how p{margin:0 0 6px}
+  .how p:last-child{margin:0}
+  .demo{margin-top:28px;border-top:2px dotted var(--line);padding-top:14px;font-size:13px;color:var(--ink2)}
+  .demo h2{font-size:14px;margin:0 0 8px}
+  .demo .btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .demo button{font-size:13px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 12px}
+  .demo button.reset{border-color:var(--pink-d)}
+
+  /* 問題の画面 */
+  .pop{position:fixed;inset:0;z-index:20;background:rgba(85,38,15,.45);display:none;align-items:center;justify-content:center;padding:16px}
+  .pop.show{display:flex}
+  .pop .box{background:#fff;border-radius:22px;padding:20px 18px 16px;width:100%;max-width:380px;max-height:92vh;overflow:auto}
+  .pop .head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .pop .head .num{width:36px;height:36px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .pop .head b{font-size:17px}
+  .pop .kari{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#b49b8f;border-radius:6px;padding:0 6px;margin-left:4px}
+  .pop .q{font-size:17px;font-weight:700;white-space:pre-line;margin:0 0 12px}
+  .pop .choices{display:grid;gap:8px}
+  .pop .choices button{font-size:17px;font-weight:700;color:var(--ink);background:var(--room);border:2px solid var(--line);border-radius:14px;padding:10px}
+  .pop .choices button.ng{background:#f6e3e3;border-color:#d79a9a;color:#a06060}
+  .pop .res{text-align:center;margin:12px 0 0;min-height:1.4em;font-weight:700}
+  .pop .res.ng{color:#b5536a}
+  .pop .gotbig{width:96px;height:96px;margin:4px auto 8px;border-radius:20px;background:var(--room-on);border:3px solid var(--ink);
+    font-size:54px;font-weight:700;display:flex;align-items:center;justify-content:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes pop{0%{transform:scale(2);opacity:0}100%{transform:scale(1);opacity:1}}
+  .pop .center{text-align:center}
+  .pop .center h3{margin:0;font-size:22px}
+  .pop .close{display:block;width:100%;margin-top:14px;font-weight:700;font-size:16px;color:#fff;background:var(--ink);border:none;border-radius:999px;padding:10px 0}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+  .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.4s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<script>
+/* =====================================================================
+   ここから下（POINTS と FINAL）を書きかえれば、謎解きの中身が変わります。
+   いま入っているのは、しくみを見せるための「仮のサンプル」です。
+
+   POINTS … 謎のポイント。1つにつき1つQRコードを置きます。
+     code   … QRコードに入れる合言葉（nazo.html?p=合言葉 で開くと、そのポイントの問題が出る）
+     place  … ポイントの場所（例：塙家の石碑の前）
+     letter … 正解するともらえる文字。4つ集めると最後の答えになる
+     easy / hard … やさしい版・難しい版の問題
+        q       … 問題文（\n で改行）
+        choices … 答えの候補（ボタンになる）
+        answer  … 正解（choices の中のどれか1つと同じ文字にする）
+   FINAL … 最後の問題。answer に正解（ひらがな・カタカナどちらで入れても正解になる）
+   ===================================================================== */
+const POINTS = [
+  { no:1, code:"qdhc", color:"c3", place:"受付（1階 玄関）", letter:"つ",
+    easy:{ q:"「福昌寺」の「寺」は、どんな建物のことかな？", choices:["お寺","お城","学校"], answer:"お寺" },
+    hard:{ q:"しりとりでつなげよう。\nまんなかに入るのはどれ？\n\nからす → □ → きつね", choices:["すずき","すいか","すもう"], answer:"すずき" } },
+  { no:2, code:"guh8", color:"c4", place:"塙家の石碑の前", letter:"な",
+    easy:{ q:"みんまちフェスの日、1月17日は何曜日？", choices:["土曜日","日曜日","月曜日"], answer:"日曜日" },
+    hard:{ q:"1月17日の「17」。\n1と7をたして、2をかけると？", choices:["14","16","18"], answer:"16" } },
+  { no:3, code:"zm7a", color:"c6", place:"2階 大広間", letter:"が",
+    easy:{ q:"たたみのお部屋に入るとき、まずぬぐものは？", choices:["くつ","ぼうし","てぶくろ"], answer:"くつ" },
+    hard:{ q:"1から10までの数を\nぜんぶたすと、いくつ？", choices:["45","50","55"], answer:"55" } },
+  { no:4, code:"z5wt", color:"c2", place:"本堂の前", letter:"り",
+    easy:{ q:"おしょうがつに食べる、白くてよくのびるものは？", choices:["おもち","おにぎり","おだんご"], answer:"おもち" },
+    hard:{ q:"なぞなぞ。\n上は大水、下は大火事。\nこれなーんだ？", choices:["おふろ","ストーブ","かざん"], answer:"おふろ" } }
+];
+const FINAL = {
+  answer: "つながり",
+  easy: "集めた文字を1から順にならべると、みんまちフェスでいちばん大事なものになるよ。",
+  hard: "集めた文字をならべかえて、みんまちフェスでいちばん大事なものを答えよう。"
+};
+const DEMO = true;   // 本番では false にすると、下の「デモ用」ボタンが消える
+/* ===================================================================== */
+</script>
+
+<div class="wrap">
+  <header>
+    <img src="img/logo.png" alt="大野木みんまちフェス！">
+    <div class="h-txt">
+      <div class="date">2027年1月17日（日）</div>
+      <h1>謎解き（お試し）</h1>
+    </div>
+  </header>
+
+  <nav class="sitenav" aria-label="ページの切りかえ">
+    <a href="./">会場マップ</a>
+    <a href="stamp.html">スタンプラリー</a>
+    <a href="nazo.html" aria-current="page">謎解き</a>
+  </nav>
+
+  <p class="notice"><b>試作のページです。</b>問題・場所・答えは、しくみを見せるための仮のサンプルです。</p>
+
+  <h2 class="sec">どっちで遊ぶ？</h2>
+  <div id="level"></div>
+
+  <h2 class="sec">集めた文字</h2>
+  <section class="letters">
+    <div class="slots" id="slots"></div>
+    <p class="hint" id="slot-hint"></p>
+    <div class="final" id="final">
+      <p id="final-q"></p>
+      <div class="row"><input id="final-in" autocomplete="off" placeholder="ここに答え"><button id="final-go">こたえる</button></div>
+      <div class="msg" id="final-msg"></div>
+    </div>
+    <div class="clear" id="clear"><b>クリア！</b>答えは「<span id="clear-ans"></span>」。おつかれさまでした！<div id="recv" hidden></div></div>
+  </section>
+
+  <button class="scan" id="scan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>カメラでQRを読みとる</button>
+
+  <h2 class="sec">謎のポイント</h2>
+  <div class="points" id="points"></div>
+
+  <div class="how">
+    <p id="lognote" hidden></p>
+    <p>会場のあちこちにあるQRコードを、「カメラでQRを読みとる」で読みとると問題が出ます。スマホのカメラアプリで読みとっても大丈夫です。</p>
+    <p>正解すると文字が1つもらえます。全部集めたら、最後の答えを入れてね。</p>
+    <p>記録はこのスマホの中に残ります。登録やログインはいりません。</p>
+  </div>
+
+
+  <section class="demo" id="demo" hidden>
+    <h2>デモ用（試作だけのボタン）</h2>
+    <div class="btns" id="demo-btns"></div>
+    <button class="reset" id="reset">記録をぜんぶ消す</button>
+  </section>
+</div>
+
+<div class="pop" id="pop" role="dialog" aria-modal="true"><div class="box" id="pop-box"></div></div>
+
+<script src="js/inapp.js?v=1"></script>
+<script src="js/log.js?v=7"></script>
+<script src="js/qrscan.js?v=4"></script>
+<script>
+const KEY = "minmachi-fes-2027-nazo";
+const $ = s => document.querySelector(s);
+const color = c => getComputedStyle(document.documentElement).getPropertyValue("--" + c).trim() || "#c98f88";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const LEVEL_NAME = { easy:"やさしい版", hard:"難しい版" };
+
+/* 記録：{ level, open:[合言葉], solved:[合言葉], clear, pending } */
+function load(){
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return Object.assign({ level:"", open:[], solved:[], clear:false, pending:"" }, o); }
+  catch(e){ return { level:"", open:[], solved:[], clear:false, pending:"" }; }
+}
+function save(st){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+const norm = s => String(s).normalize("NFKC").replace(/[\s　]/g, "")
+  .replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+
+function render(){
+  const st = load();
+  // 版えらび
+  if (!st.level){
+    $("#level").innerHTML =
+      `<div class="levels"><button class="easy" data-lv="easy"><b>やさしい版</b><span>小さい子といっしょに</span></button>` +
+      `<button class="hard" data-lv="hard"><b>難しい版</b><span>おとなも考えこむ</span></button></div>`;
+  } else {
+    $("#level").innerHTML = `<div class="nowlevel"><b>${LEVEL_NAME[st.level]}</b><button id="chg">かえる</button></div>`;
+  }
+  // 文字ボックス（やさしい版は番号順の枠、難しい版は集めた順）
+  const solved = POINTS.filter(p => st.solved.includes(p.code));
+  if (st.level === "hard"){
+    const order = st.solved.map(c => POINTS.find(p => p.code === c)).filter(Boolean);
+    $("#slots").innerHTML = POINTS.map((_, i) => order[i]
+      ? `<div class="slot on">${esc(order[i].letter)}</div>` : `<div class="slot"></div>`).join("");
+    $("#slot-hint").textContent = "集めた順にならんでいます";
+  } else {
+    $("#slots").innerHTML = POINTS.map(p => st.solved.includes(p.code)
+      ? `<div class="slot on"><small>${p.no}</small>${esc(p.letter)}</div>` : `<div class="slot"><small>${p.no}</small></div>`).join("");
+    $("#slot-hint").textContent = `${POINTS.length}文字の言葉になるよ`;
+  }
+  const all = solved.length === POINTS.length;
+  $("#final").classList.toggle("show", all && !st.clear);
+  $("#final-q").textContent = st.level === "hard" ? FINAL.hard : FINAL.easy;
+  $("#clear").classList.toggle("show", st.clear);
+  if (st.clear) MinmachiLog.mountReceive($("#recv"), "謎解き", DEMO);
+  $("#clear-ans").textContent = FINAL.answer;
+  // ポイント一覧
+  $("#points").innerHTML = POINTS.map(p => {
+    const sv = st.solved.includes(p.code), op = st.open.includes(p.code);
+    const cls = sv ? "solved" : op ? "open" : "locked";
+    const s = sv ? "正解！" : op ? "問題に答えよう（タップ）" : "QRコードをさがそう";
+    return `<button class="pt ${cls}" data-code="${p.code}"${!op && !sv ? " disabled" : ""}>` +
+      `<span class="num" style="background:${color(p.color)}">${p.no}</span>` +
+      `<span class="tx"><span class="place">${esc(p.place)}</span><br><span class="st">${s}</span></span>` +
+      (sv ? `<span class="got">${esc(p.letter)}</span>` : "") + `</button>`;
+  }).join("");
+}
+
+function closePop(){ $("#pop").classList.remove("show"); }
+function openPop(html){ $("#pop-box").innerHTML = html; $("#pop").classList.add("show"); }
+
+function showQuestion(code){
+  const st = load();
+  const p = POINTS.find(x => x.code === code);
+  if (!p) return;
+  if (!st.level){
+    st.pending = code; save(st); render();
+    openPop(`<div class="center"><h3>どっちで遊ぶ？</h3><p>先に、やさしい版か難しい版をえらんでね。</p></div>` +
+      `<div class="levels"><button class="easy" data-lv="easy"><b>やさしい版</b><span>小さい子といっしょに</span></button>` +
+      `<button class="hard" data-lv="hard"><b>難しい版</b><span>おとなも考えこむ</span></button></div>`);
+    return;
+  }
+  if (st.solved.includes(code)){
+    openPop(`<div class="center"><h3>もう正解しています</h3><div class="gotbig">${esc(p.letter)}</div><p>${esc(p.place)}</p></div><button class="close" data-close>とじる</button>`);
+    return;
+  }
+  const q = p[st.level];
+  openPop(
+    `<div class="head"><span class="num" style="background:${color(p.color)}">${p.no}</span><b>${esc(p.place)}</b><span class="kari">仮</span></div>` +
+    `<p class="q">${esc(q.q)}</p>` +
+    `<div class="choices">${q.choices.map(c => `<button data-ans="${esc(c)}" data-code="${p.code}">${esc(c)}</button>`).join("")}</div>` +
+    `<p class="res" id="res"></p><button class="close" data-close>あとで答える</button>`);
+}
+
+function answer(code, ans, btn){
+  const st = load();
+  const p = POINTS.find(x => x.code === code);
+  const q = p[st.level];
+  if (ans !== q.answer){
+    btn.classList.add("ng");
+    btn.disabled = true;
+    const r = $("#res"); r.textContent = "ちがうみたい。もう一回！"; r.className = "res ng";
+    return;
+  }
+  if (!st.solved.includes(code)){
+    st.solved.push(code);
+    MinmachiLog.send({ game:"謎解き", kind:"正解", no:p.no, name:p.place, level:LEVEL_NAME[st.level] }, DEMO);
+  }
+  save(st); render();
+  const left = POINTS.filter(x => !st.solved.includes(x.code)).length;
+  openPop(`<div class="center"><h3>正解！</h3><p>文字をゲットしたよ</p><div class="gotbig">${esc(p.letter)}</div>` +
+    `<p>${left ? `あと ${left} か所` : "全部そろった！最後の答えを入れよう"}</p></div><button class="close" data-close>とじる</button>`);
+}
+
+function arrive(code){
+  const st = load();
+  const p = POINTS.find(x => x.code === code);
+  if (!p){ openPop(`<div class="center"><h3>読みとれませんでした</h3><p>このQRコードは、この謎解きのものではないようです。</p></div><button class="close" data-close>とじる</button>`); return; }
+  if (!st.open.includes(code)){ st.open.push(code); save(st); render(); }
+  showQuestion(code);
+}
+
+function setLevel(lv){
+  const st = load();
+  st.level = lv;
+  const pend = st.pending; st.pending = "";
+  save(st); render(); closePop();
+  if (pend) showQuestion(pend);
+}
+
+function confetti(){
+  const box = document.createElement("div");
+  box.className = "confetti";
+  const cs = ["c1","c2","c3","c4","c5","c6"].map(color);
+  for (let i = 0; i < 60; i++){
+    const p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.background = cs[i % cs.length];
+    p.style.animationDelay = Math.random() * .8 + "s";
+    p.style.animationDuration = 1.8 + Math.random() * 1.2 + "s";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 4000);
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (e.target.id === "pop") { closePop(); return; }
+  if (!t) return;
+  if (t.dataset.lv) setLevel(t.dataset.lv);
+  else if (t.id === "chg"){
+    if (confirm("版をかえると、それまでの記録が消えます。かえますか？")){ save({}); MinmachiLog.clearReceived("謎解き"); MinmachiLog.renewDevice(); render(); }
+  }
+  else if (t.dataset.ans !== undefined) answer(t.dataset.code, t.dataset.ans, t);
+  else if (t.dataset.close !== undefined) closePop();
+  else if (t.classList.contains("pt")) showQuestion(t.dataset.code);
+});
+
+$("#final-go").addEventListener("click", () => {
+  const st = load();
+  if (norm($("#final-in").value) === norm(FINAL.answer)){
+    st.clear = true; save(st); render();
+    MinmachiLog.send({ game:"謎解き", kind:"クリア", level:LEVEL_NAME[st.level] }, DEMO);
+    openPop(`<div class="center"><h3>クリア！</h3><p>答えは「${esc(FINAL.answer)}」。<br>おつかれさまでした！</p></div><button class="close" data-close>とじる</button>`);
+    confetti();
+  } else {
+    $("#final-msg").textContent = "ちがうみたい。文字のならびを考えてみよう";
+  }
+});
+$("#final-in").addEventListener("keydown", e => { if (e.key === "Enter") $("#final-go").click(); });
+
+function onScan(text){
+  const r = QRScan.parse(text, "p");
+  if (!r.other && r.page === "nazo.html" && r.code){ arrive(r.code); return; }
+  if (!r.other && r.page === "stamp.html"){ location.href = r.url; return; }
+  const raw = String(text).trim().toLowerCase();
+  if (POINTS.some(p => p.code === raw)){ arrive(raw); return; }
+  openPop(`<div class="center"><h3>読みとれませんでした</h3><p>このQRコードは、この謎解きのものではないようです。</p></div><button class="close" data-close>とじる</button>`);
+}
+$("#scan").addEventListener("click", () => QRScan.open(onScan));
+
+if (DEMO){
+  $("#demo").hidden = false;
+  $("#demo-btns").innerHTML = POINTS.map(p => `<button data-demo="${p.code}">${p.no}のQRを読む</button>`).join("");
+  $("#demo-btns").addEventListener("click", e => { const c = e.target.dataset.demo; if (c) arrive(c); });
+  $("#reset").addEventListener("click", () => {
+    if (confirm("このスマホの謎解きの記録をぜんぶ消しますか？")){ save({}); MinmachiLog.clearReceived("謎解き"); MinmachiLog.renewDevice(); render(); }
+  });
+}
+
+MinmachiLog.mountNote($("#lognote"));
+render();
+const q = new URLSearchParams(location.search).get("p");
+if (q && !MinmachiInApp.leaving){
+  history.replaceState(null, "", location.pathname);
+  arrive(q.trim().toLowerCase());
+}
+</script>
+</body>
+</html>
