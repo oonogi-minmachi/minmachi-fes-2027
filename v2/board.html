@@ -87,7 +87,7 @@ const MAX_LEN = 60;
     </div>
     <button id="send" type="button">送る</button>
     <p class="msg" id="msg"></p>
-    <p class="small">スタッフが見てから、ボードにのります。ニックネームでどうぞ（本名や連絡先は書かないでね）。</p>
+    <p class="small">送るとすぐボードにのります。ニックネームでどうぞ（本名や連絡先は書かないでね）。ふさわしくない一言は、スタッフが消すことがあります。</p>
     <div class="mine" id="mine"></div>
   </section>
 
@@ -111,11 +111,11 @@ function hm(d){ return String(d.getHours()).padStart(2, "0") + ":" + String(d.ge
 let shown = [];
 
 function drawMine(){
-  // 自分が送ったもので、まだボードに出ていないものだけ「確認待ち」として見せる
+  // 自分が送ったもので、まだボードに出ていないものだけ「送信中」として見せる（ふだんはすぐボードに出る）
   const box = $("#mine"); box.innerHTML = "";
   mine().filter(m => !shown.some(s => s.t === m.t)).slice(-3).forEach(m => {
     const d = document.createElement("div");
-    const s = document.createElement("span"); s.textContent = m.at + " に送った（スタッフの確認待ち）";
+    const s = document.createElement("span"); s.textContent = m.at + " に送った（ボードに出るまで少し待ってね）";
     d.append(s, document.createTextNode(m.t));
     box.appendChild(d);
   });
@@ -168,13 +168,15 @@ $("#send").addEventListener("click", async () => {
     if (r && r.ok){
       const a = mine(); a.push({ t: text, at: hm(new Date()) }); try { localStorage.setItem(MINE_KEY, JSON.stringify(a.slice(-10))); } catch(e){}
       $("#text").value = ""; $("#cnt").textContent = "0 / " + MAX_LEN;
-      msg.className = "msg ok"; msg.textContent = "送りました！スタッフが見たら、ボードにのります";
+      msg.className = "msg ok"; msg.textContent = "送りました！ボードにのりました";
       drawMine();
+      MinmachiFeed.poll();
     } else {
       msg.className = "msg ng";
       msg.textContent = r && r.reason === "busy" ? "少し時間をあけて、もう一度送ってください"
         : r && r.reason === "many" ? "このスマホから送れるのは10回までです"
         : r && r.reason === "empty" ? "ひとことを書いてください"
+        : r && r.reason === "ng" ? "その一言はボードに出せません。ことばを変えてね（リンクや電話番号も出せません）"
         : "ボードは準備中です（シートの更新待ち）";
     }
   } catch(e){
