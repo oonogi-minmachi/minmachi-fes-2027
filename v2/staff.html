@@ -86,10 +86,10 @@
     <!-- ひとこと -->
     <section>
       <div class="row" style="margin:0 0 8px"><h2 class="grow" style="margin:0">ひとことボード</h2><button class="btn light" id="reload" type="button" style="padding:5px 14px;font-size:14px">読みなおす</button></div>
-      <p class="sub">なまえなしの一言はすぐボードに出ます。なまえつきや、人・学校の名前らしい言葉が入った一言は「確認待ち」になるので、見て「出す」をおしてください。「かくす」でボードから消えます（30秒ほどで反映）。シートの「表示する」のチェックと同じです。</p>
+      <p class="sub">送られた一言はすぐボードに出ます。「かくす」をおすとボードから消え、「出す」でもどります（30秒ほどで反映）。シートの「表示する」のチェックと同じです。名前の確認待ちをオンにしたときは、確認待ちの一言が「出していない」に入ります。</p>
       <div class="filters" id="filters">
-        <button type="button" data-f="wait" aria-pressed="true">確認待ち</button>
-        <button type="button" data-f="on" aria-pressed="false">出ている</button>
+        <button type="button" data-f="on" aria-pressed="true">出ている</button>
+        <button type="button" data-f="wait" aria-pressed="false">出していない</button>
         <button type="button" data-f="all" aria-pressed="false">ぜんぶ</button>
       </div>
       <div id="list"></div>
@@ -102,7 +102,7 @@
 const $ = s => document.querySelector(s);
 const PASS_KEY = "minmachi-fes-2027-admin";
 const URL_ = (typeof MINMACHI_LOG_URL === "string" ? MINMACHI_LOG_URL : "").trim();
-let pass = "", items = [], filter = "wait", timer = 0;
+let pass = "", items = [], filter = "on", timer = 0;
 $("#mode").textContent = APP_DEMO ? "テスト" : "本番";
 
 async function call(o){
