@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e4b8b3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="みんまちフェス">
 <title>大野木みんまちフェス！ おたのしみ</title>
 <style>
@@ -39,7 +44,8 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=1"></script>
+<script src="js/tabbar.js?v=2"></script>
+<script src="js/log.js?v=7"></script>
 <div class="wrap">
   <header>
     <img src="img/logo.png" alt="大野木みんまちフェス！">
@@ -66,6 +72,23 @@
         <span class="t">デジタルおみくじ</span><br>
         <span class="s">ひとり1回。きょうの運だめし</span>
         <span id="omikuji-done"></span>
+      </span>
+      <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </a>
+    <a class="item" href="board.html">
+      <span class="ico" style="background:#e3eefb">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="5" y="7" width="30" height="24" rx="3" fill="#fff" stroke="#55260f" stroke-width="2"/>
+          <rect x="9" y="11" width="10" height="8" rx="1" fill="#ffe2d6"/>
+          <rect x="21" y="11" width="10" height="8" rx="1" fill="#fff1b8"/>
+          <rect x="9" y="21" width="10" height="6" rx="1" fill="#dff0e8"/>
+          <rect x="21" y="21" width="10" height="6" rx="1" fill="#f1e3f4"/>
+          <path d="M14 31l-2 5M26 31l2 5" stroke="#55260f" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span>
+        <span class="t">ひとことボード</span><br>
+        <span class="s">大野木の好きなところ、きょうの感想をひとこと</span>
       </span>
       <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
     </a>
