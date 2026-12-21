@@ -1,0 +1,16 @@
+{
+  "id": "staff.html",
+  "name": "みんまち管理",
+  "short_name": "みんまち管理",
+  "description": "大野木みんまちフェス スタッフ用（お知らせ・ひとことボード）",
+  "lang": "ja",
+  "start_url": "staff.html",
+  "scope": "staff.html",
+  "display": "standalone",
+  "background_color": "#f6f1ed",
+  "theme_color": "#3f74c0",
+  "icons": [
+    { "src": "img/staff-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/staff-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
