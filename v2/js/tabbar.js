@@ -19,12 +19,18 @@ const APP_DEMO = true;   // 試作のあいだは true（お知らせ・ひと�
   };
   const CSS = `
   @view-transition{navigation:auto}
+  /* ページを切りかえるとき、下のタブは動かさない（前のページの位置から動いて見えないように）。
+     切りかわるのはタブより上の中身だけ */
+  ::view-transition-group(appbar),::view-transition-new(appbar){animation:none}
+  ::view-transition-old(appbar){display:none}
+  html{scrollbar-gutter:stable}
   body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
   header{padding-top:calc(18px + env(safe-area-inset-top)) !important}
   .top{padding-top:calc(14px + env(safe-area-inset-top)) !important}
   .appbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(255,255,255,.96);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #e8d9d0;
-    padding:6px 6px calc(6px + env(safe-area-inset-bottom));view-transition-name:appbar}
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));view-transition-name:appbar;
+    transform:translateZ(0);-webkit-transform:translateZ(0)}
   .appbar ul{list-style:none;margin:0 auto;padding:0;max-width:560px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
   .appbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 3px;border-radius:14px;
     color:#9a7a6b;text-decoration:none;font-weight:700;font-size:11.5px;line-height:1.2;-webkit-tap-highlight-color:transparent}

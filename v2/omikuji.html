@@ -77,11 +77,13 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=2"></script>
+<script src="js/tabbar.js?v=3"></script>
 <script src="js/log.js?v=7"></script>
 <script>
 /* =====================================================================
-   おみくじの中身。ここを書きかえれば内容が変わります。
+   おみくじの中身は、みんまちのシートの「おみくじ」タブから読みます（書きかえると1分ほどで反映）。
+   読めたら一覧をこのスマホに残し、電波が弱いときはそれを使います。
+   一度も読めていないときだけ、下の一覧（シートの最初の中身と同じ）を使います。
    RANK_WEIGHT … それぞれの出やすさ（合計が100でなくてもよい）
    FORTUNES   … no（番号）・rank（運勢）・msg（ひとこと）・items（項目）
    PLAYS / COLORS … ラッキーあそび・ラッキーカラー（引いたときにランダムで1つずつ）
@@ -172,6 +174,31 @@ const DEMO = true;   // 本番では false にすると、下の「もう一度�
 
 <script>
 const KEY = "minmachi-fes-2027-omikuji";
+const LIST_KEY = "minmachi-fes-2027-omikuji-list";
+let DATA = { fortunes: FORTUNES, weights: RANK_WEIGHT, plays: PLAYS, colors: COLORS };
+
+// シートから読んだ一覧をたしかめて使う
+function useList(d){
+  if (!d || !Array.isArray(d.fortunes)) return false;
+  const fs = d.fortunes.filter(f => f && typeof f.rank === "string" && f.rank && typeof f.msg === "string" && f.msg)
+    .map((f, i) => ({ no: Number(f.no) || i + 1, rank: f.rank.slice(0, 8), msg: f.msg.slice(0, 200),
+      items: Object.fromEntries(Object.entries(f.items || {}).filter(([k, v]) => typeof v === "string").slice(0, 8)) }));
+  if (!fs.length) return false;
+  const ok = a => Array.isArray(a) ? a.filter(x => typeof x === "string" && x).map(x => x.slice(0, 20)) : [];
+  DATA = { fortunes: fs, weights: (d.weights && typeof d.weights === "object") ? d.weights : {},
+    plays: ok(d.plays).length ? ok(d.plays) : PLAYS, colors: ok(d.colors).length ? ok(d.colors) : COLORS };
+  return true;
+}
+try { useList(JSON.parse(localStorage.getItem(LIST_KEY) || "null")); } catch(e){}
+(async () => {
+  const url = typeof MINMACHI_LOG_URL === "string" ? MINMACHI_LOG_URL.trim() : "";
+  if (!/^https:\/\//.test(url)) return;
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+    const d = await (await fetch(url + "?type=omikuji", { cache: "no-store", signal: ctl.signal })).json();
+    if (d && d.ok && useList(d)) { try { localStorage.setItem(LIST_KEY, JSON.stringify(d)); } catch(e){} }
+  } catch(e){}
+})();
 const $ = s => document.querySelector(s);
 const KANJI = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十"];
 const numName = n => (KANJI[n] || n) + "番";
@@ -192,18 +219,21 @@ function rand(n){
   return Math.floor(Math.random() * n);
 }
 function pick(){
-  const ranks = Object.keys(RANK_WEIGHT).filter(r => FORTUNES.some(f => f.rank === r));
-  const total = ranks.reduce((s, r) => s + RANK_WEIGHT[r], 0);
+  // 運勢を出やすさで選んでから、その運勢の中から1つ（出やすさが書かれていない運勢は 10 とする）
+  const F = DATA.fortunes, W = r => { const n = Number(DATA.weights[r]); return n > 0 ? Math.round(n) : 10; };
+  const ranks = [...new Set(F.map(f => f.rank))];
+  const total = ranks.reduce((s, r) => s + W(r), 0);
   let x = rand(total), rank = ranks[0];
-  for (const r of ranks){ if (x < RANK_WEIGHT[r]){ rank = r; break; } x -= RANK_WEIGHT[r]; }
-  const list = FORTUNES.filter(f => f.rank === rank);
+  for (const r of ranks){ if (x < W(r)){ rank = r; break; } x -= W(r); }
+  const list = F.filter(f => f.rank === rank);
   const f = list[rand(list.length)];
-  return { no:f.no, rank:f.rank, play:PLAYS[rand(PLAYS.length)], color:COLORS[rand(COLORS.length)], at:new Date().toISOString() };
+  // 引いた中身ごと残す（あとでシートが書きかわっても、引いた結果はかわらない）
+  return { no:f.no, rank:f.rank, msg:f.msg, items:f.items, play:DATA.plays[rand(DATA.plays.length)], color:DATA.colors[rand(DATA.colors.length)], at:new Date().toISOString() };
 }
 function hhmm(iso){ const d = new Date(iso); return isNaN(d) ? "" : `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
 
 function showPaper(r, anim){
-  const f = FORTUNES.find(x => x.no === r.no) || FORTUNES[0];
+  const f = r.msg ? r : (FORTUNES.find(x => x.no === r.no) || FORTUNES[0]);
   $("#p-no").textContent = "第" + numName(f.no);
   $("#p-rank").textContent = f.rank;
   $("#p-msg").textContent = f.msg;
