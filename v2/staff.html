@@ -63,7 +63,7 @@
   <!-- 合言葉 -->
   <section id="login">
     <h2>管理ページの合言葉</h2>
-    <p class="sub">お知らせを送ったり、ひとことボードの一言をかくしたりできます。</p>
+    <p class="sub">お知らせを送ったり、ひとことボードに出す一言を選んだりできます。</p>
     <input id="pass" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="合言葉">
     <div class="row"><button class="btn grow" id="enter" type="button">入る</button></div>
     <p class="msg" id="login-msg"></p>
@@ -86,10 +86,10 @@
     <!-- ひとこと -->
     <section>
       <div class="row" style="margin:0 0 8px"><h2 class="grow" style="margin:0">ひとことボード</h2><button class="btn light" id="reload" type="button" style="padding:5px 14px;font-size:14px">読みなおす</button></div>
-      <p class="sub">送られた一言はすぐボードに出ます。「かくす」をおすと、みんなのボードから消えます（30秒ほどで反映）。シートの「表示する」のチェックと同じです。</p>
+      <p class="sub">なまえなしの一言はすぐボードに出ます。なまえつきや、人・学校の名前らしい言葉が入った一言は「確認待ち」になるので、見て「出す」をおしてください。「かくす」でボードから消えます（30秒ほどで反映）。シートの「表示する」のチェックと同じです。</p>
       <div class="filters" id="filters">
-        <button type="button" data-f="on" aria-pressed="true">出ている</button>
-        <button type="button" data-f="wait" aria-pressed="false">かくした</button>
+        <button type="button" data-f="wait" aria-pressed="true">確認待ち</button>
+        <button type="button" data-f="on" aria-pressed="false">出ている</button>
         <button type="button" data-f="all" aria-pressed="false">ぜんぶ</button>
       </div>
       <div id="list"></div>
@@ -102,7 +102,7 @@
 const $ = s => document.querySelector(s);
 const PASS_KEY = "minmachi-fes-2027-admin";
 const URL_ = (typeof MINMACHI_LOG_URL === "string" ? MINMACHI_LOG_URL : "").trim();
-let pass = "", items = [], filter = "on", timer = 0;
+let pass = "", items = [], filter = "wait", timer = 0;
 $("#mode").textContent = APP_DEMO ? "テスト" : "本番";
 
 async function call(o){
@@ -155,14 +155,15 @@ function drawList(){
     const m = document.createElement("div"); m.className = "m";
     m.textContent = it.at + (it.n ? "　" + it.n : "") + "　";
     if (it.show){ const o = document.createElement("span"); o.className = "on"; o.textContent = "ボードに出ています"; m.appendChild(o); }
+    else if (it.why){ const o = document.createElement("span"); o.style.cssText = "color:#b07a14;font-weight:700"; o.textContent = "確認待ち（" + it.why + "）"; m.appendChild(o); }
     l.append(t, m);
     const b = document.createElement("button"); b.type = "button";
-    b.className = it.show ? "hide" : "show"; b.textContent = it.show ? "かくす" : "もどす";
+    b.className = it.show ? "hide" : "show"; b.textContent = it.show ? "かくす" : "出す";
     b.addEventListener("click", async () => {
       b.disabled = true;
       try {
         const r = await call({ action:"show", row: it.row, show: !it.show });
-        if (r && r.ok){ it.show = !it.show; drawList(); $("#lmsg").className = "msg ok"; $("#lmsg").textContent = it.show ? "ボードにもどしました" : "ボードからかくしました"; }
+        if (r && r.ok){ it.show = !it.show; drawList(); $("#lmsg").className = "msg ok"; $("#lmsg").textContent = it.show ? "ボードに出しました" : "ボードからかくしました"; }
         else { $("#lmsg").className = "msg ng"; $("#lmsg").textContent = why(r); b.disabled = false; }
       } catch(e){ $("#lmsg").className = "msg ng"; $("#lmsg").textContent = "つながりませんでした"; b.disabled = false; }
     });
