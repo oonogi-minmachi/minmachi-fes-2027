@@ -42,6 +42,7 @@
   .draw{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:14px 0 0;font:inherit;font-weight:700;font-size:19px;
     color:#fff;background:var(--shu);border:none;border-radius:999px;padding:15px;cursor:pointer;box-shadow:0 3px 0 rgba(85,38,15,.25)}
   .draw:disabled{opacity:.6}
+  .draw[hidden]{display:none}
   .note{margin:10px 2px 0;font-size:13px;color:var(--ink2);text-align:center}
 
   /* 結果の紙 */
@@ -140,10 +141,10 @@ const DEMO = true;   // 本番では false にすると、下の「もう一度�
         <path d="M28 82 Q75 96 122 82" fill="none" stroke="#e7b45a" stroke-width="5"/>
         <path d="M27 232 Q75 246 123 232" fill="none" stroke="#e7b45a" stroke-width="5"/>
         <rect x="52" y="104" width="46" height="112" rx="4" fill="#fffdf7"/>
-        <text x="75" y="134" font-size="24" font-weight="700" fill="#b5413a" text-anchor="middle">お</text>
-        <text x="75" y="162" font-size="24" font-weight="700" fill="#b5413a" text-anchor="middle">み</text>
-        <text x="75" y="190" font-size="24" font-weight="700" fill="#b5413a" text-anchor="middle">く</text>
-        <text x="75" y="210" font-size="13" font-weight="700" fill="#b5413a" text-anchor="middle">じ</text>
+        <text x="75" y="130" font-size="22" font-weight="700" fill="#b5413a" text-anchor="middle">お</text>
+        <text x="75" y="155" font-size="22" font-weight="700" fill="#b5413a" text-anchor="middle">み</text>
+        <text x="75" y="180" font-size="22" font-weight="700" fill="#b5413a" text-anchor="middle">く</text>
+        <text x="75" y="205" font-size="22" font-weight="700" fill="#b5413a" text-anchor="middle">じ</text>
       </svg>
     </div>
   </div>
