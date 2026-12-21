@@ -170,7 +170,7 @@ $("#send").addEventListener("click", async () => {
       $("#text").value = ""; $("#cnt").textContent = "0 / " + MAX_LEN;
       msg.className = "msg ok"; msg.textContent = r.held ? "送りました！なまえが入っているので、スタッフが見てからボードにのります" : "送りました！ボードにのりました";
       drawMine();
-      MinmachiFeed.poll();
+      setTimeout(MinmachiFeed.poll, 2000);   // シート側の更新を少し待ってから読みなおす
     } else {
       msg.className = "msg ng";
       msg.textContent = r && r.reason === "busy" ? "少し時間をあけて、もう一度送ってください"
