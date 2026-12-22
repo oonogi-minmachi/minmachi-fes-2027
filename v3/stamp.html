@@ -113,8 +113,8 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=79"></script>
-<script src="js/booths.js?v=79"></script>
+<script src="js/tabbar.js?v=80"></script>
+<script src="js/booths.js?v=80"></script>
 <script>
 const DEMO = true;         // 本番では false にすると、下の「デモ用」ボタンが消える
 /* ===================================================================== */
@@ -175,7 +175,7 @@ const DEMO = true;         // 本番では false にすると、下の「デモ�
 </div>
 
 <script src="js/inapp.js?v=1"></script>
-<script src="js/log.js?v=79"></script>
+<script src="js/log.js?v=80"></script>
 <script src="js/qrscan.js?v=4"></script>
 <script>
 const KEY = "minmachi-v3-stamps";
@@ -258,10 +258,10 @@ function stamp(code){
   const left = BOOTHS.filter(x => !got.includes(x.code)).length;
   if (left === 0){
     MinmachiLog.send({ game:"スタンプラリー", kind:"コンプリート" }, DEMO);
-    showPop(b, "全部あつまりました！", b.title, "ぜんぶのブースをまわりました。ありがとう！", true);
+    showPop(b, "全部あつまりました！", b.title, "ぜんぶのブースをまわりました。ありがとう！おみくじが、何度でも引けます。", true);
     confetti();
   } else {
-    showPop(b, "スタンプゲット！", b.title, `あと ${left} こ`, true);
+    showPop(b, "スタンプゲット！", b.title, `あと ${left} こ。おみくじが、もう1回引けます。`, true);
   }
 }
 
