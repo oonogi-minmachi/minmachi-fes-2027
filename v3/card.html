@@ -53,9 +53,9 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=36"></script>
-<script src="js/log.js?v=36"></script>
-<script src="js/booths.js?v=36"></script>
+<script src="js/tabbar.js?v=37"></script>
+<script src="js/log.js?v=37"></script>
+<script src="js/booths.js?v=37"></script>
 <div class="wrap">
   <div class="top"><a class="back" href="extra.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>おたのしみ</a></div>
   <h1>記念カード</h1>
@@ -78,24 +78,26 @@
   <p class="note">カードはこのスマホの中だけで作っています。どこにも送られません。名前や写真を入れる所はありません。</p>
 </div>
 <script src="js/inapp.js?v=1"></script>
-<script src="js/share.js?v=36"></script>
-<script src="js/card.js?v=36"></script>
+<script src="js/share.js?v=37"></script>
+<script src="js/card.js?v=37"></script>
 <script>
 const $ = s => document.querySelector(s);
 const PKEY = "minmachi-v3-card";
 const SAMPLE = {
   stamps: [1, 2, 4, 5, 6, 7, 8, 9, 12].map(n => BOOTHS.find(b => b.no === n)),
+  full: BOOTHS.slice(),
   omikuji: { rank:"大吉", msg:"笑顔がまわりにひろがる日。あなたの「ありがとう」が、まちをあたたかくします。", play:"けん玉", color:"若草色" }
 };
 const mine = { stamps: MY.stamps(), omikuji: MY.omikuji() };
 const have = mine.stamps.length > 0 || !!mine.omikuji;
 let st = { paper:"sakura", seed:1 };
 try { const s = JSON.parse(localStorage.getItem(PKEY) || "null"); if (s && CardArt.PAPERS[s.paper]) st = { paper:s.paper, seed:Number(s.seed) || 1 }; } catch(e){}
-let sample = !have, blob = null, run = 0;
+let sample = have ? 0 : 1, blob = null, run = 0;   // 0:自分のカード 1:見本 2:見本（全部集めた）
+const stampsNow = () => sample === 2 ? SAMPLE.full : (sample ? SAMPLE : mine).stamps;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const logo = new Image(); logo.src = "img/logo.png";
 
-const opt = extra => Object.assign({ paper:st.paper, seed:st.seed, logo, sample }, sample ? SAMPLE : mine, extra);
+const opt = extra => Object.assign({ paper:st.paper, seed:st.seed, logo, sample: !!sample, stamps: stampsNow(), omikuji: (sample ? SAMPLE : mine).omikuji }, extra);
 async function finish(me){
   CardArt.draw($("#cv"), opt());
   const b = await SharePic.blob($("#cv"));
@@ -107,7 +109,7 @@ async function finish(me){
 }
 // 判子を1つずつ、ぽんぽんと押していく
 function press(){
-  const me = ++run, list = (sample ? SAMPLE : mine).stamps;
+  const me = ++run, list = stampsNow();
   $("#img").hidden = true; $("#save").disabled = true; $("#msg").textContent = "";
   if (still || !list.length){ finish(me); return; }
   const t0 = performance.now(), gap = Math.min(170, 1500 / list.length);
@@ -123,10 +125,10 @@ function press(){
 function keep(){ try { localStorage.setItem(PKEY, JSON.stringify(st)); } catch(e){} }
 
 for (const k in CardArt.PAPERS){ const p = CardArt.PAPERS[k], b = document.createElement("button"); b.type = "button"; b.dataset.p = k; b.textContent = p.name; b.style.background = p.out; b.style.color = p.ink; $("#papers").appendChild(b); }
-function marks(){ [...$("#papers").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.p === st.paper)); $("#smp").hidden = !sample || have; $("#view").textContent = sample ? "自分のカードを見る" : "見本を見る"; }
+function marks(){ [...$("#papers").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.p === st.paper)); $("#smp").hidden = !sample || have; $("#view").textContent = ["見本を見る", "全部集めた見本を見る", "自分のカードを見る"][sample]; }
 $("#papers").addEventListener("click", e => { const p = e.target.dataset.p; if (!p) return; st.paper = p; keep(); marks(); $("#img").hidden = true; $("#msg").textContent = ""; finish(++run); });
 $("#mix").addEventListener("click", () => { st.seed = 2 + Math.floor(Math.random() * 9000); keep(); press(); });
-$("#view").addEventListener("click", () => { sample = !sample; marks(); $("#smp").hidden = !sample || have; press(); });
+$("#view").addEventListener("click", () => { sample = (sample + 1) % 3; marks(); $("#smp").hidden = !sample || have; press(); });
 $("#save").addEventListener("click", async () => {
   if (!blob) return;
   const r = await SharePic.go(blob, "minmachi-card.png", "大野木みんまちフェスの記念カード");
