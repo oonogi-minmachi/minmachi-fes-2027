@@ -8,7 +8,11 @@ const APP_TABS = [
   { href:"nazo.html",  label:"謎解き",     icon:"nazo",  pages:["nazo.html"] },
   { href:"extra.html", label:"おたのしみ", icon:"extra", pages:["extra.html", "omikuji.html", "board.html", "tree.html", "card.html"] }
 ];
-const APP_DEMO = true;   // 試作のあいだは true（お知らせ・ひとことボード・管理ページが「テスト」で動く）。本番では false
+/* テスト中か、本番か。全部のページが、この1か所で切りかわる。
+   true  … 「デモ用」ボタン（スタンプ・謎解き・おみくじ）が出て、記録とひとことは「テスト」に入る
+   false … 「デモ用」ボタンが全部消えて、記録とひとことは「本番」に入る
+   切りかえたら、前に開いたスマホにも届くように、各ページと sw.js の「tabbar.js?v=」と、sw.js の VERSION の数字を1つずつ上げる */
+const APP_DEMO = true;
 
 (function(){
   const ICONS = {

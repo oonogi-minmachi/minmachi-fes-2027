@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e4b8b3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="みんまちフェス">
+<title>大野木みんまちフェス！ みんなで育てる木</title>
+<style>
+  :root{--bg:#fbf6f2;--ink:#55260f;--ink2:#7a5240;--line:#d9c7bd;--pink:#e4b8b3;--pink-d:#c98f88;--u:1}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{margin:0;background:#fbf6ea;color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans",sans-serif;
+    line-height:1.5;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  #sky{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+  html{scrollbar-gutter:auto !important}
+  .screen .appbar,.screen .top .back{display:none}
+
+  .hud{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none;z-index:3}
+  .hud > *{pointer-events:auto}
+  .hud .top{display:flex;align-items:center;gap:4px;padding:0 !important}
+  .back{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px}
+  .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .back b{letter-spacing:.04em;font-size:16px;line-height:22px}
+  body:not(.screen) .sign h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* スマホでは、名前を上のもどるボタンに入れて、木の場所を広くとる */
+  .low{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .mid{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
+  .sign{display:inline-block;margin-top:6px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:5px 13px 6px}
+  .sign h1{margin:0;font-size:17px;letter-spacing:.04em;line-height:1.3}
+  .nums{display:flex;gap:12px;font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .nums b{font-size:20px;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:1px}
+  .src{display:block;margin-top:0;font-size:11px;font-weight:700;color:#a4452f}
+  .steps{display:flex;gap:4px;margin:3px 0 1px;align-items:center}
+  .steps span{border:1.5px solid var(--ink);background:#fff;border-radius:999px;width:26px;height:12px;padding:0;overflow:hidden;position:relative}
+    .steps span i{display:block;height:100%;background:var(--pink-d);width:0;transition:width .3s}
+  .next{font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .next b{color:var(--ink);font-size:14px;margin-right:6px}
+  .bump{animation:bump .45s ease-out}
+  @keyframes bump{40%{transform:translateY(-4px);color:#c0453a}}
+  .nums b{display:inline-block}
+  .screen .steps{gap:.8vmin;margin:1vmin 0 .4vmin}.screen .steps span{width:5.4vmin;height:2vmin}
+  .screen .next{font-size:2.3vmin}.screen .next b{font-size:2.8vmin}
+  .screen .hud{padding:3vmin 3vmin 0}
+  .screen .sign{padding:1.6vmin 2.4vmin;border-radius:2.4vmin;margin-top:0}
+  .screen .sign h1{font-size:4.2vmin}
+  .screen .nums{font-size:2.3vmin;gap:2vmin}
+  .screen .nums b{font-size:4.8vmin}
+  .screen .src{font-size:1.9vmin}
+
+  .pad{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));z-index:4;padding:0 12px 10px;max-width:584px;margin:0 auto}
+  /* お知らせの札：ブースの名前、ひとこと、節目は、ぜんぶここに1つずつ出す。大きさは変わらない */
+  .bar{height:72px;margin:0 0 8px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:9px;overflow:hidden;text-align:center;font-weight:700}
+  .bar.big{background:var(--ink);border-color:var(--ink);color:#fff}
+  .bar i{flex:none;width:20px;height:20px;border-radius:50% 0 50% 0}
+  .bar i.f{border-radius:50%} .bar i[hidden]{display:none}
+  .bar div{min-width:0}
+  .bar small{display:block;font-size:11px;line-height:14px;color:var(--ink2)}
+  .bar.big small{color:#f3dcd0}
+  .bar small:empty{display:none}
+  .bar b{display:block;font-size:15px;line-height:22px;overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:balance}
+  .bar.long b{font-size:12.5px;line-height:16px;text-wrap:wrap;word-break:normal}
+  .bar.big b{font-size:20px;line-height:28px}
+  .bar a{color:var(--ink)}
+  .bar.in > *{animation:barin .25s ease-out}
+  @keyframes barin{from{opacity:0;transform:translateY(8px)}}
+  .pad .sub{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
+  .pad .sub button{border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:12px;font-weight:700;padding:6px 0;white-space:nowrap}
+  .pad .sub button[aria-pressed="true"]{background:#fff1b8}
+  .screen .pad .sub{display:none}
+  .screen .bar{height:10.4vmin;margin:0;border-radius:2vmin;gap:1.6vmin}
+  .screen .bar i{width:4vmin;height:4vmin}
+  .screen .bar small{font-size:1.8vmin;line-height:2.2vmin}
+  .screen .bar b,.screen .bar.long b{font-size:3.1vmin;line-height:3.8vmin}
+  .screen .bar.big b{font-size:4.6vmin;line-height:5.6vmin}
+  /* 会場の画面：みんなのひとことが流れる帯。お知らせは、同じ帯に入れかわりで出す */
+  .flow{display:none;position:fixed;left:0;right:0;bottom:0;height:11vmin;z-index:3;background:#fff;border-top:.4vmin solid var(--ink);overflow:hidden}
+  /* 会場の画面：どうすると木が育つかの案内。流れるひとことのすぐ上に、いつも出しておく */
+  .guide{display:none;position:fixed;left:0;right:0;bottom:11vmin;height:7.4vmin;z-index:3;background:#fff3d6;border-top:.4vmin solid var(--ink);align-items:center;justify-content:center;gap:1.2em;font-weight:700;font-size:min(4.1vmin,calc((100vw - 30vmin) / 37));line-height:1.2;white-space:nowrap}
+  .screen .guide{display:flex}
+  .guide span{display:flex;align-items:center;gap:.35em}
+  .guide i{flex:none;width:1.2em;height:1.2em;background:var(--leaf) center/contain no-repeat}
+  .guide i.f{background-image:var(--flower)}
+  @media (max-aspect-ratio:3/2){.guide{flex-direction:column;gap:.8vmin;height:13vmin;font-size:4.1vmin}}
+  /* 会場の画面：来場者のページを開くQR。右下の角に置き、案内と流れるひとことは、その左まで */
+  .qr{display:none;position:fixed;right:0;bottom:0;width:30vmin;z-index:5;background:#fff;border:solid var(--ink);border-width:.4vmin 0 0 .4vmin}
+  .qr b{display:block;background:var(--ink);color:#fff;text-align:center;font-size:3.7vmin;line-height:6vmin;letter-spacing:.04em}
+  .qr svg{display:block;width:100%}
+  @media (min-aspect-ratio:1/1){.screen .qr{display:block}.screen .guide,.screen .flow,.screen .pad{right:30vmin}}
+  .flowing .flow{display:flex}
+  .flow h2{flex:none;position:relative;z-index:1;margin:0;display:flex;align-items:center;background:var(--ink);color:#fff;font-size:2.7vmin;line-height:1.35;padding:0 2.6vmin;letter-spacing:.04em}
+  .flow div{flex:1;position:relative;overflow:hidden}
+  .flow .word{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:1.4vmin;white-space:nowrap;will-change:transform}
+  .flow .word b{font-size:5vmin;line-height:1}
+  .flow .word i{flex:none;width:4.4vmin;height:4.4vmin;background:var(--flower) center/contain no-repeat}
+  .screen .pad{left:0;bottom:0;max-width:none;padding:0}
+  .flowing .pad{visibility:hidden}
+  .flowing.telling .pad{visibility:visible}
+  .screen .bar{height:11vmin;border-radius:0;border:0;border-top:.4vmin solid var(--ink)}
+  .screen .bar b,.screen .bar.long b{font-size:4.2vmin;line-height:4.8vmin}
+  .screen .bar.long b{font-size:3.6vmin;line-height:4vmin}
+  .screen .bar small{font-size:2.2vmin;line-height:2.8vmin}
+  .leave{display:none;position:fixed;right:3vmin;top:3vmin;z-index:5;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-weight:700;padding:8px 16px;opacity:.85}
+  .screen .leave{display:block}
+  .screen.idle .leave{opacity:0;transition:opacity .6s}
+  .screen.idle{cursor:none}
+  @media (max-height:560px){ body:not(.screen) .pad .sub{display:none} }
+  @media (prefers-reduced-motion: reduce){.bar.in > *,.bump{animation:none}}
+  /* みんなの数がまだ読めないとき */
+  .soon .nums,.soon .steps,.soon .low{display:none}
+</style>
+</head>
+<body>
+<script src="js/tabbar.js?v=5"></script>
+<script src="js/log.js?v=9"></script>
+<script src="js/booths.js?v=1"></script>
+<script src="js/share.js?v=1"></script>
+<script src="js/tree.js?v=1"></script>
+<script src="js/kirie.js?v=1"></script>
+<script src="js/sodatsu.js?v=1"></script>
+<script src="js/flow.js?v=1"></script>
+<script>
+/* =====================================================================
+   みんなで育てる木の設定
+   みんまちのシートに入ったスタンプとひとことの数で育つ（js/log.js の送り先から20秒ごとに読む）
+   TREE_STAGES … 葉が何まいで、つぎの姿に変わるか（来る人数の見こみで決める）。名前と、始まる枚数
+                 絵に描く葉と花の数には上限がある（js/tree.js の CAP）。多い分は木の大きさと数字で見せる
+   会場の大きな画面では tree.html?screen=1 を開く（ボタンや下のタブが消える）
+   ===================================================================== */
+const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 100], ["花の木", 200], ["実りの木", 350]];
+/* ===================================================================== */
+</script>
+
+<canvas id="sky" aria-label="みんなのスタンプで葉が、ひとことで花がふえていく木の絵" role="img"></canvas>
+
+<div class="hud">
+  <div class="top"><a class="back" href="extra.html" aria-label="おたのしみにもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><b>みんなで育てる木</b></a></div>
+  <div class="sign">
+    <h1>みんなで育てる木</h1>
+    <div class="nums"><span><b id="n-leaf">0</b>まいの葉</span><span><b id="n-flower">0</b>このひとこと</span><span><b id="n-bird">0</b>羽の鳥</span></div>
+    <div class="mid"><div class="steps" id="steps"></div><span class="src" id="src"></span></div>
+    <div class="low"><div class="next" id="next"></div></div>
+  </div>
+</div>
+
+<div class="guide"><span><i></i>スタンプを集めると、葉がふえます</span><span><i class="f"></i>ひとことを書くと、花が咲きます</span></div>
+<!-- QRの行き先：https://oonogi-minmachi.github.io/minmachi-fes-2027/ （来場者が使うページ。アドレスがかわったら作りなおす） -->
+<div class="qr" id="qr"><b>スマホで参加</b><svg viewBox="0 0 41 41" shape-rendering="crispEdges" role="img" aria-label="みんまちフェスのページを開くQRコード"><path fill="#2a120a" d="M4 4h7v1h-7zM14 4h3v1h-3zM20 4h1v1h-1zM22 4h4v1h-4zM27 4h1v1h-1zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM24 5h3v1h-3zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h2v1h-2zM16 6h1v1h-1zM18 6h3v1h-3zM22 6h2v1h-2zM25 6h3v1h-3zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM19 7h1v1h-1zM22 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h3v1h-3zM18 8h5v1h-5zM26 8h2v1h-2zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM15 9h3v1h-3zM22 9h1v1h-1zM24 9h2v1h-2zM28 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM12 11h1v1h-1zM16 11h1v1h-1zM20 11h1v1h-1zM22 11h6v1h-6zM4 12h1v1h-1zM6 12h5v1h-5zM14 12h4v1h-4zM20 12h2v1h-2zM23 12h1v1h-1zM28 12h1v1h-1zM30 12h5v1h-5zM4 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM16 13h2v1h-2zM20 13h6v1h-6zM27 13h1v1h-1zM30 13h2v1h-2zM33 13h2v1h-2zM36 13h1v1h-1zM7 14h5v1h-5zM15 14h1v1h-1zM17 14h3v1h-3zM21 14h1v1h-1zM24 14h1v1h-1zM32 14h1v1h-1zM34 14h1v1h-1zM4 15h3v1h-3zM8 15h2v1h-2zM11 15h1v1h-1zM13 15h2v1h-2zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h2v1h-2zM25 15h3v1h-3zM29 15h1v1h-1zM32 15h5v1h-5zM4 16h2v1h-2zM9 16h3v1h-3zM14 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM27 16h3v1h-3zM31 16h3v1h-3zM35 16h2v1h-2zM9 17h1v1h-1zM13 17h2v1h-2zM16 17h1v1h-1zM19 17h1v1h-1zM21 17h3v1h-3zM27 17h1v1h-1zM30 17h1v1h-1zM33 17h1v1h-1zM35 17h2v1h-2zM8 18h3v1h-3zM13 18h1v1h-1zM16 18h5v1h-5zM22 18h1v1h-1zM24 18h3v1h-3zM29 18h2v1h-2zM33 18h1v1h-1zM35 18h1v1h-1zM4 19h3v1h-3zM9 19h1v1h-1zM11 19h4v1h-4zM16 19h4v1h-4zM23 19h4v1h-4zM29 19h2v1h-2zM32 19h3v1h-3zM4 20h1v1h-1zM7 20h1v1h-1zM10 20h1v1h-1zM13 20h2v1h-2zM16 20h2v1h-2zM19 20h1v1h-1zM21 20h2v1h-2zM26 20h4v1h-4zM31 20h2v1h-2zM36 20h1v1h-1zM5 21h3v1h-3zM11 21h8v1h-8zM20 21h1v1h-1zM22 21h3v1h-3zM27 21h1v1h-1zM30 21h2v1h-2zM33 21h2v1h-2zM36 21h1v1h-1zM5 22h1v1h-1zM7 22h1v1h-1zM9 22h5v1h-5zM15 22h1v1h-1zM19 22h1v1h-1zM22 22h1v1h-1zM24 22h3v1h-3zM28 22h1v1h-1zM31 22h2v1h-2zM34 22h2v1h-2zM4 23h1v1h-1zM6 23h2v1h-2zM9 23h1v1h-1zM12 23h2v1h-2zM16 23h1v1h-1zM18 23h3v1h-3zM24 23h4v1h-4zM29 23h7v1h-7zM8 24h3v1h-3zM13 24h2v1h-2zM16 24h1v1h-1zM18 24h2v1h-2zM22 24h3v1h-3zM27 24h3v1h-3zM31 24h3v1h-3zM36 24h1v1h-1zM4 25h1v1h-1zM7 25h3v1h-3zM11 25h1v1h-1zM13 25h1v1h-1zM15 25h2v1h-2zM18 25h4v1h-4zM23 25h1v1h-1zM26 25h3v1h-3zM30 25h1v1h-1zM33 25h1v1h-1zM36 25h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM10 26h4v1h-4zM17 26h1v1h-1zM21 26h1v1h-1zM25 26h2v1h-2zM29 26h7v1h-7zM4 27h1v1h-1zM6 27h1v1h-1zM14 27h3v1h-3zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h2v1h-2zM25 27h2v1h-2zM28 27h3v1h-3zM32 27h3v1h-3zM4 28h1v1h-1zM8 28h3v1h-3zM17 28h2v1h-2zM20 28h2v1h-2zM26 28h7v1h-7zM35 28h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM17 29h2v1h-2zM20 29h6v1h-6zM28 29h1v1h-1zM32 29h1v1h-1zM34 29h1v1h-1zM36 29h1v1h-1zM4 30h7v1h-7zM13 30h1v1h-1zM19 30h3v1h-3zM27 30h2v1h-2zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h2v1h-2zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM15 31h1v1h-1zM17 31h1v1h-1zM19 31h1v1h-1zM21 31h5v1h-5zM27 31h2v1h-2zM32 31h3v1h-3zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM18 32h1v1h-1zM20 32h1v1h-1zM23 32h2v1h-2zM28 32h6v1h-6zM35 32h2v1h-2zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM15 33h2v1h-2zM19 33h1v1h-1zM22 33h2v1h-2zM26 33h2v1h-2zM29 33h1v1h-1zM32 33h1v1h-1zM35 33h2v1h-2zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h4v1h-4zM19 34h3v1h-3zM25 34h1v1h-1zM27 34h1v1h-1zM30 34h2v1h-2zM33 34h2v1h-2zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h1v1h-1zM15 35h3v1h-3zM19 35h1v1h-1zM25 35h2v1h-2zM30 35h1v1h-1zM32 35h3v1h-3zM4 36h7v1h-7zM12 36h1v1h-1zM14 36h1v1h-1zM17 36h3v1h-3zM21 36h1v1h-1zM26 36h3v1h-3zM31 36h1v1h-1zM35 36h1v1h-1z"/></svg></div>
+<div class="flow" id="flow" aria-hidden="true"><h2>みんなの<br>ひとこと</h2><div></div></div>
+<div class="pad">
+  <div class="bar" id="bar" role="status"><i hidden></i><div><small></small><b></b></div></div>
+  <div class="sub">
+    <button type="button" id="b-sound" aria-pressed="false">音を出す</button>
+    <button type="button" id="b-pic">木の写真</button>
+  </div>
+</div>
+<button type="button" class="leave" id="leave">もどる</button>
+
+<script>
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+const rand = a => a[Math.floor(Math.random() * a.length)];
+const tree = new MinmachiSodatsu($("#sky"), { side:() => $("#qr").offsetWidth, stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); const sc = document.body.classList.contains("screen"); return { r:Math.max(a.right, sc ? Math.min(innerWidth, innerHeight) * .66 : 336), b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const g = document.querySelector(".guide"); if (g.offsetHeight) return innerHeight - g.getBoundingClientRect().top - 24; const p = document.querySelector(".pad"); return p.offsetHeight ? innerHeight - p.getBoundingClientRect().top : 0; } });
+const FC = tree.tone.mark, LC = it => it.me && tree.tone.me || tree.tone.leaf[it.c];   // 札の印の色は、木の花と葉にそろえる
+window.tree = tree;
+const flow = new WordFlow($("#flow div")); window.flow = flow;
+document.body.style.setProperty("--leaf", `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 80 80"><path fill="#4f9a78" d="M-25 1C-25-20 2-27 33-7 27 21-8 27-25 1z"/><path fill="none" stroke="#4f9a78" stroke-width="6" stroke-linecap="round" d="M-24 1Q-31 2-36 7"/></svg>')}")`);
+document.body.style.setProperty("--flower", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100"><g fill="#fff" stroke="#55260f" stroke-width="5">${[0,45,90,135,180,225,270,315].map(a => `<ellipse cx="29" rx="17" ry="12" transform="rotate(${a})"/>`).join("")}</g><circle r="15" fill="${FC}"/></svg>`)}")`);
+function flowState(){ flow.show(document.body.classList.contains("screen")); document.body.classList.toggle("flowing", flow.active); document.body.classList.toggle("telling", !!cur); flow.hold(!!cur); }
+setInterval(() => flowState(), 400);
+
+/* ---------- 数と、ふえたお知らせ ---------- */
+let shown = "", signH = 0;
+setInterval(() => {
+  const a = tree.n, b = tree.fn, c = birds;
+  if (shown === a + "/" + b + "/" + c) return; if (shown && !tree.fast && a > Number(shown.split("/")[0])) bump($("#n-leaf")); shown = a + "/" + b + "/" + c;
+  const st = tree.st, T = TREE_STAGES, end = T[st + 1];
+  $("#next").innerHTML = `<b>${T[st][0]}</b>` + (end ? `あと${end[1] - a}まいで「${end[0]}」` : "いちばん大きな姿");
+  const sh = $(".sign").offsetHeight; if (sh !== signH){ signH = sh; tree.resize(); }
+  $("#steps").querySelectorAll("i").forEach((d, i) => d.style.width = (i < st ? 100 : i > st ? 0 : end ? Math.max(8, (a - T[st][1]) / (end[1] - T[st][1]) * 100) : 100) + "%");
+  $("#n-leaf").textContent = a; $("#n-flower").textContent = b; $("#n-bird").textContent = c;
+}, 120);
+let birds = 0;
+function bump(e){ e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
+// 段階の目もり
+TREE_STAGES.forEach(() => { const b = document.createElement("span"); b.appendChild(document.createElement("i")); $("#steps").appendChild(b); });
+function stageUp(st, up){ if (!up || soon) return; tell({ p:4, big:1, text:TREE_STAGES[st][0] + "になった！", small:"みんなの葉が " + TREE_STAGES[st][1] + "まい", ms:3200 }); [0, 2, 4].forEach((n, i) => setTimeout(() => tone(n + st % 3, true), i * 150)); }
+
+/* ---------- お知らせの札 ----------
+   文字は木の上に出さず、この札に1つずつ出す。p が大きいほど先。
+   4 節目 ／ 3 さわった・押した人のもの ／ 2 ひとこと・小鳥 ／ 1 ブースの名前（ほかのお知らせの間は出さない） */
+let cur = null, wait_ = [], barT = 0;
+function tell(m){
+  if (flow.active && m.p === 1) return;   // 会場の画面では、ひとことの流れを何度も止めない
+  if (!cur || m.p > cur.p || (m.p === cur.p && (m.p === 1 || m.p === 3))){ show(m); return; }
+  if (m.p < 2) return;
+  if (m.p < 4 && !(flow.active && m.word && wait_.filter(w => w.word).length < 3)) wait_ = wait_.filter(w => w.p !== m.p);   // 待たせるひとことは、新しい1つだけ（会場の画面では3つまで）
+  wait_.push(m); wait_.sort((a, b) => b.p - a.p);
+}
+function show(m){
+  cur = m; clearTimeout(barT); tree.hot(m && m.f || null);
+  const b = $("#bar"), i = b.querySelector("i"), t = b.querySelector("b"), d = m || HOME;
+  b.className = "bar" + (d.big ? " big" : "") + ([...(d.text || "")].length > 34 ? " long" : ""); void b.offsetWidth; b.classList.add("in");
+  i.hidden = !d.color; i.className = d.f ? "f" : ""; i.style.background = d.color || ""; b.querySelector("small").textContent = d.small || "";
+  t.textContent = ""; if (d.href){ const a = document.createElement("a"); a.href = d.href; a.textContent = d.text; t.appendChild(a); } else t.textContent = d.text;
+  if (m) barT = setTimeout(() => show(wait_.shift() || null), m.ms);
+  flowState();
+}
+function quiet(){ wait_ = []; show(null); }
+let HOME = { text:"" };
+
+/* ---------- 音（ボタンを押した人だけ） ---------- */
+let au = null, lastTone = 0;
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+function tone(i, soft){
+  if (!au || au.state !== "running" || au.currentTime - lastTone < .05) return;
+  const t = lastTone = au.currentTime, o = au.createOscillator(), g = au.createGain();
+  o.type = soft ? "sine" : "triangle"; o.frequency.value = SCALE[i % SCALE.length];
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(soft ? .10 : .14, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + (soft ? 1.6 : .7));
+  o.connect(g).connect(au.destination); o.start(t); o.stop(t + 1.7);
+}
+$("#b-sound").addEventListener("click", async e => {
+  const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+  if (on){ au = au || new (window.AudioContext || window.webkitAudioContext)(); await au.resume(); tone(2); setTimeout(() => tone(4), 120); } else if (au) await au.suspend();
+  e.target.setAttribute("aria-pressed", on); e.target.textContent = on ? "音を止める" : "音を出す";
+});
+let lastWord = 0;
+tree.onLand = (it, lv) => {
+  if (it.list) tone(5, true); else tone(BOOTHS.findIndex(b => b.color === it.c) + (it.me ? 3 : 0));
+  if (!it.tag) return;
+  if (it.list){ lastWord = performance.now(); it.told = true; const w = it.list[0]; if (w.t && !w.me && !texts.includes(w.t)) return; tell({ p:it.tag === "tap" ? 3 : 2, word:w.t || "", f:it, color:FC, small:(w.me ? "あなたのひとこと" : "ひとことが届いた") + (lv ? "。" + ["", "つぼみが開いた", "花びらがふえた", "大きな花になった"][lv] : ""), text:w.t ? "「" + w.t + "」" : "ひとことのつぼみがついた", ms:readMs(w.t) }); }
+  else tell({ p:it.tag[0] === "!" ? 3 : 1, color:LC(it), small:it.me ? "あなたの葉がふえた！" : "スタンプが入った", text:it.tag.replace("!", ""), ms:2400 });
+};
+const readMs = t => Math.min(7000, 3000 + [...(t || "")].length * 80);
+
+/* ---------- 花のことば ---------- */
+function say(f){ const w = f.list[0]; tell({ p:auto ? 2 : 3, word:w.t || "", f, color:FC, small:w.me ? "あなたのひとこと" : "みんなのひとこと", text:w.t ? "「" + w.t + "」" : "ひとことの花", ms:readMs(w.t) }); }
+let auto = false;
+// 会場の画面で、ひとことを流さない設定（動きをへらす）のときは、花がかわるがわるひとことを話す
+setInterval(() => { if (!document.body.classList.contains("screen") || flow.active) return; const f = tree.flowers.filter(f => f.on && f.text); if (f.length){ auto = true; tree.say(rand(f)); auto = false; } }, 8000);
+
+/* ---------- ふやす ---------- */
+const boothOf = no => BOOTHS.find(b => b.no === no) || BOOTHS[0];
+function leaf(b, o = {}){ if (o.fly && !o.mute) o.tag = (o.tap || o.me ? "!" : "") + b.title; tree.addLeaf(b.color, o); }
+function flower(t, o = {}){ if (o.fly && !o.mute) o.tag = o.me ? "tap" : "word"; tree.addFlower(t, o); }
+function bird(quiet){ birds++; tree.addBird(); if (!quiet) tell({ p:2, small:"全部まわった人が！", text:"小鳥がきた", ms:2600 }); }
+
+/* ---------- 自分の葉 ----------
+   シートの数がまだ読めないときは、この人のスタンプとひとことだけを出す（みんなの数には見せない） */
+let soon = false;
+function own(msg){
+  $("#src").textContent = msg; if (soon || seq) return;
+  soon = true; document.body.classList.add("soon"); tree.clear(); birds = 0;
+  if (document.body.classList.contains("screen")) return;
+  const s = MY.stamps(), n = s.length, fresh = Q.has("new");
+  s.forEach((b, i) => leaf(b, { me:true, fly:fresh && i === n - 1, from:0 })); MY.words().forEach(t => flower(t, { me:true }));
+  if (n){ HOME.text = "この葉が、あなたのスタンプです"; if (!cur) show(null); }
+}
+function real(){ if (!soon) return; soon = false; document.body.classList.remove("soon"); tree.clear(); birds = 0; seq = ""; nWords = 0; }
+const nowHour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+
+/* ---------- 本物：シートの数で育てる ----------
+   ?type=tree の返事 … { ok, seq:"1a3…"（スタンプ1こが1文字。ブースの番号を36進で）, words:ひとことの数, done:全部集めた人の数 }
+   電波が切れたら、最後の木を出したままにする */
+const LAST = "minmachi-fes-2027-tree-last";
+let seq = "", nWords = 0, texts = [];
+function apply(r, first){
+  if (r.seq.length < seq.length || (seq && !r.seq.startsWith(seq.slice(0, 20)))){ tree.clear(); seq = ""; nWords = 0; birds = 0; first = true; }   // 記録を消したとき
+  const add = r.seq.slice(seq.length); seq = r.seq; const many = first || add.length >= 40; if (many) tree.fast = true;
+  if (many) [...add].forEach(c => leaf(boothOf(parseInt(c, 36)))); else [...add].forEach((c, i) => setTimeout(() => leaf(boothOf(parseInt(c, 36)), { fly:true, mute:i > 5 }), i * 260));
+  const gap = r.words - nWords; if (!many && gap >= 8){ tree.fast = true; for (; nWords < r.words; nWords++) flower(""); tree.fast = false; }   // しばらく離れていた分は、一気に咲かせる
+  else if (!many && gap > 0 && document.body.classList.contains("screen")){ MinmachiFeed.poll(); setTimeout(() => { for (; nWords < r.words; nWords++) flower("", { fly:true, mute:true }); retext(); }, 9000); }   // 会場の画面では、文と一緒に花が咲くように、先に文を読む
+  else for (; nWords < r.words; nWords++) flower("", { fly:!many });
+  while (birds < r.done) bird(first);
+  if (many) tree.fast = false;
+  retext();
+}
+function retext(){ if (soon) return; const f = tree.flowers.filter(o => !o.bye), m = f.length; f.forEach((o, i) => { const l = texts.filter((_, k) => k % m === m - 1 - i); o.list = (l.length ? l : [""]).map(t => ({ t, me:false })); o.text = o.list[0].t; }); }   // いまボードに出ている一言を、花に順にくばる
+async function sheet(first){
+  let ok = false;
+  if (first){ try { const l = JSON.parse(localStorage.getItem(LAST) || "null"); if (l && typeof l.seq === "string") apply(l, true); } catch(e){} }
+  if (first || !document.hidden){
+    try {
+      const r = await (await fetch(MINMACHI_LOG_URL.trim() + "?type=tree&test=" + (APP_DEMO ? 1 : 0), { cache:"no-store" })).json();
+      if (r && r.ok && typeof r.seq === "string"){ ok = true; real(); if (HOME.wait){ delete HOME.wait; HOME.text = "あなたのスタンプも、この木の葉になっています"; if (!cur) show(null); } const v = { seq:r.seq.replace(/[^0-9a-z]/g, ""), words:Math.min(500, Number(r.words) || 0), done:Math.min(500, Number(r.done) || 0) }; apply(v, first && !seq); try { localStorage.setItem(LAST, JSON.stringify(v)); } catch(e){} $("#src").textContent = APP_DEMO ? "テストの記録で育っています" : ""; }
+      else own("みんなの葉は、もうすぐ出ます");
+    } catch(e){ if (seq) $("#src").textContent = "電波を待っています。さっきまでの木です"; else own("電波を待っています"); }
+  }
+  setTimeout(sheet, ok ? 20000 + Math.random() * 4000 : 40000);
+}
+
+/* ---------- ボタン ---------- */
+$("#b-pic").addEventListener("click", async () => {
+  const s = $("#sky"), c = document.createElement("canvas"), x = c.getContext("2d"), w = c.width = s.width, bar = Math.round(Math.min(s.width, s.height) * .13); c.height = s.height + bar;
+  x.drawImage(s, 0, 0); x.fillStyle = "#e4b8b3"; x.fillRect(0, s.height, w, bar);
+  x.fillStyle = "#55260f"; x.textBaseline = "middle"; x.textAlign = "center"; x.font = `700 ${bar * .3}px ${getComputedStyle(document.body).fontFamily}`;
+  x.fillText("大野木みんまちフェス！ みんなで育てた木", w / 2, s.height + bar * .36); x.font = `700 ${bar * .24}px ${getComputedStyle(document.body).fontFamily}`;
+  x.fillText(soon ? "2027.1.17" : `葉 ${tree.n}まい　ひとこと ${tree.fn}こ`, w / 2, s.height + bar * .72);
+  const r = await SharePic.go(await SharePic.blob(c), "minmachi-tree.png", "みんなで育てた木");
+  if (r === "hold") tell({ p:3, text:"このブラウザでは保存できませんでした", ms:3500 });
+});
+let lock = null, idle = 0;
+async function screen_(on){
+  document.body.classList.toggle("screen", on); flowState(); MinmachiFeed.every = on ? 10000 : 60000; if (on && document.readyState === "complete") MinmachiFeed.poll();   // 会場の画面は10〜15秒ごとに読む（「かくす」が早く効くように）
+  tree.resize();
+  if (on){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} wake(); }
+  else { try { if (lock) lock.release(); lock = null; } catch(e){} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+}
+function wake(){ document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 4000); }
+["pointermove", "pointerdown", "keydown"].forEach(n => addEventListener(n, wake, { passive:true }));
+document.addEventListener("visibilitychange", async () => { if (!document.hidden && document.body.classList.contains("screen")){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} } });
+$("#leave").addEventListener("click", () => screen_(false));
+if (Q.get("screen") === "1") screen_(true);
+
+/* ---------- はじめる ---------- */
+{ const n = MY.stamps().length;   // お知らせがないときの札
+  HOME = !n ? { text:"スタンプを押すと、あなたの葉がつきます", href:"stamp.html" } : { text:"みんなで育てています", wait:1 };
+  if (document.body.classList.contains("screen")) HOME = { text:"ひとことボードに書くと、ここに流れます" };
+  if (!cur) show(null); }
+tree.hour = nowHour();
+setInterval(() => { tree.hour = nowHour(); }, 60000);
+{
+  // ひとこと（新しい順に60こまで）。「かくす」で外れた文は、帯からも、札からも、花からも消す
+  let first = true;
+  MinmachiFeed.onBoard = items => {
+    if (!items) return;
+    texts = items.map(i => i.t);
+    // 新しく届いたもの：いちばん上から、見たことのある文までの間だけ（かくして出てきた古い文や、また出した文は、お知らせしない）
+    const k = texts.findIndex(t => flow.items.has(t)), fresh = [...new Set(k < 0 ? texts : texts.slice(0, k))].reverse(), scr = document.body.classList.contains("screen");
+    flow.set(texts);
+    if (!first && scr) fresh.forEach((t, i) => { flow.add(t, true); setTimeout(() => { if (!texts.includes(t)) return; nWords++; flower(t, { fly:true }); }, i * 900); });
+    first = false;
+    wait_ = wait_.filter(m => !m.word || texts.includes(m.word)); if (cur && cur.word && !texts.includes(cur.word)) show(wait_.shift() || null);
+    retext(); flowState();
+  };
+  sheet(true);
+}
+</script>
+</body>
+</html>

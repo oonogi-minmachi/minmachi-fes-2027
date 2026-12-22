@@ -100,10 +100,15 @@
     .box.shake,.paper.anim{animation:none}
     .box #stick{transition:none}
   }
+  .demo{margin-top:28px;border-top:2px dotted var(--line);padding-top:14px;font-size:13px;color:var(--ink2)}
+  .demo h2{font-size:14px;margin:0 0 8px}
+  .demo button{margin:0 4px 8px 0;font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--pink-d);
+    border-radius:999px;padding:6px 12px;cursor:pointer}
+
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=4"></script>
+<script src="js/tabbar.js?v=5"></script>
 <script src="js/log.js?v=9"></script>
 <script src="js/booths.js?v=1"></script>
 <script src="js/shake.js?v=1"></script>
@@ -215,9 +220,16 @@ const COLORS = ["さくら色", "そら色", "若草色", "山吹色", "ふじ�
     <button id="uke-no" type="button">とじる</button>
   </div></div>
 
+  <section class="demo" id="demo" hidden>
+    <h2>デモ用（試作だけのボタン）</h2>
+    <button id="reset" type="button">おみくじの記録を消す</button>
+    <button id="plus" type="button">ひとことを書いたことにする</button>
+    <button id="fake" type="button">スマホをふったことにする</button>
+  </section>
 </div>
 
 <script>
+const DEMO = APP_DEMO;   // テスト中かどうか。切りかえは js/tabbar.js の APP_DEMO の1か所だけ（ここは書きかえない）
 const LIST_KEY = "minmachi-fes-2027-omikuji-list";
 let DATA = { fortunes: FORTUNES, weights: RANK_WEIGHT, plays: PLAYS, colors: COLORS };
 
@@ -356,9 +368,10 @@ const meter = new ShakeMeter((n, done) => {
 });
 function onMotion(e){ if (!armed) return; swing = meter.last ? meter.last.p : 0; if (meter.push(e, performance.now())){ heard = true; const x = Math.max(-1, Math.min(1, meter.x / 22)); $("#box").style.setProperty("--r", x * 20 + "deg"); $("#box").style.setProperty("--y", -Math.abs(x) * 14 + "px"); } }
 function disarm(){ armed = false; removeEventListener("devicemotion", onMotion); clearTimeout(quiet); clearTimeout(giveup); document.body.classList.remove("armed"); }
-function arm(){
+function arm(fake){
   meter.reset(); before = 0; [...$("#shake-d").children].forEach(d => d.classList.remove("on")); $("#shake-t").textContent = "スマホをふって！";
   armed = true; heard = false; document.body.classList.add("armed"); $("#draw2").hidden = false; $("#note").textContent = "まわりの人にぶつからないように、しっかり持ってね。";
+  if (fake) return;
   addEventListener("devicemotion", onMotion);
   quiet = setTimeout(() => { if (!heard){ noSensor = true; disarm(); refresh("このスマホでは、ふる動きを読めませんでした。ボタンで引けます。"); } }, 1500);
   giveup = setTimeout(() => { if (armed){ disarm(); refresh(); } }, 30000);   // しまったスマホで引けてしまわないように、30秒で終わる
@@ -399,6 +412,17 @@ otoLabel();
   });
 }
 
+
+if (DEMO){
+  $("#demo").hidden = false;
+  $("#reset").addEventListener("click", () => { if (busy) return; if (armed) disarm(); MY._k = null; try { localStorage.removeItem(MY.KUJI); localStorage.removeItem("minmachi-fes-2027-omikuji"); } catch(e){} putBack(); refresh(); scrollTo({ top:0 }); });
+  $("#plus").addEventListener("click", () => { MY.kujiPlus(); refresh(); });
+  // 試作だけ：本当にふったときと同じ形の値を、同じ所に流す（パソコンでも流れを見られるように）
+  $("#fake").addEventListener("click", () => {
+    if (busy || armed || MY.kuji().left <= 0) return; Oto.ready(); putBack(); arm(true); scrollTo({ top:0, behavior:"smooth" }); const t0 = performance.now() + 700;
+    const id = setInterval(() => { if (!armed){ clearInterval(id); return; } const t = (performance.now() - t0) / 1000; onMotion({ acceleration:{ x:t < 0 ? 0 : 22 * Math.sin(t * 2 * Math.PI * 2.2), y:0, z:0 } }); }, 16);
+  });
+}
 
 // まだ引けるなら、すぐ引ける画面に。もう引けないなら、さいごに引いた紙を出しておく
 { const k = MY.kuji(); if (k.left <= 0 && k.list.length) showPaper(k.list[k.list.length - 1], k.n, false); else refresh(); }
