@@ -27,8 +27,8 @@ const APP_DEMO = true;   // 試作のあいだは true（お知らせ・ひと�
   body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
   header{padding-top:calc(18px + env(safe-area-inset-top)) !important}
   .top{padding-top:calc(14px + env(safe-area-inset-top)) !important}
-  .v3tag{position:absolute;right:10px;top:calc(6px + env(safe-area-inset-top));z-index:4;font-size:11px;font-weight:700;line-height:1;
-    color:#fff;background:#55260f;border-radius:999px;padding:5px 9px;pointer-events:none}
+  .v3tag{position:absolute;right:10px;top:calc(4px + env(safe-area-inset-top));z-index:4;font-size:10px;font-weight:700;line-height:1;
+    color:#fff;background:#55260f;border-radius:999px;padding:4px 8px;pointer-events:none}
   .appbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(255,255,255,.96);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #e8d9d0;
     padding:6px 6px calc(6px + env(safe-area-inset-bottom));view-transition-name:appbar;
