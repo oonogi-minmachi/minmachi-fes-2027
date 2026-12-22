@@ -100,13 +100,13 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=61"></script>
-<script src="js/log.js?v=61"></script>
-<script src="js/booths.js?v=61"></script>
-<script src="js/share.js?v=61"></script>
-<script src="js/tree.js?v=61"></script>
-<script src="js/kirie.js?v=61"></script>
-<script src="js/sodatsu.js?v=61"></script>
+<script src="js/tabbar.js?v=62"></script>
+<script src="js/log.js?v=62"></script>
+<script src="js/booths.js?v=62"></script>
+<script src="js/share.js?v=62"></script>
+<script src="js/tree.js?v=62"></script>
+<script src="js/kirie.js?v=62"></script>
+<script src="js/sodatsu.js?v=62"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -357,7 +357,7 @@ if (Q.get("screen") === "1") screen_(true);
 
 /* ---------- はじめる ---------- */
 { const n = MY.stamps().length;   // お知らせがないときの札
-  HOME = !n ? { text:"スタンプを押すと、あなたの葉がつきます", href:"stamp.html" } : SRC === "sheet" ? { text:"みんなで育てています", wait:1 } : { text:({ new:"金色の大きい葉 ", kirie:"大きい葉 ", line:"金のふちの葉 " }[ART]) + n + "まいが、あなたの葉" };
+  HOME = !n ? { text:"スタンプを押すと、あなたの葉がつきます", href:"stamp.html" } : SRC === "sheet" ? { text:"みんなで育てています", wait:1 } : { text:({ new:tree.tone && !tree.tone.me ? "大きい葉 " : "金色の大きい葉 ", kirie:"大きい葉 ", line:"金のふちの葉 " }[ART]) + n + "まいが、あなたの葉" };
   if (document.body.classList.contains("screen")) HOME = { text:"スタンプで葉が、ひとことで花がふえます" };
   if (!cur) show(null); }
 tree.hour = nowHour();
