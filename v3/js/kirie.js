@@ -72,23 +72,22 @@ class MinmachiKirie extends MinmachiTree {
   }
   background(){
     const key = this.st + "/" + this.hour.toFixed(1) + this.W + "x" + this.H; if (this.bgKey === key) return; this.bgKey = key;
-    const c = this.bg = this.bg || document.createElement("canvas"), W = this.W, H = this.H, base = this.gy, u = Math.min(W, H) / 100, st = this.st; c.width = this.cv.width; c.height = this.cv.height;
+    const c = this.bg = this.bg || document.createElement("canvas"), W = this.W, H = this.H, base = this.gy, u = Math.min(W, H) / 100, st = this.st, V = W - this.side(); c.width = this.cv.width; c.height = this.cv.height;
     const x = c.getContext("2d"), { c:[sky, far, line], n } = this.sky(); this.night = n; this.line = line; x.scale(this.d, this.d); x.fillStyle = sky; x.fillRect(0, 0, W, H);
     const dot = (X, Y, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); };
     if (n > .4){ const R = MinmachiTree.rng(5); for (let i = 0; i < 20; i++) dot(R() * W, R() * base * .55, u * .35, "#f7ecc6"); }
     const p = Math.max(0, Math.min(1, (this.hour - 7) / 11)), moon = n > .85; dot(moon ? W * .82 : W * (.12 + .76 * p), moon ? H * .16 : base * (.60 - .44 * Math.sin(p * Math.PI)), u * 5.4, moon ? "#f7ecc6" : MinmachiTree.mix("#f6d98a", "#f2a77e", Math.min(1, n * 1.5)));
     // 遠くの町なみ：うすい1色の影絵。木が育つと、家がふえる
     x.fillStyle = far; const house = (X, w) => { const h = w * .62; x.beginPath(); x.moveTo(X, base); x.lineTo(X, base - h); x.lineTo(X - w * .1, base - h); x.lineTo(X + w / 2, base - h - w * .42); x.lineTo(X + w * 1.1, base - h); x.lineTo(X + w, base - h); x.lineTo(X + w, base); x.fill(); };
-    const tx = W * .84, tw = u * 9.5, th = u * 7; x.fillRect(tx - tw * .7, base - th, tw * 1.4, th); x.beginPath(); x.moveTo(tx - tw * 1.2, base - th * .88); x.quadraticCurveTo(tx - tw * .62, base - th * 1.15, tx - tw * .42, base - th * 1.9); x.lineTo(tx + tw * .42, base - th * 1.9); x.quadraticCurveTo(tx + tw * .62, base - th * 1.15, tx + tw * 1.2, base - th * .88); x.fill();
-    [[.05, 8], [.21, 7], [.13, 6], [.31, 7], [.64, 7]].slice(0, [0, 1, 2, 3, 4, 5][st]).forEach(([a, w]) => house(W * a, u * w));
+    const tx = V * .84, tw = u * 9.5, th = u * 7; x.fillRect(tx - tw * .7, base - th, tw * 1.4, th); x.beginPath(); x.moveTo(tx - tw * 1.2, base - th * .88); x.quadraticCurveTo(tx - tw * .62, base - th * 1.15, tx - tw * .42, base - th * 1.9); x.lineTo(tx + tw * .42, base - th * 1.9); x.quadraticCurveTo(tx + tw * .62, base - th * 1.15, tx + tw * 1.2, base - th * .88); x.fill();
+    [[.05, 8], [.21, 7], [.13, 6], [.31, 7], [.64, 7]].slice(0, [0, 1, 2, 3, 4, 5][st]).forEach(([a, w]) => house(V * a, u * w));
     // 地面の線と、ところどころの草花
     x.fillStyle = line; x.fillRect(0, base, W, Math.max(3, u * .9));
-    [.08, .93, .28, .74, .18, .62, .40].slice(0, [0, 1, 2, 3, 5, 7][st]).forEach((a, i) => { const X = W * a, Y = base + u * 8; x.fillStyle = line; x.fillRect(X - u * .25, Y - u * 2.4, u * .5, u * 2.4); dot(X, Y - u * 2.9, u * 1.05, (this.grass || ["#ef7f9b", "#efc84a", "#f2a77e"])[i % 3]); });
+    [.08, .93, .28, .74, .18, .62, .40].slice(0, [0, 1, 2, 3, 5, 7][st]).forEach((a, i) => { const X = V * a, Y = base + u * 8; x.fillStyle = line; x.fillRect(X - u * .25, Y - u * 2.4, u * .5, u * 2.4); dot(X, Y - u * 2.9, u * 1.05, (this.grass || ["#ef7f9b", "#efc84a", "#f2a77e"])[i % 3]); });
   }
   people(x, base){ // 木のまわりの人。平らな1色の服と、茶色の頭
     base(); const n = [1, 1, 2, 3, 4, 5][this.st], C = this.wear || ["#ef7f9b", "#7fb8e0", "#efc84a", "#f2a77e", "#c99ad0"], T = this.t;
-    [[-190, 1], [200, .78], [-275, .8], [290, 1], [-360, 1]].slice(0, n).forEach(([X, s], i) => { const hop = this.still ? 0 : this.hop * Math.abs(Math.sin(T * 9 + i)) * 16; x.save(); x.translate(X * Math.min(1 + .5 * Math.max(0, this.g - 4), (this.W / k_(this) / 2 - 40) / 360), -hop); x.scale(s * 1.15, s * 1.15); x.fillStyle = C[i]; x.beginPath(); x.moveTo(-9, -46); x.lineTo(9, -46); x.lineTo(19, 0); x.lineTo(-19, 0); x.closePath(); x.fill(); x.fillStyle = "#5a2a18"; x.beginPath(); x.arc(0, -58, 15, 0, 7); x.fill(); x.fillStyle = "#fbe6d6"; x.beginPath(); x.arc(0, -55, 11, 0, 7); x.fill(); x.restore(); });
-    function k_(t){ return t.k; }
+    [[-190, 1], [200, .78], [-275, .8], [290, 1], [-360, 1]].slice(0, n).forEach(([X, s], i) => { const hop = this.still ? 0 : this.hop * Math.abs(Math.sin(T * 9 + i)) * 16; x.save(); x.translate(X * Math.min(1 + .5 * Math.max(0, this.g - 4), (this.W / this.k / 2 - 40) / 360, X > 0 ? ((this.W - this.side() - this.ox) / this.k - 40) / X : 9), -hop); x.scale(s * 1.15, s * 1.15); x.fillStyle = C[i]; x.beginPath(); x.moveTo(-9, -46); x.lineTo(9, -46); x.lineTo(19, 0); x.lineTo(-19, 0); x.closePath(); x.fill(); x.fillStyle = "#5a2a18"; x.beginPath(); x.arc(0, -58, 15, 0, 7); x.fill(); x.fillStyle = "#fbe6d6"; x.beginPath(); x.arc(0, -55, 11, 0, 7); x.fill(); x.restore(); });
   }
   labels(x, base){ // いま入った場所の輪。ブースの名前は、木にかからないように下の札に出す
     base(); x.strokeStyle = "#fffdf6"; for (const r of this.rings){ x.lineWidth = 9 * (1 - r.k) + 1; x.beginPath(); x.arc(r.x, r.y, 34 + 90 * r.k, 0, 7); x.stroke(); }
