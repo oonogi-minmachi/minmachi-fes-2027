@@ -72,7 +72,7 @@
   .bar a{color:var(--ink)}
   .bar.in > *{animation:barin .25s ease-out}
   @keyframes barin{from{opacity:0;transform:translateY(8px)}}
-  .pad .sub{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
+  .pad .sub{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:8px}
   .pad .sub button{border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:12px;font-weight:700;padding:6px 0;white-space:nowrap}
   .pad .sub button[aria-pressed="true"]{background:#fff1b8}
   .screen .pad .sub{display:none}
@@ -109,7 +109,9 @@
   .screen .bar.long b{font-size:3.6vmin;line-height:4vmin}
   .screen .bar small{font-size:2.2vmin;line-height:2.8vmin}
   .leave{display:none;position:fixed;right:3vmin;top:3vmin;z-index:5;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-weight:700;padding:8px 16px;opacity:.85}
+  #full{right:calc(3vmin + 92px)}
   .screen .leave{display:block}
+  .leave[hidden],.sub [hidden]{display:none !important}
   .screen.idle .leave{opacity:0;transition:opacity .6s}
   .screen.idle{cursor:none}
   @media (max-height:560px){ body:not(.screen) .pad .sub{display:none} }
@@ -133,7 +135,7 @@
    みんまちのシートに入ったスタンプとひとことの数で育つ（js/log.js の送り先から20秒ごとに読む）
    TREE_STAGES … 葉が何まいで、つぎの姿に変わるか（来る人数の見こみで決める）。名前と、始まる枚数
                  絵に描く葉と花の数には上限がある（js/tree.js の CAP）。多い分は木の大きさと数字で見せる
-   会場の大きな画面では tree.html?screen=1 を開く（ボタンや下のタブが消える）
+   会場の大きな画面では tree.html?screen=1 を開き、右上の「全画面にする」を押す（マウスを動かすと出る）
    ===================================================================== */
 const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 100], ["花の木", 200], ["実りの木", 350]];
 /* ===================================================================== */
@@ -160,9 +162,11 @@ const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 1
   <div class="sub">
     <button type="button" id="b-sound" aria-pressed="false">音を出す</button>
     <button type="button" id="b-pic">木の写真</button>
+    <button type="button" id="b-screen" hidden>会場の画面</button>
   </div>
 </div>
 <button type="button" class="leave" id="leave">もどる</button>
+<button type="button" class="leave" id="full" hidden>全画面にする</button>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -317,6 +321,13 @@ async function screen_(on){
 function wake(){ document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 4000); }
 ["pointermove", "pointerdown", "keydown"].forEach(n => addEventListener(n, wake, { passive:true }));
 document.addEventListener("visibilitychange", async () => { if (!document.hidden && document.body.classList.contains("screen")){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} } });
+// 「会場の画面」は、テストの間だけ来場者のページにも出す（js/tabbar.js の APP_DEMO を false にすると消える）
+$("#b-screen").hidden = !APP_DEMO;
+const goFull = () => { const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
+$("#b-screen").addEventListener("click", () => { goFull(); screen_(true); });
+// 「全画面にする」は、会場の画面（?screen=1）にいつも出す。全画面になっている間と、全画面にできないスマホでは出さない
+const fullState = () => { $("#full").hidden = !document.fullscreenEnabled || !!document.fullscreenElement; };
+$("#full").addEventListener("click", goFull); document.addEventListener("fullscreenchange", fullState); fullState();
 $("#leave").addEventListener("click", () => screen_(false));
 if (Q.get("screen") === "1") screen_(true);
 
