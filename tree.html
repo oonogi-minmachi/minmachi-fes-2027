@@ -111,6 +111,7 @@
   /* 会場の画面のすみのボタン。「全画面にする」は全画面でない間だけ出す。「普通の画面に戻す」は全画面の間、マウスを動かすか画面に触れると出て、4秒で消える */
   .full{display:none;position:fixed;right:2vmin;top:2vmin;z-index:5;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-weight:700;padding:8px 16px;opacity:.85}
   .screen .full{display:block}
+  .pad .sub [hidden]{display:none}
   .full[hidden]{display:none !important}
   .screen.idle #exit{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
   .screen.idle{cursor:none}
@@ -163,6 +164,7 @@ const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 1
   <div class="sub">
     <button type="button" id="b-sound" aria-pressed="false">音を出す</button>
     <button type="button" id="b-pic">木の写真</button>
+    <button type="button" id="b-full" hidden>全画面にする</button>
   </div>
 </div>
 <button type="button" class="full" id="full" hidden>全画面にする</button>
@@ -219,7 +221,14 @@ function show(m){
   flowState();
 }
 function quiet(){ wait_ = []; show(null); }
-let HOME = { text:"" };
+let HOME = { text:"" }, linked = false;
+// お知らせがないときの札。会場の画面と、ふだんのページで変える
+function home(){
+  const n = MY.stamps().length;
+  HOME = document.body.classList.contains("screen") ? { text:"ひとことボードに書くと、ここに流れます" } : !n ? { text:"スタンプを押すと、あなたの葉がつきます", href:"stamp.html" }
+    : { text:soon ? "この葉が、あなたのスタンプです" : linked ? "あなたのスタンプも、この木の葉になっています" : "みんなで育てています" };
+  if (!cur) show(null);
+}
 
 /* ---------- 音（ボタンを押した人だけ） ---------- */
 let au = null, lastTone = 0;
@@ -266,7 +275,7 @@ function own(msg){
   if (document.body.classList.contains("screen")) return;
   const s = MY.stamps(), n = s.length, fresh = Q.has("new");
   s.forEach((b, i) => leaf(b, { me:true, fly:fresh && i === n - 1, from:0 })); MY.words().forEach(t => flower(t, { me:true }));
-  if (n){ HOME.text = "この葉が、あなたのスタンプです"; if (!cur) show(null); }
+  home();
 }
 function real(){ if (!soon) return; soon = false; document.body.classList.remove("soon"); tree.clear(); birds = 0; seq = ""; nWords = 0; }
 const nowHour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
@@ -294,7 +303,7 @@ async function sheet(first){
   if (first || !document.hidden){
     try {
       const r = await (await fetch(MINMACHI_LOG_URL.trim() + "?type=tree&test=" + (APP_DEMO ? 1 : 0), { cache:"no-store" })).json();
-      if (r && r.ok && typeof r.seq === "string"){ ok = true; real(); if (HOME.wait){ delete HOME.wait; HOME.text = "あなたのスタンプも、この木の葉になっています"; if (!cur) show(null); } const v = { seq:r.seq.replace(/[^0-9a-z]/g, ""), words:Math.min(500, Number(r.words) || 0), done:Math.min(500, Number(r.done) || 0) }; apply(v, first && !seq); try { localStorage.setItem(LAST, JSON.stringify(v)); } catch(e){} $("#src").textContent = APP_DEMO ? "テストの記録で育っています" : ""; }
+      if (r && r.ok && typeof r.seq === "string"){ ok = true; real(); if (!linked){ linked = true; home(); } const v = { seq:r.seq.replace(/[^0-9a-z]/g, ""), words:Math.min(500, Number(r.words) || 0), done:Math.min(500, Number(r.done) || 0) }; apply(v, first && !seq); try { localStorage.setItem(LAST, JSON.stringify(v)); } catch(e){} $("#src").textContent = APP_DEMO ? "テストの記録で育っています" : ""; }
       else own("みんなの葉は、もうすぐ出ます");
     } catch(e){ if (seq) $("#src").textContent = "電波を待っています。さっきまでの木です"; else own("電波を待っています"); }
   }
@@ -316,23 +325,28 @@ async function screen_(on){
   document.body.classList.toggle("screen", on); flowState(); MinmachiFeed.every = on ? 10000 : 60000; if (on && document.readyState === "complete") MinmachiFeed.poll();   // 会場の画面は10〜15秒ごとに読む（「かくす」が早く効くように）
   tree.resize();
   if (on){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} wake(); }
-  else { try { if (lock) lock.release(); lock = null; } catch(e){} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+  else { try { if (lock) lock.release(); lock = null; } catch(e){} }
 }
 function wake(){ document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 4000); }
 ["pointermove", "pointerdown", "keydown"].forEach(n => addEventListener(n, wake, { passive:true }));
 document.addEventListener("visibilitychange", async () => { if (!document.hidden && document.body.classList.contains("screen")){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} } });
-// 全画面と普通の画面の切りかえ。どちらも同じ木の画面のままで、ほかのページには移らない
-const fullState = () => { const el = document.fullscreenElement, f11 = matchMedia("(display-mode: fullscreen)").matches; $("#exit").hidden = !el; $("#full").hidden = !document.fullscreenEnabled || !!el || f11; };
-$("#full").addEventListener("click", () => document.documentElement.requestFullscreen().catch(() => {}));
+// 全画面と普通の画面の切りかえ。ページは読みこみ直さない
+// モニター専用（?screen=1）… いつも会場の画面。戻しても会場の画面のまま
+// ふだんのページ … 全画面の間だけ会場の画面になり、「普通の画面に戻す」やEscで、もとの見え方に帰る。ボタンはマウスのあるパソコンだけに出す
+const MON = Q.get("screen") === "1", PC = matchMedia("(hover: hover) and (pointer: fine)");
+const fullState = () => {
+  const el = !!document.fullscreenElement, no = !document.fullscreenEnabled || el || matchMedia("(display-mode: fullscreen)").matches;
+  if (!MON && el !== document.body.classList.contains("screen")){ screen_(el); home(); }
+  $("#exit").hidden = !el; $("#full").hidden = no; $("#b-full").hidden = no || !PC.matches;
+};
+["#full", "#b-full"].forEach(q => $(q).addEventListener("click", () => document.documentElement.requestFullscreen().catch(() => {})));
 $("#exit").addEventListener("click", () => document.exitFullscreen().catch(() => {}));
-document.addEventListener("fullscreenchange", () => { fullState(); wake(); }); addEventListener("resize", fullState); fullState();
-if (Q.get("screen") === "1") screen_(true);
+document.addEventListener("fullscreenchange", () => { fullState(); wake(); }); addEventListener("resize", fullState);
+if (MON) screen_(true);
+fullState();
 
 /* ---------- はじめる ---------- */
-{ const n = MY.stamps().length;   // お知らせがないときの札
-  HOME = !n ? { text:"スタンプを押すと、あなたの葉がつきます", href:"stamp.html" } : { text:"みんなで育てています", wait:1 };
-  if (document.body.classList.contains("screen")) HOME = { text:"ひとことボードに書くと、ここに流れます" };
-  if (!cur) show(null); }
+home();
 tree.hour = nowHour();
 setInterval(() => { tree.hour = nowHour(); }, 60000);
 {

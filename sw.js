@@ -3,7 +3,7 @@
    - ページ（html）… まずネットから。つながらない・遅いとき（3秒）は保存してある分を出す
    - 部品（js・画像）… 保存してある分をすぐ出して、うしろで新しくしておく
    - 記録の送り先（Googleのウェブアプリ）など、ほかのサイトへの通信にはさわらない */
-const VERSION = 17;
+const VERSION = 18;
 const CACHE = "minmachi-app-v" + VERSION;
 const CORE = [
   "./", "index.html", "stamp.html", "nazo.html", "extra.html", "omikuji.html", "board.html",
