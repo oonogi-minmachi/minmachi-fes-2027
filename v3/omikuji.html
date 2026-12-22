@@ -31,10 +31,6 @@
   .oto{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;min-height:40px;cursor:pointer}
   .oto svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .oto .sp{fill:currentColor}
   .oto .no,.oto.off .wv{display:none} .oto.off .no{display:inline} .oto.off{color:var(--ink2);background:transparent}
-  .mihon{margin:10px 2px 0;padding:9px 12px 11px;border:2px dashed var(--line);border-radius:14px;font-size:13px;color:var(--ink2)} .mihon[hidden]{display:none}
-  .mihon p{margin:0 0 7px;font-weight:700} .mihon div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .mihon button{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;min-height:46px;padding:4px 2px;cursor:pointer}
-  .mihon button[aria-pressed=true]{background:var(--room-on);border-color:var(--pink-d)}
   h1{margin:2px 2px 0;font-size:26px;letter-spacing:.08em}
   .lead{margin:2px 2px 0;font-size:14px;color:var(--ink2)}
 
@@ -95,10 +91,10 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=76"></script>
-<script src="js/log.js?v=76"></script>
-<script src="js/shake.js?v=76"></script>
-<script src="js/oto.js?v=76"></script>
+<script src="js/tabbar.js?v=77"></script>
+<script src="js/log.js?v=77"></script>
+<script src="js/shake.js?v=77"></script>
+<script src="js/oto.js?v=77"></script>
 <script>
 /* =====================================================================
    おみくじの中身は、みんまちのシートの「おみくじ」タブから読みます（書きかえると1分ほどで反映）。
@@ -146,7 +142,6 @@ const DEMO = true;   // 本番では false にすると、下の「もう一度�
     <a class="back" href="extra.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>おたのしみ</a>
   </div>
   <div class="name"><h1>おみくじ</h1><button class="oto" id="oto" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wv" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="no" d="m16 9.5 5 5m0-5-5 5"/></svg><span></span></button></div>
-  <div class="mihon" id="mihon" hidden><p>音の見本（試作だけ）。押すと鳴り、ふったときも選んだ音になります。</p><div></div></div>
   <p class="lead">ひとり1回。スマホをふって、きょうの運だめし。</p>
 
   <div class="stage">
@@ -351,11 +346,7 @@ $("#draw2").addEventListener("click", () => { Oto.ready(); drawOnce(false); });
 function otoLabel(){ const on = Oto.on, b = $("#oto"); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "音あり。押すと音を消す" : "音なし。押すと音を出す"); b.querySelector("span").textContent = on ? "音あり" : "音なし"; }
 $("#oto").addEventListener("click", () => { Oto.on = !Oto.on; otoLabel(); if (Oto.on){ Oto.ready(); Oto.furu(.8); } });
 otoLabel();
-if (DEMO){ // 音の見本。どれにするか決まったら、この1かたまりと、上の .mihon を消す
-  const row = $("#mihon div"), mark = () => [...row.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.k === Oto.kind));
-  for (const k in Oto.KINDS){ const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.textContent = Oto.KINDS[k].name; b.addEventListener("click", () => { Oto.kind = k; Oto.on = true; otoLabel(); mark(); Oto.ready(); Oto.mihon(); }); row.appendChild(b); }
-  mark(); $("#mihon").hidden = false;
-}
+try { localStorage.removeItem("minmachi-v3-oto-kind"); } catch(e){}   // 見本のころに選んだ音の記録を片づける
 
 if (DEMO){
   $("#demo").hidden = false;
