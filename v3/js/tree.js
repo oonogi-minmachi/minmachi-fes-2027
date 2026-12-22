@@ -194,9 +194,9 @@ class MinmachiTree {
       f.py = f.y * u * u + 2 * u * e * (p.y * .5 + 20) + p.y * e * e;
       if (Math.random() < .5) this.parts.push({ x:f.px, y:f.py, vx:(Math.random() - .5) * 30, vy:20, l:.7, m:.7, c:"#efc84a", r:4 });
       if (f.k >= 1 && f.word){ // もう咲いている花が育つ
-        if (this.flowers.includes(f.it)){ f.it.way--; f.it.hi = 2.6; this.rings.push({ x:p.x, y:p.y, k:0 }); this.burst(p.x, p.y, f.word.me); this.grow(f.it, f.word, f.tag); } return false; }
+        if (this.flowers.includes(f.it)){ f.it.way--; f.it.hi = 2.6; if (f.tag) this.rings.push({ x:p.x, y:p.y, k:0 }); this.burst(p.x, p.y, f.word.me); this.grow(f.it, f.word, f.tag); } return false; }
       if (f.k >= 1){ const isF = f.it.list; this.leaveNow(isF ? this.flowers : this.leaves, f.it); if (isF) this.fn++; else { this.n++; this.hist.push(f.it); } f.it.on = true; f.it.z = .3; f.it.v = 9; f.it.hi = 2.6; this.bv += .22; this.hop = Math.max(this.hop, 1);
-        this.rings.push({ x:p.x, y:p.y, k:0 });
+        if (f.it.tag) this.rings.push({ x:p.x, y:p.y, k:0 });   // 札にお知らせが出るものだけ、丸で場所を見せる
         this.burst(p.x, p.y, f.it.me); this.check(); if (this.onLand) this.onLand(f.it); return false; }
       return true;
     });

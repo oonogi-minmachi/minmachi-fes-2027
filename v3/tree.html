@@ -97,12 +97,12 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=52"></script>
-<script src="js/log.js?v=52"></script>
-<script src="js/booths.js?v=52"></script>
-<script src="js/share.js?v=52"></script>
-<script src="js/tree.js?v=52"></script>
-<script src="js/kirie.js?v=52"></script>
+<script src="js/tabbar.js?v=53"></script>
+<script src="js/log.js?v=53"></script>
+<script src="js/booths.js?v=53"></script>
+<script src="js/share.js?v=53"></script>
+<script src="js/tree.js?v=53"></script>
+<script src="js/kirie.js?v=53"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -132,7 +132,7 @@ const SAMPLE_WORDS = [
   <div class="top"><a class="back" href="extra.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>おたのしみ</a></div>
   <div class="sign">
     <div class="ttl"><h1>みんなで育てる木</h1><span class="clock" id="clock" hidden></span></div>
-    <div class="nums"><span><b id="n-leaf">0</b>まいの葉</span><span><b id="n-flower">0</b>この花</span><span><b id="n-bird">0</b>羽の鳥</span></div>
+    <div class="nums"><span><b id="n-leaf">0</b>まいの葉</span><span><b id="n-flower">0</b>このひとこと</span><span><b id="n-bird">0</b>羽の鳥</span></div>
     <div class="steps" id="steps"></div>
     <div class="next" id="next"></div>
     <span class="src" id="src"></span>
@@ -280,7 +280,7 @@ function runDay(){
     // 10時から16時まで。昼の前後にいちばんふえる
     const rate = h < 10 || h > 16 ? 0 : 1.1 + 4.4 * Math.exp(-Math.pow((h - 11.6) / 1.1, 2)) + 3.6 * Math.exp(-Math.pow((h - 14) / .9, 2));
     due += rate * 5.2 * .1; fl += rate * .6 * .1; if (h > 11.5) bd += rate * .085 * .1;
-    while (due >= 1){ due--; leaf(boothOf(rand(POP)), { fly:Math.random() < .35, mute:true }); }
+    while (due >= 1){ due--; leaf(boothOf(rand(POP)), { fly:Math.random() < .2, mute:true }); }
     while (fl >= 1){ fl--; flower(word(), { fly:true, }); }
     while (bd >= 1){ bd--; bird(); }
     if (p >= 1) stopDay(true);
@@ -289,7 +289,7 @@ function runDay(){
 function stopDay(done){
   clearInterval(day); day = null; $("#b-day").innerHTML = "フェスの1日を<br>早送り";
   if (done){
-    wait_ = []; cur = null; tell({ p:4, big:1, text:"1日で、こんなに育ちました", small:`葉 ${tree.n}まい　花 ${tree.fn}こ（見本の数）`, ms:7000 });
+    wait_ = []; cur = null; tell({ p:4, big:1, text:"1日で、こんなに育ちました", small:`葉 ${tree.n}まい　ひとこと ${tree.fn}こ（見本の数）`, ms:7000 });
     [0, 2, 4, 5, 7].forEach((n, i) => setTimeout(() => tone(n, true), i * 190));
   } else { clock(null); tree.hour = nowHour(); dripOn(); }
 }
@@ -332,7 +332,7 @@ $("#b-pic").addEventListener("click", async () => {
   x.drawImage(s, 0, 0); x.fillStyle = "#e4b8b3"; x.fillRect(0, s.height, w, bar);
   x.fillStyle = "#55260f"; x.textBaseline = "middle"; x.textAlign = "center"; x.font = `700 ${bar * .3}px ${getComputedStyle(document.body).fontFamily}`;
   x.fillText("大野木みんまちフェス！ みんなで育てた木", w / 2, s.height + bar * .36); x.font = `700 ${bar * .24}px ${getComputedStyle(document.body).fontFamily}`;
-  x.fillText(`葉 ${tree.n}まい　花 ${tree.fn}こ` + (SRC === "sample" ? "（見本）" : ""), w / 2, s.height + bar * .72);
+  x.fillText(`葉 ${tree.n}まい　ひとこと ${tree.fn}こ` + (SRC === "sample" ? "（見本）" : ""), w / 2, s.height + bar * .72);
   const r = await SharePic.go(await SharePic.blob(c), "minmachi-tree.png", "みんなで育てた木");
   if (r === "hold") tell({ p:3, text:"このブラウザでは保存できませんでした", ms:3500 });
 });
