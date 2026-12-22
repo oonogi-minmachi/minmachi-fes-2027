@@ -94,7 +94,7 @@ class MinmachiTree {
     this.W = Math.max(200, r.width); this.H = Math.max(200, r.height); this.d = d;
     this.cv.width = this.W * d; this.cv.height = this.H * d;
     this.gy = this.H - Math.max(64, this.H * .13, this.pad() + 66);   // 下のボタンに木がかくれないように
-    this.k = Math.min(this.W / 960, (this.gy - Math.max(this.H * .10, this.top() - 6)) / 850);
+    this.k = Math.min(this.W / 960, (this.gy - Math.max(this.H * .10, this.top() + 14)) / 850);
     this.sprites(); this.bgKey = "";
   }
   sprite(w, h, fn){
