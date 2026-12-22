@@ -21,8 +21,8 @@
     font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans",sans-serif;
     line-height:1.5;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
   button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-  #sky{position:fixed;left:0;top:0;width:100%;height:calc(100% - 78px - env(safe-area-inset-bottom));display:block;touch-action:none}
-  .screen #sky{height:100%}
+  #sky{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+  html{scrollbar-gutter:auto !important}
   .screen .appbar,.screen .v3tag,.screen .top .back{display:none}
 
   .hud{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none;z-index:3}
@@ -149,7 +149,7 @@ const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const SRC = Q.get("src") === "sheet" ? "sheet" : TREE_SOURCE;
 const rand = a => a[Math.floor(Math.random() * a.length)];
-const tree = new MinmachiTree($("#sky"), { full:TREE_FULL, onFlower:say, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight; } });
+const tree = new MinmachiTree($("#sky"), { full:TREE_FULL, onFlower:say, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight ? innerHeight - p.getBoundingClientRect().top : 0; } });
 window.tree = tree;
 
 /* ---------- 数と、ふえたお知らせ ---------- */

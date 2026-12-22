@@ -61,7 +61,7 @@ class MinmachiTree {
     const r = this.cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     this.W = Math.max(200, r.width); this.H = Math.max(200, r.height); this.d = d;
     this.cv.width = this.W * d; this.cv.height = this.H * d;
-    this.gy = this.H - Math.max(64, this.H * .13, this.pad() + 46);   // 下のボタンに木がかくれないように
+    this.gy = this.H - Math.max(64, this.H * .13, this.pad() + 66);   // 下のボタンに木がかくれないように
     this.k = Math.min(this.W / 960, (this.gy - this.H * .10) / 850);
     this.sprites(); this.bgKey = "";
   }
@@ -117,8 +117,14 @@ class MinmachiTree {
     if (this.leaves.length % 5 === 0 || o.fly) this.hop = 1;
     return l;
   }
+  flowerSlot(){ // いまある枝の中で、ほかの花からいちばん遠い所に咲かせる
+    const n = this.flowers.length, used = new Set(this.flowers.map(f => f.s)), G = Math.max(this.g, this.target()) + .02, P = this.flowers.map(f => this.at(f.s));
+    let best = null, bd = -1;
+    for (const s of this.fs){ if (used.has(s) || s.gate > G) continue; const p = this.at(s); let d = 1e9; for (const q of P) d = Math.min(d, (p.x - q.x) ** 2 + (p.y - q.y) ** 2); if (d > bd){ bd = d; best = s; } }
+    return best || this.slotOf(this.fs, n);
+  }
   addFlower(text, o = {}){
-    const f = { text, me:!!o.me, c:this.flowers.length % 3, s:this.slotOf(this.fs, this.flowers.length), z:0, on:!o.fly || this.still, v:0 };
+    const f = { text, me:!!o.me, c:this.flowers.length % 3, s:this.flowerSlot(), z:0, on:!o.fly || this.still, v:0 };
     this.flowers.push(f);
     if (!f.on) this.fly(f, o.me ? this.sfm : this.sf[f.c], o.from);
     this.hop = 1;
