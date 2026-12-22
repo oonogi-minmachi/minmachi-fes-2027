@@ -48,6 +48,8 @@
   .say{position:fixed;z-index:6;max-width:min(270px,72vw);background:#fffdf7;border-radius:16px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.55;
     box-shadow:0 3px 0 rgba(85,38,15,.16),0 10px 26px rgba(85,38,15,.18);transform:translate(-50%,calc(-100% - 30px));opacity:0;pointer-events:none;transition:opacity .25s}
   .say::after{content:"";position:absolute;left:var(--tip,50%);bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fffdf7;border-bottom:0}
+  .say.side{transform:translate(-50%,-50%)}
+  .say.side::after{display:none}
   .say.on{opacity:1}
   .say small{display:block;font-size:11px;color:var(--ink2)}
   .screen .say{font-size:3.6vmin;max-width:52vmin;padding:2vmin 3vmin;border-radius:3vmin}
@@ -88,11 +90,11 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=34"></script>
-<script src="js/log.js?v=34"></script>
-<script src="js/booths.js?v=34"></script>
-<script src="js/share.js?v=34"></script>
-<script src="js/tree.js?v=34"></script>
+<script src="js/tabbar.js?v=35"></script>
+<script src="js/log.js?v=35"></script>
+<script src="js/booths.js?v=35"></script>
+<script src="js/share.js?v=35"></script>
+<script src="js/tree.js?v=35"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -191,6 +193,9 @@ function say(f, x, y){
   const d = $("#say"), W = innerWidth;
   d.innerHTML = ""; const s = document.createElement("small"); s.textContent = f.me ? "あなたのひとこと" : SRC === "sample" ? "みんなのひとこと（見本）" : "みんなのひとこと";
   d.append(s, document.createTextNode(f.text || "ひとことの花"));
+  const side = document.body.classList.contains("screen") && W > innerHeight * 1.2;   // 横長の画面では、木にかからないよう横に出す
+  d.classList.toggle("side", side);
+  if (side){ const w = 520 * tree.k * tree.S + d.offsetWidth / 2, l = x < tree.ox; d.style.left = Math.max(d.offsetWidth / 2 + 16, Math.min(W - d.offsetWidth / 2 - 16, tree.ox + (l ? -w : w))) + "px"; d.style.top = Math.max(innerHeight * .34, y) + "px"; d.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(hush, 5600); return; }
   const half = d.offsetWidth / 2 + 8, X = Math.max(half, Math.min(W - half, x)), top = d.offsetHeight + 40;
   d.style.left = X + "px"; d.style.top = Math.max(top, y) + "px"; d.style.setProperty("--tip", Math.max(18, Math.min(d.offsetWidth - 18, d.offsetWidth / 2 + x - X)) + "px");
   d.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(hush, 4600);
@@ -218,7 +223,7 @@ function mineIn(newest){
 async function sampleStart(){
   tree.clear(); birds = 0; tree.fast = true;
   for (let i = 0; i < SAMPLE_START; i++){ leaf(boothOf(rand(POP))); if (i % 9 === 8) flower(word()); if (i % 45 === 44) bird(true); if (i % 3 === 0) await new Promise(r => setTimeout(r, 34)); if (day) return; }
-  mineIn(Q.has("new"));
+  if (Q.get("screen") !== "1") mineIn(Q.has("new"));
   tree.fast = false; dripOn();
 }
 function dripOn(){ clearTimeout(drip); drip = setTimeout(() => {
