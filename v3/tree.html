@@ -100,12 +100,12 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=56"></script>
-<script src="js/log.js?v=56"></script>
-<script src="js/booths.js?v=56"></script>
-<script src="js/share.js?v=56"></script>
-<script src="js/tree.js?v=56"></script>
-<script src="js/kirie.js?v=56"></script>
+<script src="js/tabbar.js?v=57"></script>
+<script src="js/log.js?v=57"></script>
+<script src="js/booths.js?v=57"></script>
+<script src="js/share.js?v=57"></script>
+<script src="js/tree.js?v=57"></script>
+<script src="js/kirie.js?v=57"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -166,7 +166,7 @@ const rand = a => a[Math.floor(Math.random() * a.length)];
 const ART_KEY = "minmachi-v3-tree-art";
 const ART = Q.get("art") || (() => { try { return localStorage.getItem(ART_KEY); } catch(e){ return null; } })() || "kirie";
 document.body.classList.toggle("line", ART === "line");
-const tree = new (ART === "line" ? MinmachiTree : MinmachiKirie)($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); return { r:a.right, b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight && !document.body.classList.contains("screen") ? innerHeight - p.getBoundingClientRect().top : 0; } });
+const tree = new (ART === "line" ? MinmachiTree : MinmachiKirie)($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); const sc = document.body.classList.contains("screen"); return { r:Math.max(a.right, sc ? Math.min(innerWidth, innerHeight) * .66 : 336), b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight && !document.body.classList.contains("screen") ? innerHeight - p.getBoundingClientRect().top : 0; } });
 window.tree = tree;
 
 /* ---------- 数と、ふえたお知らせ ---------- */
