@@ -27,6 +27,9 @@
   .top{display:flex;align-items:center;gap:6px;padding:14px 2px 6px}
   .back{display:inline-flex;align-items:center;gap:2px;color:var(--ink2);text-decoration:none;font-weight:700;font-size:14px;padding:6px 8px 6px 0}
   .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .oto{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;min-height:40px;cursor:pointer}
+  .oto svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .oto .sp{fill:currentColor}
+  .oto .no,.oto.off .wv{display:none} .oto.off .no{display:inline} .oto.off{color:var(--ink2);background:transparent}
   h1{margin:2px 2px 0;font-size:26px;letter-spacing:.08em}
   .lead{margin:2px 2px 0;font-size:14px;color:var(--ink2)}
 
@@ -87,9 +90,10 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=71"></script>
-<script src="js/log.js?v=71"></script>
-<script src="js/shake.js?v=71"></script>
+<script src="js/tabbar.js?v=72"></script>
+<script src="js/log.js?v=72"></script>
+<script src="js/shake.js?v=72"></script>
+<script src="js/oto.js?v=72"></script>
 <script>
 /* =====================================================================
    おみくじの中身は、みんまちのシートの「おみくじ」タブから読みます（書きかえると1分ほどで反映）。
@@ -135,6 +139,7 @@ const DEMO = true;   // 本番では false にすると、下の「もう一度�
 <div class="wrap">
   <div class="top">
     <a class="back" href="extra.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>おたのしみ</a>
+    <button class="oto" id="oto" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wv" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="no" d="m16 9.5 5 5m0-5-5 5"/></svg><span></span></button>
   </div>
   <h1>おみくじ</h1>
   <p class="lead">ひとり1回。スマホをふって、きょうの運だめし。</p>
@@ -290,10 +295,10 @@ function drawOnce(shaken){
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const box = $("#box");
   stickNo(r.no);
-  if (reduce){ showPaper(r, false); return; }
+  if (reduce){ Oto.play("shan"); showPaper(r, false); return; }
   const wait = shaken ? 250 : 1300;   // もうふったあとなら、すぐに棒が出る
-  if (!shaken) box.classList.add("shake");
-  setTimeout(() => { box.classList.remove("shake"); box.classList.add("out"); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); }, wait);
+  if (!shaken){ box.classList.add("shake"); for (let i = 0; i < 8; i++) Oto.play("shaka", .06 + i * .16); }   // 箱がゆれるのに合わせて鳴らす
+  setTimeout(() => { box.classList.remove("shake"); box.classList.add("out"); Oto.play("shan"); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); }, wait);
   setTimeout(() => {
     showPaper(r, true);
     setTimeout(() => $("#paper").scrollIntoView({ behavior:"smooth", block:"start" }), 150);
@@ -306,7 +311,9 @@ function drawOnce(shaken){
 const canShake = typeof DeviceMotionEvent !== "undefined" && window.isSecureContext && matchMedia("(pointer: coarse)").matches;
 let armed = false, heard = false, quiet = 0, giveup = 0, noSensor = false;
 for (let i = 0; i < ShakeMeter.NEED; i++) $("#shake-d").appendChild(document.createElement("i"));
+let before = 0;
 const meter = new ShakeMeter((n, done) => {
+  if (n > before) Oto.play("shaka"); before = n;
   [...$("#shake-d").children].forEach((d, i) => d.classList.toggle("on", i < n));
   $("#shake-t").textContent = n >= ShakeMeter.NEED - 2 ? "もうすこし！" : n ? "いいかんじ！" : "スマホをふって！";
   if (n && navigator.vibrate) navigator.vibrate(25);
@@ -319,7 +326,7 @@ function ready(msg){ // はじめの画面
 }
 function disarm(){ armed = false; removeEventListener("devicemotion", onMotion); clearTimeout(quiet); clearTimeout(giveup); document.body.classList.remove("armed"); }
 function arm(fake){
-  meter.reset(); [...$("#shake-d").children].forEach(d => d.classList.remove("on")); $("#shake-t").textContent = "スマホをふって！";
+  meter.reset(); before = 0; [...$("#shake-d").children].forEach(d => d.classList.remove("on")); $("#shake-t").textContent = "スマホをふって！";
   armed = true; heard = false; document.body.classList.add("armed"); $("#draw2").hidden = false; $("#note").textContent = "まわりの人にぶつからないように、しっかり持ってね。";
   if (fake) return;
   addEventListener("devicemotion", onMotion);
@@ -328,20 +335,24 @@ function arm(fake){
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden && armed){ disarm(); ready(); } });
 $("#draw").addEventListener("click", async () => {
+  Oto.ready();   // 許可を聞く前、押したその時に準備する（iPhone）
   if (load() || !canShake || noSensor){ drawOnce(false); return; }
   try {
     if (typeof DeviceMotionEvent.requestPermission === "function" && await DeviceMotionEvent.requestPermission() !== "granted") throw 0;
   } catch(e){ noSensor = true; ready("ふる動きは使わずに、ボタンで引けます。"); return; }
   arm();
 });
-$("#draw2").addEventListener("click", () => drawOnce(false));
+$("#draw2").addEventListener("click", () => { Oto.ready(); drawOnce(false); });
+function otoLabel(){ const on = Oto.on, b = $("#oto"); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "音あり。押すと音を消す" : "音なし。押すと音を出す"); b.querySelector("span").textContent = on ? "音あり" : "音なし"; }
+$("#oto").addEventListener("click", () => { Oto.on = !Oto.on; otoLabel(); if (Oto.on){ Oto.ready(); Oto.play("shaka"); } });
+otoLabel();
 
 if (DEMO){
   $("#demo").hidden = false;
   $("#reset").addEventListener("click", reset);
   // 試作だけ：本当にふったときと同じ形の値を、同じ所に流す（パソコンでも流れを見られるように）
   $("#fake").addEventListener("click", () => {
-    if (load() || armed) return; arm(true); scrollTo({ top:0, behavior:"smooth" }); const t0 = performance.now() + 700;
+    if (load() || armed) return; Oto.ready(); arm(true); scrollTo({ top:0, behavior:"smooth" }); const t0 = performance.now() + 700;
     const id = setInterval(() => { if (!armed){ clearInterval(id); return; } const t = (performance.now() - t0) / 1000; onMotion({ acceleration:{ x:t < 0 ? 0 : 22 * Math.sin(t * 2 * Math.PI * 2.2), y:0, z:0 } }); }, 16);
   });
 }

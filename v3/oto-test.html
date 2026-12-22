@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>確かめ用</title>
+<script>
+/* 確かめ用（あとで消す）。鳴った回数と、出ている音の大きさを題名に書き出す */
+(async () => {
+  let src = await (await fetch("omikuji.html?x=" + Date.now(), { cache:"no-store" })).text();
+  const mock = `(() => { let an = null, pk = 0, n = {}, T0 = performance.now(), log = [];
+    const C = AudioNode.prototype.connect; AudioNode.prototype.connect = function(d, ...a){ if (d === this.context.destination && !(this instanceof AnalyserNode)){ if (!an){ an = this.context.createAnalyser(); an.fftSize = 32768; } C.call(this, an); } return C.call(this, d, ...a); };
+    const S = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function(...a){ const k = this.buffer.duration > .5 ? "鈴" : "シャカ"; n[k] = (n[k] || 0) + 1; log.push(((performance.now() - T0) / 1000 + (a[0] - this.context.currentTime)).toFixed(2) + k); return S.apply(this, a); };
+    setInterval(() => { if (an){ const d = new Float32Array(an.fftSize); an.getFloatTimeDomainData(d); for (const v of d) pk = Math.max(pk, Math.abs(v)); } document.title = JSON.stringify(n) + " 最大" + pk.toFixed(2) + " " + (window.Oto && Oto.ac ? Oto.ac.state : "なし") + " " + log.join(" "); }, 150);
+  })();`;
+  src = src.replace("<head>", "<head><script>" + mock + "<\/script>").replace(/<\/body>/, "<script>window.Oto = Oto;<\/script></body>");
+  document.open(); document.write(src); document.close();
+})();
+</script>
