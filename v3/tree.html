@@ -17,7 +17,7 @@
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-  body{margin:0;background:#cfe6ea;color:var(--ink);
+  body{margin:0;background:#fdeee6;color:var(--ink);
     font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans",sans-serif;
     line-height:1.5;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
   button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
@@ -28,26 +28,38 @@
   .hud{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none;z-index:3}
   .hud > *{pointer-events:auto}
   .hud .top{display:flex;align-items:center;gap:4px;padding:0 !important}
-  .back{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.8);border-radius:999px;padding:5px 12px 5px 6px}
+  .back{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px}
   .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-  .sign{display:inline-block;margin-top:8px;background:#fffaf4;border-radius:16px;padding:8px 14px 9px;box-shadow:0 3px 0 rgba(85,38,15,.16)}
+  .sign{display:inline-block;margin-top:8px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 14px 9px}
   .sign h1{margin:0;font-size:19px;letter-spacing:.04em;line-height:1.3}
   .nums{display:flex;gap:12px;font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
   .nums b{font-size:21px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:1px}
   .src{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:#a4452f}
+  .steps{display:flex;gap:4px;margin:6px 0 2px;align-items:center}
+  .steps button{border:1.5px solid var(--ink);background:#fff;border-radius:999px;width:26px;height:12px;padding:0;overflow:hidden;position:relative}
+  .steps button::before{content:"";position:absolute;inset:-12px -2px}
+  .steps button i{display:block;height:100%;background:var(--pink-d);width:0;transition:width .3s}
+  .steps button:disabled{cursor:default}
+  .next{font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .next b{color:var(--ink);font-size:14px;margin-right:6px}
+  .bump{animation:bump .45s ease-out}
+  @keyframes bump{40%{transform:scale(1.35)}}
+  .nums b{display:inline-block}
+  .screen .steps{gap:.8vmin;margin:1vmin 0 .4vmin}.screen .steps button{width:6.4vmin;height:2.2vmin}
+  .screen .next{font-size:2.6vmin}.screen .next b{font-size:3.2vmin}
   .screen .hud{padding:3vmin 3vmin 0}
   .screen .sign{padding:2vmin 3vmin;border-radius:3vmin}
   .screen .sign h1{font-size:5.2vmin}
   .screen .nums{font-size:2.8vmin;gap:3vmin}
   .screen .nums b{font-size:6vmin}
   .screen .src{font-size:2.2vmin}
-  .clock{position:absolute;right:12px;top:calc(40px + env(safe-area-inset-top));background:rgba(255,250,244,.9);border-radius:12px;padding:3px 12px;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+  .clock{position:absolute;right:12px;top:calc(40px + env(safe-area-inset-top));background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:3px 12px;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
   .screen .clock{font-size:4vmin;top:3vmin;right:3vmin}
   .clock[hidden]{display:none}
 
-  .say{word-break:auto-phrase;text-wrap:balance;position:fixed;z-index:6;max-width:min(270px,72vw);background:#fffdf7;border-radius:16px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.55;
-    box-shadow:0 3px 0 rgba(85,38,15,.16),0 10px 26px rgba(85,38,15,.18);transform:translate(-50%,calc(-100% - 30px));opacity:0;pointer-events:none;transition:opacity .25s}
-  .say::after{content:"";position:absolute;left:var(--tip,50%);bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fffdf7;border-bottom:0}
+  .say{word-break:auto-phrase;text-wrap:balance;position:fixed;z-index:6;max-width:min(270px,72vw);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.55;
+    transform:translate(-50%,calc(-100% - 30px));opacity:0;pointer-events:none;transition:opacity .25s}
+  .say::after{content:"";position:absolute;left:var(--tip,50%);bottom:-8px;margin-left:-7px;width:12px;height:12px;background:#fff;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
   .say.side{transform:translate(-50%,-50%)}
   .say.side::after{display:none}
   .say.on{opacity:1}
@@ -56,9 +68,9 @@
   .screen .say small{font-size:2vmin}
 
   .log{position:fixed;left:12px;bottom:calc(240px + env(safe-area-inset-bottom));z-index:2;display:grid;gap:6px;justify-items:start;pointer-events:none}
-  .log div{background:rgba(255,250,244,.94);border-radius:999px;padding:4px 12px 4px 6px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;animation:in .35s ease-out both;transition:opacity .5s}
+  .log div{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;animation:in .35s ease-out both;transition:opacity .5s}
   .log i{width:18px;height:18px;border-radius:50% 0 50% 0;flex:none}
-  .log .f i{border-radius:50%;background:#f7b3c2;box-shadow:inset 0 0 0 5px #ffd9e0}
+  .log .f i{border-radius:50%;background:#f4a9b8}
   .log .me{background:#fff1b8}
   .screen .log{left:3vmin;bottom:3vmin;gap:1vmin}
   .screen .log div{font-size:2.6vmin;padding:.7vmin 2.4vmin .7vmin 1.2vmin}
@@ -68,20 +80,20 @@
   .pad{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));z-index:4;padding:0 12px 10px;max-width:584px;margin:0 auto}
   .pad .mine{margin:0 0 8px;text-align:center}
   .pad .mine span[hidden]{display:none}
-  .pad .mine a,.pad .mine span:not([hidden]){display:inline-block;font-size:13px;font-weight:700;background:rgba(255,250,244,.94);border-radius:999px;padding:5px 14px;color:var(--ink);text-decoration:none}
+  .pad .mine a,.pad .mine span:not([hidden]){display:inline-block;font-size:13px;font-weight:700;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 14px;color:var(--ink);text-decoration:none}
   .pad .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .pad .row button{border:none;border-radius:16px;background:#fffaf4;font-weight:700;font-size:14px;line-height:1.3;padding:10px 4px;box-shadow:0 3px 0 rgba(85,38,15,.2)}
-  .pad .row button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(85,38,15,.2)}
+  .pad .row button{border:2px solid var(--ink);border-radius:14px;background:#fff;font-weight:700;font-size:14px;line-height:1.3;padding:9px 4px}
+  .pad .row button:active{background:#fdf1ee}
   .pad .row .day{background:var(--ink);color:#fff}
   .pad .sub{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-  .pad .sub button{border:none;border-radius:999px;background:rgba(255,250,244,.78);font-size:12.5px;font-weight:700;padding:6px 2px}
+  .pad .sub button{border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;padding:6px 2px}
   .pad .sub button[aria-pressed="true"]{background:#fff1b8}
   .screen .pad{display:none}
-  .leave{display:none;position:fixed;right:3vmin;bottom:3vmin;z-index:5;border:none;border-radius:999px;background:rgba(255,250,244,.6);font-size:14px;font-weight:700;padding:8px 16px;opacity:.85}
+  .leave{display:none;position:fixed;right:3vmin;bottom:3vmin;z-index:5;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-weight:700;padding:8px 16px;opacity:.85}
   .screen .leave{display:block}
   .screen.idle .leave{opacity:0;transition:opacity .6s}
   .screen.idle{cursor:none}
-  .end{position:fixed;left:50%;top:25%;transform:translate(-50%,-50%);z-index:7;background:#fffaf4;border-radius:22px;padding:18px 26px;text-align:center;font-weight:700;box-shadow:0 12px 40px rgba(40,20,10,.3);animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;white-space:nowrap}
+  .end{position:fixed;left:50%;top:25%;transform:translate(-50%,-50%);z-index:7;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px 24px;text-align:center;font-weight:700;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;white-space:nowrap}
   .end b{display:block;font-size:22px}
   .end span{font-size:14px;color:var(--ink2)}
   .screen .end b{font-size:6vmin}.screen .end span{font-size:3vmin}
@@ -91,11 +103,11 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=39"></script>
-<script src="js/log.js?v=39"></script>
-<script src="js/booths.js?v=39"></script>
-<script src="js/share.js?v=39"></script>
-<script src="js/tree.js?v=39"></script>
+<script src="js/tabbar.js?v=40"></script>
+<script src="js/log.js?v=40"></script>
+<script src="js/booths.js?v=40"></script>
+<script src="js/share.js?v=40"></script>
+<script src="js/tree.js?v=40"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -103,12 +115,13 @@
                  "sheet" なら、みんまちのシートのスタンプとひとことの数で育つ。
                  シートの Apps Script を新しい版に貼り直してから使う。
                  アドレスの最後に ?src=sheet を付けると、書きかえずに試せる。
-   TREE_FULL   … 葉が何まいで木がいちばん大きくなるか（来る人数の見こみで決める）
+   TREE_STAGES … 葉が何まいで、つぎの姿に変わるか（来る人数の見こみで決める）。名前と、始まる枚数
+                 絵に描く葉と花の数には上限がある（js/tree.js の CAP）。多い分は木の大きさと数字で見せる
    会場の大きな画面では tree.html?screen=1 を開く（ボタンや下のタブが消える）
    ===================================================================== */
 const TREE_SOURCE = "sample";
-const TREE_FULL = 450;
-const SAMPLE_START = 90;      // お試しで、ひらいたときに育っている葉の数
+const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 100], ["花の木", 200], ["実りの木", 350]];
+const SAMPLE_START = 5;      // お試しで、ひらいたときに育っている葉の数
 const SAMPLE_WORDS = [
   "お寺でフェス、たのしい！", "けん玉、はじめてできた", "おにぎりがおいしかった", "昔の話をもっと聞きたい", "また来年もやってほしい",
   "こまの回し方を教わった", "あたたかい一日でした", "ボッチャ、もう一回やりたい", "駄菓子えらびが真剣", "知らない道を見つけた",
@@ -125,6 +138,8 @@ const SAMPLE_WORDS = [
   <div class="sign">
     <h1>みんなで育てる木</h1>
     <div class="nums"><span><b id="n-leaf">0</b>まいの葉</span><span><b id="n-flower">0</b>この花</span><span><b id="n-bird">0</b>羽の鳥</span></div>
+    <div class="steps" id="steps"></div>
+    <div class="next" id="next"></div>
     <span class="src" id="src"></span>
   </div>
   <div class="clock" id="clock" hidden></div>
@@ -152,17 +167,25 @@ const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const SRC = Q.get("src") === "sheet" ? "sheet" : TREE_SOURCE;
 const rand = a => a[Math.floor(Math.random() * a.length)];
-const tree = new MinmachiTree($("#sky"), { full:TREE_FULL, onFlower:say, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight ? innerHeight - p.getBoundingClientRect().top : 0; } });
+const tree = new MinmachiTree($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight ? innerHeight - p.getBoundingClientRect().top : 0; } });
 window.tree = tree;
 
 /* ---------- 数と、ふえたお知らせ ---------- */
 let shown = "";
 setInterval(() => {
-  const a = tree.leaves.filter(l => l.on).length, b = tree.flowers.filter(f => f.on).length, c = birds;
-  if (shown === a + "/" + b + "/" + c) return; shown = a + "/" + b + "/" + c;
+  const a = tree.n, b = tree.fn, c = birds;
+  if (shown === a + "/" + b + "/" + c) return; if (shown && !tree.fast && !day && a > Number(shown.split("/")[0])) bump($("#n-leaf")); shown = a + "/" + b + "/" + c;
+  const st = tree.st, T = TREE_STAGES, end = T[st + 1];
+  $("#next").innerHTML = `<b>${T[st][0]}</b>` + (end ? `あと${end[1] - a}まいで「${end[0]}」` : "いちばん大きな姿");
+  $("#steps").querySelectorAll("i").forEach((d, i) => d.style.width = (i < st ? 100 : i > st ? 0 : end ? Math.max(8, (a - T[st][1]) / (end[1] - T[st][1]) * 100) : 100) + "%");
   $("#n-leaf").textContent = a; $("#n-flower").textContent = b; $("#n-bird").textContent = c;
 }, 120);
 let birds = 0;
+function bump(e){ e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
+// 段階の目もり。お試しのときは、さわるとその姿にとべる
+TREE_STAGES.forEach(([name], i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", name + "を見る"); b.disabled = SRC === "sheet"; b.appendChild(document.createElement("i")); b.addEventListener("click", () => jump(i)); $("#steps").appendChild(b); });
+function popup(big, small, ms){ document.querySelectorAll(".end").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "end"; const b = document.createElement("b"), s = document.createElement("span"); b.textContent = big; s.textContent = small; d.append(b, s); document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+function stageUp(st, up){ if (!up) return; popup(TREE_STAGES[st][0] + "になった！", "みんなの葉が " + TREE_STAGES[st][1] + "まい", day ? 1500 : 2800); [0, 2, 4].forEach((n, i) => setTimeout(() => tone(n + st % 3, true), i * 150)); }
 function note(text, cls, color){
   const box = $("#log"), d = document.createElement("div"), i = document.createElement("i");
   d.className = cls; if (color) i.style.background = color;
@@ -207,7 +230,7 @@ setInterval(() => { if (!document.body.classList.contains("screen") || day) retu
 
 /* ---------- ふやす ---------- */
 const boothOf = no => BOOTHS.find(b => b.no === no) || BOOTHS[0];
-function leaf(b, o = {}){ tree.addLeaf(b.color, o); if (o.fly && !o.mute) note(o.me ? "あなたの葉がふえた！" : b.title, o.me ? "me" : "", BOOTH_COLORS[b.color]); }
+function leaf(b, o = {}){ if (o.fly && !o.mute) o.tag = o.me ? "あなたの葉" : b.title; tree.addLeaf(b.color, o); if (o.fly && !o.mute) note(o.me ? "あなたの葉がふえた！" : b.title, o.me ? "me" : "", BOOTH_COLORS[b.color]); }
 function flower(t, o = {}){ tree.addFlower(t, o); if (o.fly && !o.mute) note(o.me ? "あなたの花が咲いた！" : "ひとことの花が咲いた", o.me ? "f me" : "f"); }
 function bird(quiet){ birds++; tree.addBird(); if (!quiet) note("全部まわった人が！小鳥がきた", "me", "#7fb8e0"); }
 
@@ -221,14 +244,20 @@ function mineIn(newest){
   w.forEach(t => flower(t, { me:true }));
   if (s.length === BOOTHS.length) bird(true);
 }
-async function sampleStart(){
-  tree.clear(); birds = 0; tree.fast = true;
-  for (let i = 0; i < SAMPLE_START; i++){ leaf(boothOf(rand(POP))); if (i % 9 === 8) flower(word()); if (i % 45 === 44) bird(true); if (i % 3 === 0) await new Promise(r => setTimeout(r, 34)); if (day) return; }
-  if (Q.get("screen") !== "1") mineIn(Q.has("new"));
-  tree.fast = false; dripOn();
+function fill(n){ // 見本の数まで、一気にふやす
+  tree.fast = true;
+  for (let i = tree.n; i < n; i++){ leaf(boothOf(rand(POP))); if (i % 9 === 8) flower(word()); if (i % 70 === 69) bird(true); }
+  tree.fast = false;
 }
+function sampleStart(){
+  tree.clear(); birds = 0;
+  if (Q.has("n")) fill(Math.min(3000, Number(Q.get("n")) || 0)); else fill(SAMPLE_START);
+  if (Q.get("screen") !== "1") mineIn(Q.has("new"));
+  dripOn();
+}
+function jump(i){ if (day) stopDay(); hush(); tree.clear(); birds = 0; $("#log").innerHTML = ""; const a = TREE_STAGES[i][1], b = (TREE_STAGES[i + 1] || [0, a + 150])[1]; if (Q.get("screen") !== "1"){ tree.fast = true; mineIn(false); } fill(Math.round(a + (b - a) * .6)); }
 function dripOn(){ clearTimeout(drip); drip = setTimeout(() => {
-  if (!day && !document.hidden && tree.leaves.length < TREE_FULL * 1.2){ if (Math.random() < .2) flower(word(), { fly:true }); else leaf(boothOf(rand(POP)), { fly:true }); if (Math.random() < .03) bird(); }
+  if (!day && !document.hidden && tree.n < 900){ if (Math.random() < .2) flower(word(), { fly:true }); else leaf(boothOf(rand(POP)), { fly:true }); if (tree.n > 60 && Math.random() < .03) bird(); }
   dripOn(); }, 2600 + Math.random() * 3400); }
 
 function clock(h){ const c = $("#clock"); c.hidden = h == null; if (h != null) c.textContent = Math.floor(h) + ":" + String(Math.floor(h % 1 * 60)).padStart(2, "0"); }
@@ -253,9 +282,7 @@ function runDay(){
 function stopDay(done){
   clearInterval(day); day = null; $("#b-day").innerHTML = "フェスの1日を<br>早送り";
   if (done){
-    const d = document.createElement("div"); d.className = "end";
-    d.innerHTML = `<b>1日で、こんなに育ちました</b><span>葉 ${tree.leaves.length}まい　花 ${tree.flowers.length}こ（見本の数）</span>`;
-    document.body.appendChild(d); setTimeout(() => d.remove(), 6500);
+    popup("1日で、こんなに育ちました", `葉 ${tree.n}まい　花 ${tree.fn}こ（見本の数）`, 6500);
     [0, 2, 4, 5, 7].forEach((n, i) => setTimeout(() => tone(n, true), i * 190));
   } else { clock(null); tree.hour = nowHour(); dripOn(); }
 }
@@ -268,13 +295,14 @@ const LAST = "minmachi-v3-tree-last";
 let seq = "", nWords = 0, texts = [];
 function apply(r, first){
   if (r.seq.length < seq.length || (seq && !r.seq.startsWith(seq.slice(0, 20)))){ tree.clear(); seq = ""; nWords = 0; birds = 0; first = true; }   // 記録を消したとき
-  const add = r.seq.slice(seq.length); seq = r.seq;
-  [...add].forEach((c, i) => setTimeout(() => leaf(boothOf(parseInt(c, 36)), { fly:!first && add.length < 40, mute:i > 5 }), first ? 0 : i * 260));
-  for (; nWords < r.words; nWords++) flower("", { fly:!first });
+  const add = r.seq.slice(seq.length); seq = r.seq; const many = first || add.length >= 40; if (many) tree.fast = true;
+  if (many) [...add].forEach(c => leaf(boothOf(parseInt(c, 36)))); else [...add].forEach((c, i) => setTimeout(() => leaf(boothOf(parseInt(c, 36)), { fly:true, mute:i > 5 }), i * 260));
+  for (; nWords < r.words; nWords++) flower("", { fly:!many });
   while (birds < r.done) bird(first);
+  if (many) tree.fast = false;
   retext();
 }
-function retext(){ const f = tree.flowers, n = texts.length; f.forEach((o, i) => { const k = f.length - 1 - i; o.text = k < n ? texts[k] : ""; }); }   // 新しい花から順に、いまボードに出ている一言を入れる
+function retext(){ const f = tree.flowers.filter(o => !o.bye), m = f.length; f.forEach((o, i) => { const l = texts.filter((_, k) => k % m === m - 1 - i); o.list = l.length ? l : [""]; o.text = o.list[0]; }); }   // いまボードに出ている一言を、花に順にくばる
 async function sheet(first){
   let ok = false;
   if (first){ try { const l = JSON.parse(localStorage.getItem(LAST) || "null"); if (l && typeof l.seq === "string") apply(l, true); } catch(e){} }
@@ -297,7 +325,7 @@ $("#b-pic").addEventListener("click", async () => {
   x.drawImage(s, 0, 0); x.fillStyle = "#e4b8b3"; x.fillRect(0, s.height, w, bar);
   x.fillStyle = "#55260f"; x.textBaseline = "middle"; x.textAlign = "center"; x.font = `700 ${bar * .3}px ${getComputedStyle(document.body).fontFamily}`;
   x.fillText("大野木みんまちフェス！ みんなで育てた木", w / 2, s.height + bar * .36); x.font = `700 ${bar * .24}px ${getComputedStyle(document.body).fontFamily}`;
-  x.fillText(`葉 ${tree.leaves.length}まい　花 ${tree.flowers.length}こ` + (SRC === "sample" ? "（見本）" : ""), w / 2, s.height + bar * .72);
+  x.fillText(`葉 ${tree.n}まい　花 ${tree.fn}こ` + (SRC === "sample" ? "（見本）" : ""), w / 2, s.height + bar * .72);
   const r = await SharePic.go(await SharePic.blob(c), "minmachi-tree.png", "みんなで育てた木");
   if (r === "hold") note("このブラウザでは保存できませんでした", "", "#c98f88");
 });
