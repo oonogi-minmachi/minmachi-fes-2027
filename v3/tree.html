@@ -114,14 +114,14 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=69"></script>
-<script src="js/log.js?v=69"></script>
-<script src="js/booths.js?v=69"></script>
-<script src="js/share.js?v=69"></script>
-<script src="js/tree.js?v=69"></script>
-<script src="js/kirie.js?v=69"></script>
-<script src="js/sodatsu.js?v=69"></script>
-<script src="js/flow.js?v=69"></script>
+<script src="js/tabbar.js?v=70"></script>
+<script src="js/log.js?v=70"></script>
+<script src="js/booths.js?v=70"></script>
+<script src="js/share.js?v=70"></script>
+<script src="js/tree.js?v=70"></script>
+<script src="js/kirie.js?v=70"></script>
+<script src="js/sodatsu.js?v=70"></script>
+<script src="js/flow.js?v=70"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -265,7 +265,7 @@ setInterval(() => { if (!document.body.classList.contains("screen") || day || fl
 /* ---------- ふやす ---------- */
 const boothOf = no => BOOTHS.find(b => b.no === no) || BOOTHS[0];
 function leaf(b, o = {}){ if (o.fly && !o.mute && !day) o.tag = (o.tap || o.me ? "!" : "") + b.title; tree.addLeaf(b.color, o); }
-function flower(t, o = {}){ if (SRC === "sample"){ flow.add(t, !!o.fly); if (!tree.fast) flowState(); } if (o.fly && !o.mute && (!day || performance.now() - lastWord > (daySec() < 100 ? 4200 : 7500))){ o.tag = o.tap || o.me ? "tap" : "word"; if (day) lastWord = performance.now(); } tree.addFlower(t, o); }
+function flower(t, o = {}){ if (SRC === "sample"){ flow.add(t, !!o.fly); if (!tree.fast) flowState(); } if (o.fly && !o.mute && (!day || performance.now() - lastWord > (daySec() < 100 ? 4200 : 5200))){ o.tag = o.tap || o.me ? "tap" : "word"; if (day) lastWord = performance.now(); } tree.addFlower(t, o); }
 function bird(quiet){ birds++; tree.addBird(); if (!quiet && !day) tell({ p:2, small:"全部まわった人が！", text:"小鳥がきた", ms:2600 }); }
 
 /* ---------- お試し：見本の数で育てる ---------- */
