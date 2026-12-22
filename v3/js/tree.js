@@ -11,7 +11,7 @@ class MinmachiTree {
   static FCAP = [1, 2, 4, 6, 8, 10];
   constructor(canvas, opt){
     this.cv = canvas; this.cx = canvas.getContext("2d");
-    this.at_ = opt.stages || [0, 10, 40, 100, 200, 350]; this.onStage = opt.onStage || (() => {}); this.pad = opt.pad || (() => 0);
+    this.at_ = opt.stages || [0, 10, 40, 100, 200, 350]; this.onStage = opt.onStage || (() => {}); this.pad = opt.pad || (() => 0); this.top = opt.top || (() => 0);
     this.onFlower = opt.onFlower || (() => {});
     this.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.n = this.fn = 0;   // 合計の葉と花（描いている数とはべつ）
@@ -92,7 +92,7 @@ class MinmachiTree {
     this.W = Math.max(200, r.width); this.H = Math.max(200, r.height); this.d = d;
     this.cv.width = this.W * d; this.cv.height = this.H * d;
     this.gy = this.H - Math.max(64, this.H * .13, this.pad() + 66);   // 下のボタンに木がかくれないように
-    this.k = Math.min(this.W / 960, (this.gy - this.H * .10) / 850);
+    this.k = Math.min(this.W / 960, (this.gy - Math.max(this.H * .10, this.top() - 6)) / 850);
     this.sprites(); this.bgKey = "";
   }
   sprite(w, h, fn){

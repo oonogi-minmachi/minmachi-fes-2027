@@ -30,12 +30,12 @@
   .hud .top{display:flex;align-items:center;gap:4px;padding:0 !important}
   .back{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px}
   .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-  .sign{display:inline-block;margin-top:8px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 14px 9px}
-  .sign h1{margin:0;font-size:19px;letter-spacing:.04em;line-height:1.3}
+  .sign{display:inline-block;margin-top:6px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:5px 13px 6px}
+  .sign h1{margin:0;font-size:17px;letter-spacing:.04em;line-height:1.3}
   .nums{display:flex;gap:12px;font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
-  .nums b{font-size:21px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:1px}
-  .src{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:#a4452f}
-  .steps{display:flex;gap:4px;margin:6px 0 2px;align-items:center}
+  .nums b{font-size:20px;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:1px}
+  .src{display:block;margin-top:0;font-size:11px;font-weight:700;color:#a4452f}
+  .steps{display:flex;gap:4px;margin:3px 0 1px;align-items:center}
   .steps button{border:1.5px solid var(--ink);background:#fff;border-radius:999px;width:26px;height:12px;padding:0;overflow:hidden;position:relative}
   .steps button::before{content:"";position:absolute;inset:-12px -2px}
   .steps button i{display:block;height:100%;background:var(--pink-d);width:0;transition:width .3s}
@@ -103,11 +103,11 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=42"></script>
-<script src="js/log.js?v=42"></script>
-<script src="js/booths.js?v=42"></script>
-<script src="js/share.js?v=42"></script>
-<script src="js/tree.js?v=42"></script>
+<script src="js/tabbar.js?v=43"></script>
+<script src="js/log.js?v=43"></script>
+<script src="js/booths.js?v=43"></script>
+<script src="js/share.js?v=43"></script>
+<script src="js/tree.js?v=43"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -167,7 +167,7 @@ const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const SRC = Q.get("src") === "sheet" ? "sheet" : TREE_SOURCE;
 const rand = a => a[Math.floor(Math.random() * a.length)];
-const tree = new MinmachiTree($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight ? innerHeight - p.getBoundingClientRect().top : 0; } });
+const tree = new MinmachiTree($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight ? innerHeight - p.getBoundingClientRect().top : 0; } });
 window.tree = tree;
 
 /* ---------- 数と、ふえたお知らせ ---------- */
