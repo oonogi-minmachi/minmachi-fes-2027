@@ -1,5 +1,5 @@
 /* =====================================================================
-   ブースの一覧。会場マップ（index.html）の EVENTS と同じ並びにしています（中身は仮）。
+   ブースの一覧。会場マップ（index.html）の EVENTS と同じ番号・同じ並びにしています（中身は仮）。
    code … QRコードに入れる合言葉（stamp.html?s=合言葉 で開くとスタンプが押される）。
           番号ではなく合言葉にしているのは、URLを書きかえて押せないようにするため。
    color は c1〜c7 のどれか。
@@ -10,12 +10,12 @@ const BOOTHS = [
   { no:3, code:"6fw6", color:"c2", icon:"easel",   title:"みんまちプロジェクトの展示" },
   { no:4, code:"mme9", color:"c5", icon:"camera",  title:"写真展" },
   { no:5, code:"tv2k", color:"c7", icon:"candy",   title:"みんまち駄菓子屋さん" },
-  { no:6, code:"n9hj", color:"c4", icon:"onigiri", title:"おにぎりとお味噌汁" },
-  { no:7, code:"39q4", color:"c1", icon:"nazo",    title:"謎解き" },
-  { no:8, code:"56fm", color:"c1", icon:"koma",    title:"むかしあそび体験" },
-  { no:9, code:"zbiw", color:"c2", icon:"boccia",  title:"ボッチャ体験" },
-  { no:10, code:"zigx", color:"c5", icon:"cornhole", title:"大野木みんまちコーンホール" },
-  { no:11, code:"vjy8", color:"c7", icon:"tag",    title:"がらくた市" },
+  { no:6, code:"39q4", color:"c1", icon:"nazo",    title:"謎解き" },
+  { no:7, code:"56fm", color:"c1", icon:"koma",    title:"むかしあそび体験" },
+  { no:8, code:"zbiw", color:"c2", icon:"boccia",  title:"ボッチャ体験" },
+  { no:9, code:"zigx", color:"c5", icon:"cornhole", title:"大野木みんまちコーンホール" },
+  { no:10, code:"vjy8", color:"c7", icon:"tag",    title:"がらくた市" },
+  { no:11, code:"n9hj", color:"c4", icon:"onigiri", title:"おにぎりとお味噌汁" },
   { no:12, code:"axjn", color:"c6", icon:"daikon", title:"野菜販売" }
 ];
 const STAMP_MARK = "済";   // 絵がないブースのときに真ん中に出す字
