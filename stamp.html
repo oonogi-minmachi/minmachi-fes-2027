@@ -113,6 +113,7 @@
 </style>
 </head>
 <body>
+<script src="js/inapp.js?v=2"></script>
 <script src="js/tabbar.js?v=5"></script>
 <script src="js/booths.js?v=1"></script>
 <script>
@@ -173,7 +174,6 @@ const DEMO = APP_DEMO;   // テスト中かどうか。切りかえは js/tabbar
   </div>
 </div>
 
-<script src="js/inapp.js?v=1"></script>
 <script src="js/log.js?v=9"></script>
 <script src="js/qrscan.js?v=4"></script>
 <script>
@@ -289,10 +289,10 @@ if (DEMO){
 MinmachiLog.mountNote($("#lognote"));
 render();
 const q = new URLSearchParams(location.search).get("s");
-if (q && !MinmachiInApp.leaving){
+if (q) MinmachiInApp.ready(() => {   // LINEなどの中では、いつものブラウザで開きなおすのが先（js/inapp.js）
   history.replaceState(null, "", location.pathname);   // 読みこみ直しても二重に出ないように
   stamp(q.trim().toLowerCase());
-}
+});
 </script>
 </body>
 </html>
