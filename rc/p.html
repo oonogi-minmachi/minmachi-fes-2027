@@ -118,7 +118,7 @@
   .screen .sign .fs{width:max(30px,4.6vmin);height:max(30px,4.6vmin);color:var(--ink2)} .screen .sign .fs svg{width:56%;height:56%}
   .screen.idle{cursor:none}
   /* スマホで広げたとき（body.hand）：文字を読める大きさにして、QRは出さない。ノッチと下のバーをよける */
-  .hand{--st:0px;--sb:34px;--sl:0px;--sr:0px}
+  .hand{--fh:64px;--st:0px;--sb:34px;--sl:0px;--sr:0px}
   .hand.screen .qr{display:none}
   .hand.screen .hud{padding:calc(10px + var(--st)) calc(12px + var(--sr)) 0 calc(12px + var(--sl))}
   .hand.screen .sign{padding:5px 8px 6px 13px;border-radius:14px}
@@ -128,15 +128,15 @@
   .hand.screen .src{font-size:11px} .hand.screen .next{font-size:12.5px} .hand.screen .next b{font-size:14px}
   .hand.screen .steps{gap:4px;margin:3px 0 1px} .hand.screen .steps span{width:26px;height:12px}
   .hand.screen .flow,.hand.screen .pad,.hand.screen .guide{right:0}
-  .hand.screen .flow{height:calc(56px + var(--sb));padding-bottom:var(--sb);border-top-width:2px}
+  .hand.screen .flow{height:calc(var(--fh) + var(--sb));padding-bottom:var(--sb);border-top-width:2px}
   .hand.screen .flow h2{font-size:11px;padding:0 12px 0 calc(12px + var(--sl))}
   .hand.screen .flow .word{gap:7px} .hand.screen .flow .word b{font-size:19px} .hand.screen .flow .word i{width:18px;height:18px}
-  .hand.screen .bar{height:calc(56px + var(--sb));padding:0 calc(12px + var(--sr)) var(--sb) calc(12px + var(--sl));border-top-width:2px;gap:9px}
+  .hand.screen .bar{height:calc(var(--fh) + var(--sb));padding:0 calc(12px + var(--sr)) var(--sb) calc(12px + var(--sl));border-top-width:2px;gap:9px}
   .hand.screen .bar i{width:20px;height:20px}
   .hand.screen .bar small{font-size:11px;line-height:14px} .hand.screen .bar b{font-size:16px;line-height:21px}
   .hand.screen .bar.long b{font-size:12.5px;line-height:16px} .hand.screen .bar.big b{font-size:19px;line-height:25px}
-  .hand.screen .guide{bottom:calc(56px + var(--sb));height:56px;flex-direction:column;gap:3px;font-size:15px;border-top-width:2px;padding:0 var(--sr) 0 var(--sl)}
-  @media (orientation:landscape){.hand.screen .guide{height:32px;flex-direction:row;gap:1.4em}}
+  .hand.screen .guide{bottom:calc(var(--fh) + var(--sb));height:56px;flex-direction:column;gap:3px;font-size:15px;border-top-width:2px;padding:0 var(--sr) 0 var(--sl)}
+  @media (orientation:landscape){.hand{--fh:52px}.hand.screen .guide{height:32px;flex-direction:row;gap:1.4em}}
   @media (max-height:560px){ body:not(.screen) .pad .sub{display:none} }
   @media (prefers-reduced-motion: reduce){.bar.in > *,.bump{animation:none}}
   /* みんなの数がまだ読めないとき */
@@ -150,9 +150,9 @@ if (new URLSearchParams(location.search).get("screen") === "1") document.body.cl
 <script src="js/log.js?v=9"></script>
 <script src="js/booths.js?v=1"></script>
 <script src="js/share.js?v=1"></script>
-<script src="js/tree.js?v=1"></script>
-<script src="js/kirie.js?v=1"></script>
-<script src="js/sodatsu.js?v=1"></script>
+<script src="js/tree.js?v=2"></script>
+<script src="js/kirie.js?v=2"></script>
+<script src="js/sodatsu.js?v=2"></script>
 <script src="js/flow.js?v=1"></script>
 <script>
 /* =====================================================================
@@ -194,7 +194,7 @@ const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 1
 const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const rand = a => a[Math.floor(Math.random() * a.length)];
-const tree = new MinmachiSodatsu($("#sky"), { side:() => $("#qr").offsetWidth, stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); const sc = document.body.classList.contains("screen"); return { r:Math.max(a.right, sc ? Math.min(innerWidth, innerHeight) * .66 : 336), b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const g = document.querySelector(".guide"); if (g.offsetHeight) return innerHeight - g.getBoundingClientRect().top - 24; const p = document.querySelector(".pad"); return p.offsetHeight ? innerHeight - p.getBoundingClientRect().top : 0; } });
+const tree = new MinmachiSodatsu($("#sky"), { side:() => $("#qr").offsetWidth, wideAt:() => document.body.classList.contains("hand") ? .71 : .56, stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); const sc = document.body.classList.contains("screen"); return { r:Math.max(a.right, sc ? Math.min(innerWidth, innerHeight) * .66 : 336), b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const g = document.querySelector(".guide"); if (g.offsetHeight) return innerHeight - g.getBoundingClientRect().top - 24; const p = document.querySelector(".pad"); return p.offsetHeight ? innerHeight - p.getBoundingClientRect().top : 0; } });
 const FC = tree.tone.mark, LC = it => it.me && tree.tone.me || tree.tone.leaf[it.c];   // 札の印の色は、木の花と葉にそろえる
 window.tree = tree;
 const flow = new WordFlow($("#flow div")); window.flow = flow;

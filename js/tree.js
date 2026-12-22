@@ -4,7 +4,7 @@
 class MinmachiTree {
   constructor(canvas, opt){
     this.cv = canvas; this.cx = canvas.getContext("2d");
-    this.at_ = opt.stages || [0, 10, 40, 100, 200, 350]; this.onStage = opt.onStage || (() => {}); this.pad = opt.pad || (() => 0); this.top = opt.top || (() => 0); this.sign = opt.sign; this.side = opt.side || (() => 0);
+    this.at_ = opt.stages || [0, 10, 40, 100, 200, 350]; this.onStage = opt.onStage || (() => {}); this.pad = opt.pad || (() => 0); this.top = opt.top || (() => 0); this.sign = opt.sign; this.side = opt.side || (() => 0); this.wideAt = opt.wideAt || (() => .56);
     this.onFlower = opt.onFlower || (() => {});
     this.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.hist = []; this.n = this.fn = 0;   // 合計の葉と花（描いている数とはべつ）

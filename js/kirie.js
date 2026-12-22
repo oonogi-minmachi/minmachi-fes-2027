@@ -2,6 +2,7 @@
    きまり：1つの形は1色だけ。ふちどり、葉のすじ、影、重なりの明暗は入れない。景色はうすく、少なく。
    this.g は「いま何段階めか」（0=芽 1=若木 2=木 3=大きな木 4=花の木 5=実りの木。途中の数は、その間の形） */
 class MinmachiKirie extends MinmachiTree {
+  at(){ return this.W > this.H * 1.3 ? this.wideAt() : .5; }   // 木を立てる所（左から）。横長の画面では、左上の札をよけて右よりに
   box(){ return this.sign ? this.sign() : { r:0, b:0, top:0 }; }   // 左上の札の右はし・下はし
   // 葉のまとまり（丸）の場所と大きさ。段階ごとに [x, y, 半径]。さいごの「実りの木」だけは、画面に合わせて、はみ出すほど大きくする（big）
   static CROWN = [
@@ -21,7 +22,7 @@ class MinmachiKirie extends MinmachiTree {
   get unit(){ return 1200; }
   build(){
     this.pos = [{ x2:0, y2:0 }]; this.puff = Array(11).fill(0); this.t = 0; this.gust = 0; this.bob = 0; this.C = MinmachiKirie.CROWN.slice(); this.wide = 1; this.perch = [0, 2, 1].map(c => ({ c })); }
-  resize(){ super.resize(); this.ox = this.W * (this.W > this.H * 1.3 ? .56 : .5); this.oy = this.gy; const q = this.box(), key = [this.W, this.H, this.k, this.gy, q.b, q.top].map(Math.round).join() + this.k; if (this.sizeKey === key) return; const first = !this.sizeKey; this.sizeKey = key; this.place(); if (!first) this.restage(true); }
+  resize(){ super.resize(); this.ox = this.W * this.at(); this.oy = this.gy; const q = this.box(), key = [this.W, this.H, this.k, this.gy, q.b, q.top].map(Math.round).join() + this.k; if (this.sizeKey === key) return; const first = !this.sizeKey; this.sizeKey = key; this.place(); if (!first) this.restage(true); }
   // 「実りの木」の形：横は画面のはしから少しはみ出し、上は画面のいちばん上まで
   big(){
     const half = Math.max(this.ox, this.W - this.ox) / this.k, sx = Math.max(.6, Math.min(1.35, half * 1.08 / 840)), top = Math.min(1500, this.gy / this.k * .97), q = Math.sqrt(sx * (top - 290) / 1000); this.wide = Math.min(1.1, q);
