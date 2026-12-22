@@ -14,7 +14,7 @@ class MinmachiTree {
     this.at_ = opt.stages || [0, 10, 40, 100, 200, 350]; this.onStage = opt.onStage || (() => {}); this.pad = opt.pad || (() => 0); this.top = opt.top || (() => 0);
     this.onFlower = opt.onFlower || (() => {});
     this.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.n = this.fn = 0;   // 合計の葉と花（描いている数とはべつ）
+    this.hist = []; this.n = this.fn = 0;   // 合計の葉と花（描いている数とはべつ）
     this.leaves = []; this.flowers = []; this.out = []; this.birds = []; this.parts = []; this.falls = [];
     this.st = 0; this.g = .04; this.sz = .3; this.lf = 1.9; this.bob = 0; this.bv = 0; this.rings = []; this.tags = []; this.hour = 11; this.gust = 0; this.t = 0; this.hop = 0; this.pale = "#dcebd6";
     this.build(); this.resize(); this.layout(); this.restage(true);
@@ -77,6 +77,8 @@ class MinmachiTree {
     this.leaves.forEach(l => l.was = old(l)); this.flowers.forEach(f => f.was = old(f));
     const g = this.g, z = this.sz; this.g = T.g; this.sz = T.s; this.layout();
     [[this.leaves, this.ls], [this.flowers, this.fs]].forEach(([A, L]) => { L = L[this.st]; while (A.length > L.length) A.splice(Math.max(0, A.findIndex(o => !o.me)), 1); A.forEach((o, i) => { o.s = L[i]; o.m = o.was ? 0 : 1; }); });
+    // 枝がふえた分、前に入った葉も出てくる
+    const L = this.ls[this.st], on = new Set(this.leaves); for (let i = this.hist.length - 1; i >= 0 && this.leaves.length < L.length; i--){ const h = this.hist[i]; if (on.has(h)) continue; const l = { c:h.c, me:h.me, s:this.room(this.leaves, L).s, z:quiet ? 1 : 0, m:1, on:true, v:0 }; this.hist[i] = l; this.leaves.unshift(l); }
     if (quiet) return; this.g = g; this.sz = z; this.layout();
   }
   check(){
@@ -141,7 +143,7 @@ class MinmachiTree {
     const { s, old } = this.room(this.leaves, this.ls[this.st]), l = { c:color, me:!!o.me, tag:o.tag, s, old, z:0, m:1, on:!o.fly || this.still, v:0 };
     this.leaves.push(l);
     if (!l.on) this.fly(l, o.me ? this.slm[color] : this.sl[color], o.from);
-    else { this.leaveNow(this.leaves, l); this.n++; this.check(); }
+    else { this.leaveNow(this.leaves, l); this.n++; this.hist.push(l); this.check(); }
     return l;
   }
   // 花も上限まで。入れかわった花のひとことは、あとの花が引きつぐ（さわるたびに、つぎのひとことが出る）
@@ -153,7 +155,7 @@ class MinmachiTree {
     return f;
   }
   addBird(){ if (this.birds.length < 5) this.birds.push({ p:this.perch[this.birds.length], c:this.birds.length % 4, k:this.still ? 1 : 0, ph:Math.random() * 6, dir:this.birds.length % 2 ? -1 : 1 }); }
-  clear(){ this.n = this.fn = 0; this.out = []; this.leaves = []; this.flowers = []; this.birds = []; this.parts = []; this.falls = []; this.rings = []; this.tags = []; this.st = 0; this.bgKey = ""; const T = this.goal(); this.g = T.g; this.sz = T.s; this.lf = T.l; this.layout(); }
+  clear(){ this.n = this.fn = 0; this.hist = []; this.out = []; this.leaves = []; this.flowers = []; this.birds = []; this.parts = []; this.falls = []; this.rings = []; this.tags = []; this.st = 0; this.bgKey = ""; const T = this.goal(); this.g = T.g; this.sz = T.s; this.lf = T.l; this.layout(); }
   fly(it, sp, from){
     const x = from != null ? from : (Math.random() * .8 - .4) * this.W / this.k;
     this.falls.push({ it, sp, k:0, x, y:30, r:Math.random() * 6, w:(Math.random() < .5 ? -1 : 1) * (120 + Math.random() * 120) });
@@ -178,7 +180,7 @@ class MinmachiTree {
       f.px = f.x * u * u + 2 * u * e * (f.x * .4 + p.x * .6 + f.w) + p.x * e * e;
       f.py = f.y * u * u + 2 * u * e * (p.y * .5 + 20) + p.y * e * e;
       if (Math.random() < .5) this.parts.push({ x:f.px, y:f.py, vx:(Math.random() - .5) * 30, vy:20, l:.7, m:.7, c:"#efc84a", r:4 });
-      if (f.k >= 1){ const isF = f.it.list; this.leaveNow(isF ? this.flowers : this.leaves, f.it); if (isF) this.fn++; else this.n++; f.it.on = true; f.it.z = .3; f.it.v = 9; f.it.hi = 2.6; this.bv += .22; this.hop = Math.max(this.hop, 1);
+      if (f.k >= 1){ const isF = f.it.list; this.leaveNow(isF ? this.flowers : this.leaves, f.it); if (isF) this.fn++; else { this.n++; this.hist.push(f.it); } f.it.on = true; f.it.z = .3; f.it.v = 9; f.it.hi = 2.6; this.bv += .22; this.hop = Math.max(this.hop, 1);
         this.rings.push({ x:p.x, y:p.y, k:0 }); if (f.it.tag){ this.tags = this.tags.slice(-2); this.tags.push({ it:f.it, t:f.it.tag, l:2.6 }); }
         this.burst(p.x, p.y, f.it.me); this.check(); if (this.onLand) this.onLand(f.it); return false; }
       return true;
@@ -226,7 +228,7 @@ class MinmachiTree {
     c.width = this.cv.width; c.height = this.cv.height;
     const x = c.getContext("2d"); x.scale(this.d, this.d);
     const { c:[sky, green, wall, roof, win], n } = this.sky(); this.night = n;
-    const crown = MinmachiTree.mix(MinmachiTree.LEAF[this.st], "#7f8aa0", n * .45), st = this.st;
+    const crown = MinmachiTree.mix(MinmachiTree.LEAF[this.st], this.st >= 5 ? "#c9925e" : "#7f8aa0", n * .42), st = this.st;
     if (this.pale !== crown){ this.pale = crown; this.sprites(); }   // 葉のまわりは葉むらと同じ色でふちどる
     x.fillStyle = sky; x.fillRect(0, 0, W, H);
     const R = MinmachiTree.rng(5), u = Math.min(W, H) / 100, lw = Math.max(1.6, u * .36), base = gy - u * 1.5;

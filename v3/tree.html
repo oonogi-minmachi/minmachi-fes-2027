@@ -103,11 +103,11 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=44"></script>
-<script src="js/log.js?v=44"></script>
-<script src="js/booths.js?v=44"></script>
-<script src="js/share.js?v=44"></script>
-<script src="js/tree.js?v=44"></script>
+<script src="js/tabbar.js?v=45"></script>
+<script src="js/log.js?v=45"></script>
+<script src="js/booths.js?v=45"></script>
+<script src="js/share.js?v=45"></script>
+<script src="js/tree.js?v=45"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -171,12 +171,13 @@ const tree = new MinmachiTree($("#sky"), { stages:TREE_STAGES.map(s => s[1]), on
 window.tree = tree;
 
 /* ---------- 数と、ふえたお知らせ ---------- */
-let shown = "";
+let shown = "", signH = 0;
 setInterval(() => {
   const a = tree.n, b = tree.fn, c = birds;
   if (shown === a + "/" + b + "/" + c) return; if (shown && !tree.fast && !day && a > Number(shown.split("/")[0])) bump($("#n-leaf")); shown = a + "/" + b + "/" + c;
   const st = tree.st, T = TREE_STAGES, end = T[st + 1];
   $("#next").innerHTML = `<b>${T[st][0]}</b>` + (end ? `あと${end[1] - a}まいで「${end[0]}」` : "いちばん大きな姿");
+  const sh = $(".sign").offsetHeight; if (sh !== signH){ signH = sh; tree.resize(); }
   $("#steps").querySelectorAll("i").forEach((d, i) => d.style.width = (i < st ? 100 : i > st ? 0 : end ? Math.max(8, (a - T[st][1]) / (end[1] - T[st][1]) * 100) : 100) + "%");
   $("#n-leaf").textContent = a; $("#n-flower").textContent = b; $("#n-bird").textContent = c;
 }, 120);
@@ -184,7 +185,8 @@ let birds = 0;
 function bump(e){ e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
 // 段階の目もり。お試しのときは、さわるとその姿にとべる
 TREE_STAGES.forEach(([name], i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", name + "を見る"); b.disabled = SRC === "sheet"; b.appendChild(document.createElement("i")); b.addEventListener("click", () => jump(i)); $("#steps").appendChild(b); });
-function popup(big, small, ms){ document.querySelectorAll(".end").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "end"; const b = document.createElement("b"), s = document.createElement("span"); b.textContent = big; s.textContent = small; d.append(b, s); document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+function popup(big, small, ms){ document.querySelectorAll(".end").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "end"; const b = document.createElement("b"), s = document.createElement("span"); b.textContent = big; s.textContent = small; d.append(b, s); d.style.top = tree.gy + "px"; document.body.appendChild(d);   // 木にかからないよう、根もとに出す
+  setTimeout(() => d.remove(), ms); }
 function stageUp(st, up){ if (!up) return; popup(TREE_STAGES[st][0] + "になった！", "みんなの葉が " + TREE_STAGES[st][1] + "まい", day ? 1500 : 2800); [0, 2, 4].forEach((n, i) => setTimeout(() => tone(n + st % 3, true), i * 150)); }
 function note(text, cls, color){
   const box = $("#log"), d = document.createElement("div"), i = document.createElement("i");
