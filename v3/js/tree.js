@@ -16,7 +16,7 @@ class MinmachiTree {
     this.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.hist = []; this.n = this.fn = 0;   // 合計の葉と花（描いている数とはべつ）
     this.leaves = []; this.flowers = []; this.out = []; this.birds = []; this.parts = []; this.falls = [];
-    this.st = 0; this.g = .04; this.sz = .3; this.lf = 1.9; this.bob = 0; this.bv = 0; this.rings = []; this.tags = []; this.hour = 11; this.gust = 0; this.t = 0; this.hop = 0; this.pale = "#dcebd6";
+    this.st = 0; this.g = .04; this.sz = .3; this.lf = 1.9; this.bob = 0; this.bv = 0; this.rings = []; this.hour = 11; this.gust = 0; this.t = 0; this.hop = 0; this.pale = "#dcebd6";
     this.build(); this.resize(); this.layout(); this.restage(true);
     addEventListener("resize", () => this.resize());
     this.bindTouch();
@@ -93,8 +93,8 @@ class MinmachiTree {
     const r = this.cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     this.W = Math.max(200, r.width); this.H = Math.max(200, r.height); this.d = d;
     this.cv.width = this.W * d; this.cv.height = this.H * d;
-    this.gy = this.H - Math.max(64, this.H * .13, this.pad() + 66);   // 下のボタンに木がかくれないように
-    this.k = Math.min(this.W / 960, (this.gy - Math.max(this.H * .10, this.top() + 14)) / 850);
+    this.gy = this.H - Math.max(64, this.H * .13, this.pad() + (this.gap || 62));   // 下のボタンに木がかくれないように
+    this.k = Math.min(this.W / 960, (this.gy - Math.max(this.H * .10, this.top() + 12)) / 900);
     this.sprites(); this.bgKey = "";
   }
   sprite(w, h, fn){
@@ -143,22 +143,35 @@ class MinmachiTree {
     const { s, old } = this.room(this.leaves, this.ls[this.st]), l = { c:color, me:!!o.me, tag:o.tag, s, old, z:0, m:1, on:!o.fly || this.still, v:0 };
     this.leaves.push(l);
     if (!l.on) this.fly(l, o.me ? this.slm[color] : this.sl[color], o.from);
-    else { this.leaveNow(this.leaves, l); this.n++; this.hist.push(l); this.check(); }
+    else { this.leaveNow(this.leaves, l); this.n++; this.hist.push(l); if (o.tag && this.onLand) this.onLand(l); this.check(); }
     return l;
   }
-  // 花も上限まで。入れかわった花のひとことは、あとの花が引きつぐ（さわるたびに、つぎのひとことが出る）
+  // 花も上限まで。いっぱいになったら、入れかえずに、ひとことの少ない花から順に育てる（cnt：受けついだひとことの数）。
+  // ひとことは list に入り、さわるたびに順に出る
+  static GROW = [2, 4, 8];   // 花が育つ節目（ひとこと何こで、大きく・花びらがふえる・八重になる）
+  lv(f){ let i = 0; while (i < 3 && f.cnt >= MinmachiTree.GROW[i]) i++; return this.st < 2 ? Math.min(i, 1) : i; }
   addFlower(text, o = {}){
-    const { s, old } = this.room(this.flowers, this.fs[this.st]), f = { tag:o.tag, list:[text, ...(old ? old.list : [])], text, me:!!o.me, c:this.fc = ((this.fc || 0) + 1) % 3, s, old, m:1, z:0, on:!o.fly || this.still, v:0 };
-    this.flowers.push(f);
-    if (!f.on) this.fly(f, o.me ? this.sfm : this.sf[f.c], o.from); else { this.leaveNow(this.flowers, f); this.fn++; }
+    const w = { t:text, me:!!o.me }, L = this.fs[this.st], used = new Set(this.flowers.map(f => f.s)), s = L.find(s => !used.has(s));
     this.hop = 1;
+    if (!s){ // 育てる。飛んでいる途中のひとことも数に入れて、かたよらないようにする
+      const f = this.flowers.reduce((a, b) => b.cnt + b.way < a.cnt + a.way ? b : a);
+      if (o.fly && !this.still){ f.way++; this.fly(f, this.sf[f.c], o.from, w, o.tag); } else this.grow(f, w, o.tag);
+      return f;
+    }
+    const f = { tag:o.tag, list:[w], text, cnt:1, way:0, me:!!o.me, c:this.fc = ((this.fc || 0) + 1) % 3, s, m:1, z:0, on:!o.fly || this.still, v:0 };
+    this.flowers.push(f);
+    if (!f.on) this.fly(f, this.sf[f.c], o.from); else { this.fn++; if (o.tag && this.onLand) this.onLand(f); }
     return f;
   }
+  grow(f, w, tag){
+    const a = this.lv(f); f.cnt++; this.fn++; f.list.unshift(w); f.text = w.t; f.me = f.me || w.me; f.told = false; f.tag = tag; const b = this.lv(f);
+    if (!this.fast){ f.z = b > a ? .7 : .85; f.v = b > a ? 7 : 3; if (tag && this.onLand) this.onLand(f, b > a ? b : 0); }
+  }
   addBird(){ if (this.birds.length < 5) this.birds.push({ p:this.perch[this.birds.length], c:this.birds.length % 4, k:this.still ? 1 : 0, ph:Math.random() * 6, dir:this.birds.length % 2 ? -1 : 1 }); }
-  clear(){ this.n = this.fn = 0; this.hist = []; this.out = []; this.leaves = []; this.flowers = []; this.birds = []; this.parts = []; this.falls = []; this.rings = []; this.tags = []; this.st = 0; this.bgKey = ""; const T = this.goal(); this.g = T.g; this.sz = T.s; this.lf = T.l; this.layout(); }
-  fly(it, sp, from){
+  clear(){ this.n = this.fn = 0; this.hist = []; this.out = []; this.leaves = []; this.flowers = []; this.birds = []; this.parts = []; this.falls = []; this.rings = []; this.st = 0; this.bgKey = ""; const T = this.goal(); this.g = T.g; this.sz = T.s; this.lf = T.l; this.layout(); }
+  fly(it, sp, from, w, tag){
     const x = from != null ? from : (Math.random() * .8 - .4) * this.W / this.k;
-    this.falls.push({ it, sp, k:0, x, y:30, r:Math.random() * 6, w:(Math.random() < .5 ? -1 : 1) * (120 + Math.random() * 120) });
+    this.falls.push({ it, w, tag, sp, k:0, x, y:30, r:Math.random() * 6, w:(Math.random() < .5 ? -1 : 1) * (120 + Math.random() * 120) });
   }
 
   /* ---------- 時間をすすめる ---------- */
@@ -167,7 +180,7 @@ class MinmachiTree {
     const G = this.goal(), q = Math.min(1, dt * 3.2); this.g += (G.g - this.g) * q; this.sz += (G.s - this.sz) * q; this.lf += (G.l - this.lf) * q;
     this.bv += (-this.bob * 130 - this.bv * 9) * dt; this.bob += this.bv * dt;
     this.leaves.forEach(o => { if (o.m < 1) o.m = Math.min(1, o.m + dt / 1.1); }); this.flowers.forEach(o => { if (o.m < 1) o.m = Math.min(1, o.m + dt / 1.1); });
-    this.rings = this.rings.filter(r => (r.k += dt / .8) < 1); this.tags = this.tags.filter(t => (t.l -= dt) > 0);
+    this.rings = this.rings.filter(r => (r.k += dt / .8) < 1);
     this.out = this.out.filter(o => (o.k -= dt / .45) > 0);
     this.gust *= Math.exp(-dt * 1.5); this.hop = Math.max(0, this.hop - dt * 1.4);
     const spring = o => { if (!o.on) return; const a = (1 - o.z) * 190 - o.v * 15; o.v += a * dt; o.z += o.v * dt; if (Math.abs(1 - o.z) < .004 && Math.abs(o.v) < .02){ o.z = 1; o.v = 0; } };
@@ -180,8 +193,10 @@ class MinmachiTree {
       f.px = f.x * u * u + 2 * u * e * (f.x * .4 + p.x * .6 + f.w) + p.x * e * e;
       f.py = f.y * u * u + 2 * u * e * (p.y * .5 + 20) + p.y * e * e;
       if (Math.random() < .5) this.parts.push({ x:f.px, y:f.py, vx:(Math.random() - .5) * 30, vy:20, l:.7, m:.7, c:"#efc84a", r:4 });
+      if (f.k >= 1 && f.w){ // もう咲いている花が育つ
+        if (this.flowers.includes(f.it)){ f.it.way--; f.it.hi = 2.6; this.rings.push({ x:p.x, y:p.y, k:0 }); this.burst(p.x, p.y, f.w.me); this.grow(f.it, f.w, f.tag); } return false; }
       if (f.k >= 1){ const isF = f.it.list; this.leaveNow(isF ? this.flowers : this.leaves, f.it); if (isF) this.fn++; else { this.n++; this.hist.push(f.it); } f.it.on = true; f.it.z = .3; f.it.v = 9; f.it.hi = 2.6; this.bv += .22; this.hop = Math.max(this.hop, 1);
-        this.rings.push({ x:p.x, y:p.y, k:0 }); if (f.it.tag){ this.tags = this.tags.slice(-2); this.tags.push({ it:f.it, t:f.it.tag, l:2.6 }); }
+        this.rings.push({ x:p.x, y:p.y, k:0 });
         this.burst(p.x, p.y, f.it.me); this.check(); if (this.onLand) this.onLand(f.it); return false; }
       return true;
     });
@@ -306,7 +321,7 @@ class MinmachiTree {
     const lf = this.lf, one = l => { const p = this.at(l.s, l), r = p.a + l.s.a + W * (Math.sin(T * 1.7 + l.s.ph) * .09 + gu * Math.sin(T * 13 + l.s.ph) * .35 + gu * .3); this.put((l.me ? this.slm : this.sl)[l.c], p.x, p.y, r, (l.z_ ?? l.z) * l.s.s * lf * (l.me ? 1.1 + .06 * Math.sin(T * 3) : 1) * (l.hi > 0 ? 1 + .75 * Math.min(1, l.hi / .5) : 1)); };
     for (const o of this.out){ if (o.l.list){ const p = this.at(o.l.s); this.put(this.sf[o.l.c], p.x, p.y, 0, o.k); } else { o.l.z_ = o.k; o.l.hi = 0; one(o.l); } }
     for (const l of this.leaves) if (l.on && l.z > 0 && !l.me && !(l.hi > 0)) one(l);
-    for (const f of this.flowers){ if (!f.on || f.z <= 0) continue; const p = this.at(f.s, f); f.px = p.x; f.py = p.y; this.put(f.me ? this.sfm : this.sf[f.c], p.x, p.y, W * Math.sin(T * 1.2 + f.s.ph) * .12 + f.s.a * .4, f.z * f.s.s * (.45 + .5 * lf) * (f.hot || f.hi > 0 ? 1.45 : 1)); }
+    for (const f of this.flowers){ if (!f.on || f.z <= 0) continue; const p = this.at(f.s, f); f.px = p.x; f.py = p.y; this.put(f.me ? this.sfm : this.sf[f.c], p.x, p.y, W * Math.sin(T * 1.2 + f.s.ph) * .12 + f.s.a * .4, f.z * f.s.s * (.45 + .5 * lf) * [1, 1.2, 1.35, 1.5][this.lv(f)] * (f.hot || f.hi > 0 ? 1.25 : 1)); }
     // 実（お祭りの木になったら）。外がわの枝先にだけ、はなしてつける
     if (this.st >= 5){ base(); this.fruit = this.fruit || (() => { const c = B.map((b, i) => ({ i, ...this.pos[i], m:1e9 })).filter((q, _, a) => B[q.i].d === 3 && !this.flowers.some(f => Math.hypot(this.at(f.s).x - q.x2, this.at(f.s).y - q.y2) < 70) && !this.perch.slice(0, 5).some(p => { const v = this.pos[p.i]; return Math.hypot(v.x + (v.x2 - v.x) * p.t - q.x2, v.y + (v.y2 - v.y) * p.t - 50 - q.y2) < 95; })), out = []; while (out.length < 9 && c.length){ const b = c.reduce((a, q) => q.m > a.m || (q.m === a.m && q.y2 > a.y2) ? q : a); out.push(b.i); c.forEach(q => q.m = Math.min(q.m, Math.hypot(q.x2 - b.x2, q.y2 - b.y2))); } return out; })();
       this.fruit.slice(0, 4 + Math.floor((this.n - this.at_[5]) / 20)).forEach(i => { const q = this.pos[i], X = q.x2, Y = q.y2 + 30 + (W ? Math.sin(T * 1.4 + i) * 2 : 0); x.strokeStyle = INK; x.lineWidth = 4; x.beginPath(); x.moveTo(q.x2, q.y2); x.lineTo(X, Y - 14); x.stroke(); x.fillStyle = "#e8765a"; x.beginPath(); x.arc(X, Y, 20, 0, 7); x.fill(); x.stroke(); x.strokeStyle = "#fff"; x.lineWidth = 3; x.beginPath(); x.arc(X, Y, 12, 3.4, 4.6); x.stroke(); }); }
@@ -320,11 +335,8 @@ class MinmachiTree {
     base();
     for (const p of this.parts){ x.fillStyle = p.c; if (p.leaf){ x.globalAlpha = Math.min(1, p.l / p.m * 1.6); x.save(); x.translate(p.x, p.y); x.rotate(T * 2 + p.r); x.beginPath(); x.ellipse(0, 0, 9, 5.5, 0, 0, 7); x.fill(); x.restore(); x.globalAlpha = 1; } else { x.beginPath(); x.arc(p.x, p.y, p.r * Math.max(.2, p.l / p.m), 0, 7); x.fill(); } }
     this.people(x, base);
-    // いま入った場所の輪と、ブースの名前
+    // いま入った場所の輪（名前は、木にかからないように下の札に出す）
     base(); x.strokeStyle = INK; for (const r of this.rings){ x.lineWidth = 7 * (1 - r.k) + 1; x.beginPath(); x.arc(r.x, r.y, 30 + 90 * r.k, 0, 7); x.stroke(); }
-    const fs = Math.max(26, 13 / k); x.font = `700 ${fs}px "Hiragino Maru Gothic ProN","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans",sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
-    for (const t of this.tags){ const p = this.at(t.it.s, t.it), w = x.measureText(t.t).width + fs * 1.2, h = fs * 1.7, half = this.W / k / 2 - 8, X = Math.max(-half + w / 2, Math.min(half - w / 2, p.x)), Y = p.y - 62 * lf * .8 - h / 2 - Math.min(1, (2.6 - t.l) * 4) * 10;
-      x.fillStyle = "#fff"; x.strokeStyle = INK; x.lineWidth = Math.max(3.4, 1.6 / k); x.beginPath(); x.moveTo(X - w / 2 + h / 2, Y - h / 2); x.arcTo(X + w / 2, Y - h / 2, X + w / 2, Y + h / 2, h / 2); x.arcTo(X + w / 2, Y + h / 2, X - w / 2, Y + h / 2, h / 2); x.arcTo(X - w / 2, Y + h / 2, X - w / 2, Y - h / 2, h / 2); x.arcTo(X - w / 2, Y - h / 2, X + w / 2, Y - h / 2, h / 2); x.closePath(); x.fill(); x.stroke(); x.fillStyle = INK; x.fillText(t.t, X, Y + fs * .05); }
   }
   put(sp, X, Y, r, s, flip){
     const k = this.k * this.d, x = this.cx, c = Math.cos(r) * s, i = Math.sin(r) * s, m = flip === -1 ? -1 : 1;
@@ -363,6 +375,6 @@ class MinmachiTree {
     if (best){ this.say(best); return; }
     if (Y < 20){ if (!this.still) this.gust += X > 0 ? -.9 : .9; for (let i = 0; i < 4 && this.flowers.length; i++) this.petal(); this.hop = .7; }
   }
-  say(f){ if (f.hot || f.told){ if (f.list.length > 1) f.list.push(f.list.shift()); } f.told = true; f.text = f.list[0]; this.flowers.forEach(o => o.hot = false); f.hot = true; f.v = 4; this.onFlower(f, this.ox + f.px * this.k, this.oy + f.py * this.k); }
-  hush(){ this.flowers.forEach(o => o.hot = false); }
+  say(f){ if (f.told && f.list.length > 1) f.list.push(f.list.shift()); f.told = true; f.text = f.list[0].t; this.onFlower(f); }
+  hot(f){ this.flowers.forEach(o => o.hot = o === f); if (f) f.v = 3; }
 }

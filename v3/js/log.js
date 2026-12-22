@@ -43,7 +43,7 @@ const MINMACHI_LOG_URL = "https://script.google.com/macros/s/AKfycbxzJK9SAdC3Mwp
   async function sendAll(){
     for (let ev = queue()[0]; ev; ev = queue()[0]){
       let r = null;
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
       try { r = await (await fetch(URL_, { method:"POST", body: JSON.stringify(ev), signal: ctl.signal })).json(); }
       catch(e){} finally { clearTimeout(t); }
       if (r && (r.ok || r.reason === "bad")){ drop(ev.id); wait = 0; continue; }

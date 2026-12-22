@@ -17,6 +17,7 @@ class MinmachiKirie extends MinmachiTree {
   static LEAF_N = [6, 8, 12, 16, 18, 20]; static FLOWER_N = [0, 1, 3, 5, 9, 9]; static SIZE = [.74, 1.0, .9, .92, .94, .96];
   static COLORS = Object.assign({}, BOOTH_COLORS, { c6:"#dcecb4" });   // 若草色は、葉のまとまりと見分けられる明るさにする
 
+  gap = 46;
   build(){
     const R = MinmachiTree.rng(41), r = (a, b) => a + (b - a) * R(); this.pos = [{ x2:0, y2:0 }]; this.puff = Array(8).fill(0); this.t = 0; this.gust = 0; this.bob = 0;
     const mk = o => Object.assign({ a:r(-.7, .7), s:r(.94, 1.08), ph:r(0, 6.28) }, o);
@@ -28,8 +29,9 @@ class MinmachiKirie extends MinmachiTree {
           : [.62, .50, .38, .26, .74, .14].map((t, k) => mk({ stem:t, side:k % 2 ? 1 : -1, d:22, up:13, a:(k % 2 ? 1 : -1) * .95 }))); this.fs.push([mk({ stem:st ? 1.16 : 1.35, side:0, d:0, a:0 })]); return; }
       const P = [], pick = [];
       C.forEach(([x, y, q], c) => { for (let k = 0; k < 26; k++){ const a = r(0, 6.28), d = Math.sqrt(R()) * .78; P.push({ s:mk({ c, u:Math.cos(a) * d, v:Math.sin(a) * d }), x:x + Math.cos(a) * d * q, y:y + Math.sin(a) * d * q, m:1e9 }); } });
-      for (let i = 0; i < nl + nf; i++){ const c = i ? P.reduce((a, b) => b.m > a.m ? b : a) : P.reduce((a, b) => b.y < a.y ? b : a); pick.push(c.s); P.forEach(q => q.m = Math.min(q.m, Math.hypot(q.x - c.x, q.y - c.y))); c.m = -1; }
-      const F = pick.filter((_, i) => i % Math.max(2, Math.floor((nl + nf) / nf)) === 1).slice(0, nf); this.fs.push(F); this.ls.push(pick.filter(s => !F.includes(s)));
+      // 花から先に、広くはなして場所をきめる（育って大きくなっても、葉やほかの花にかからないように）
+      for (let i = 0; i < nl + nf; i++){ const c = i ? P.reduce((a, b) => b.m > a.m ? b : a) : P.reduce((a, b) => b.y < a.y ? b : a), w = i < nf ? 1.55 : 1; pick.push(c.s); P.forEach(q => q.m = Math.min(q.m, Math.hypot(q.x - c.x, q.y - c.y) / w)); c.m = -1; }
+      this.fs.push(pick.slice(0, nf)); this.ls.push(pick.slice(nf));
       if (st === 5){ const s = P.reduce((a, b) => b.m > a.m ? b : a); this.fruit = []; for (let i = 0; i < 6; i++){ const c = P.reduce((a, b) => b.m > a.m ? b : a); this.fruit.push(c.s); P.forEach(q => q.m = Math.min(q.m, Math.hypot(q.x - c.x, q.y - c.y))); c.m = -1; } }
     });
     this.perch = [0, 2, 1].map(c => ({ c }));
@@ -60,8 +62,17 @@ class MinmachiKirie extends MinmachiTree {
   sprites(){
     const C = MinmachiKirie.COLORS, leaf = (x, col) => { x.fillStyle = col; x.fill(new Path2D("M-30 0C-16-20 12-20 32 0 12 20-16 20-30 0z")); };
     this.sl = {}; this.slm = {}; for (const k in C){ this.sl[k] = this.sprite(68, 44, x => leaf(x, C[k])); this.slm[k] = this.sprite(92, 58, x => { x.scale(1.34, 1.34); leaf(x, C[k]); }); }
-    const flower = (x, col, z = 1) => { x.scale(z, z); x.fillStyle = col; for (let i = 0; i < 5; i++){ const a = i * Math.PI * .4 - Math.PI / 2; x.beginPath(); x.ellipse(Math.cos(a) * 15, Math.sin(a) * 15, 12.5, 9.5, a, 0, 7); x.fill(); } x.beginPath(); x.arc(0, 0, 9, 0, 7); x.fill(); x.fillStyle = "#efc84a"; x.beginPath(); x.arc(0, 0, 6.5, 0, 7); x.fill(); };
-    this.sf = ["#ef7f9b", "#ffe1dc", "#fff6ec"].map(c => this.sprite(62, 62, x => flower(x, c))); this.sfm = this.sprite(82, 82, x => flower(x, "#ef7f9b", 1.3));
+    // 花は4つの姿：小さい花 → 大きい花 → 花びらが多い花 → 八重の花。どれも平らな色だけ
+    const ring = (x, n, d, a, b, col, t = 0) => { x.fillStyle = col; for (let i = 0; i < n; i++){ const q = i * 2 * Math.PI / n - Math.PI / 2 + t; x.beginPath(); x.ellipse(Math.cos(q) * d, Math.sin(q) * d, a, b, q, 0, 7); x.fill(); } x.beginPath(); x.arc(0, 0, d * .8, 0, 7); x.fill(); };
+    const eye = (x, r) => { x.fillStyle = "#efc84a"; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); };
+    const C2 = [["#ef7f9b", "#ffd9dc"], ["#ffe1dc", "#ef8fa6"], ["#fff6ec", "#f7b6bf"]];
+    this.sfl = [
+      C2.map(([c]) => this.sprite(64, 64, x => { ring(x, 5, 16, 13.5, 10.5, c); eye(x, 7); })),
+      C2.map(([c]) => this.sprite(90, 90, x => { ring(x, 5, 23, 19, 15, c); eye(x, 10); })),
+      C2.map(([c]) => this.sprite(108, 108, x => { ring(x, 9, 32, 20, 11.5, c); eye(x, 13); })),
+      C2.map(([c, d]) => this.sprite(126, 126, x => { ring(x, 11, 39, 22, 12, c); ring(x, 7, 17, 13, 8.5, d, .3); eye(x, 9); }))
+    ];
+    this.sf = this.sfl[0]; this.sfm = this.sf[0];
     this.sb = ["#efc84a", "#ef7f9b", "#7fb8e0"].map((c, i) => this.sprite(90, 60, x => { x.fillStyle = c; x.fill(new Path2D("M-38-4L-18 0C-14-10-2-13 6-12 8-20 24-21 27-10L37-6 27-3C26 11 12 17-2 16-14 15-20 9-24 5z")); x.fillStyle = ["#ef7f9b", "#efc84a", "#fff6ec"][i]; x.beginPath(); x.ellipse(0, 1, 11, 6, -.3, 0, 7); x.fill(); x.fillStyle = "#55260f"; x.beginPath(); x.arc(19, -10, 2.4, 0, 7); x.fill(); }));
   }
   sky(){ // [時刻, 空, 景色の色, 地面の線, 夜の濃さ]
@@ -106,7 +117,7 @@ class MinmachiKirie extends MinmachiTree {
     for (const o of this.out){ if (o.l.list){ const p = this.at(o.l.s); this.put(this.sf[o.l.c], p.x, p.y, 0, o.k); } else { o.l.z_ = o.k; o.l.hi = 0; one(o.l); } }
     for (const l of this.leaves) if (l.on && l.z > 0 && !l.me && !(l.hi > 0)) one(l);
     base(); if (g > 4.5 && this.fruit){ x.fillStyle = "#f7a072"; const z = Math.min(1, (g - 4.5) * 2); this.fruit.slice(0, 3 + Math.floor((this.n - this.at_[5]) / 25)).forEach(s => { const p = this.at(s); x.beginPath(); x.arc(p.x, p.y, 25 * z, 0, 7); x.fill(); }); }
-    for (const f of this.flowers){ if (!f.on || f.z <= 0) continue; const p = this.at(f.s, f); f.px = p.x; f.py = p.y; this.put(f.me ? this.sfm : this.sf[f.c], p.x, p.y, f.s.a * .4 + W * Math.sin(T + f.s.ph) * .08, f.z * f.s.s * (f.hot || f.hi > 0 ? 1.6 : 1.1)); }
+    for (const f of this.flowers){ if (!f.on || f.z <= 0) continue; const p = this.at(f.s, f), v = this.lv(f); f.px = p.x; f.py = p.y; this.put(this.sfl[v][f.c], p.x, p.y, f.s.a * .4 + W * Math.sin(T + f.s.ph) * .08, f.z * 1.05 * (f.hot || f.hi > 0 ? [1.5, 1.28, 1.16, 1.1][v] : 1)); }
     for (const l of this.leaves) if (l.on && l.z > 0 && (l.me || l.hi > 0)) one(l);
     // 小鳥：葉のまとまりの上にとまる
     if (g > 1.6) for (const b of this.birds){ const c = this.cr[b.p.c], q = [-.1, .75, -.9][b.p.c === 0 ? 0 : b.p.c === 2 ? 1 : 2], X = c.x + Math.sin(q) * c.r + (b.p.c ? 0 : 40), Y = c.y - Math.cos(q) * c.r - 12, e = 1 - Math.pow(1 - b.k, 3), hop = b.k < 1 ? 0 : Math.max(0, Math.sin(T * 1.3 + b.ph) - .93) * 170; this.put(this.sb[b.c], X + b.dir * -620 * (1 - e), Y - 260 * (1 - e) - hop, 0, 1.1, b.dir); }
@@ -121,9 +132,7 @@ class MinmachiKirie extends MinmachiTree {
     [[-190, 1], [200, .78], [-275, .8], [290, 1], [-360, 1]].slice(0, n).forEach(([X, s], i) => { const hop = this.still ? 0 : this.hop * Math.abs(Math.sin(T * 9 + i)) * 16; x.save(); x.translate(X * Math.min(1, this.W / k_(this) / 860), -hop); x.scale(s * 1.15, s * 1.15); x.fillStyle = C[i]; x.beginPath(); x.moveTo(-9, -46); x.lineTo(9, -46); x.lineTo(19, 0); x.lineTo(-19, 0); x.closePath(); x.fill(); x.fillStyle = "#5a2a18"; x.beginPath(); x.arc(0, -58, 15, 0, 7); x.fill(); x.fillStyle = "#fbe6d6"; x.beginPath(); x.arc(0, -55, 11, 0, 7); x.fill(); x.restore(); });
     function k_(t){ return t.k; }
   }
-  labels(x, base){ // いま入った場所の輪と、ブースの名前
-    base(); const k = this.k; x.strokeStyle = "#fffdf6"; for (const r of this.rings){ x.lineWidth = 9 * (1 - r.k) + 1; x.beginPath(); x.arc(r.x, r.y, 34 + 90 * r.k, 0, 7); x.stroke(); }
-    const fs = Math.max(26, 13 / k); x.font = `700 ${fs}px "Hiragino Maru Gothic ProN","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans",sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
-    for (const t of this.tags){ const p = this.at(t.it.s, t.it), w = x.measureText(t.t).width + fs * 1.2, h = fs * 1.7, half = this.W / k / 2 - 8, X = Math.max(-half + w / 2, Math.min(half - w / 2, p.x)), Y = p.y - 52 - h / 2 - Math.min(1, (2.6 - t.l) * 4) * 10; x.fillStyle = "#5a2a18"; x.beginPath(); x.arc(X - w / 2 + h / 2, Y, h / 2, Math.PI / 2, -Math.PI / 2); x.arc(X + w / 2 - h / 2, Y, h / 2, -Math.PI / 2, Math.PI / 2); x.closePath(); x.fill(); x.fillStyle = "#fff"; x.fillText(t.t, X, Y + fs * .05); }
+  labels(x, base){ // いま入った場所の輪。ブースの名前は、木にかからないように下の札に出す
+    base(); x.strokeStyle = "#fffdf6"; for (const r of this.rings){ x.lineWidth = 9 * (1 - r.k) + 1; x.beginPath(); x.arc(r.x, r.y, 34 + 90 * r.k, 0, 7); x.stroke(); }
   }
 }
