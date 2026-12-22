@@ -31,6 +31,10 @@
   .oto{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;min-height:40px;cursor:pointer}
   .oto svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .oto .sp{fill:currentColor}
   .oto .no,.oto.off .wv{display:none} .oto.off .no{display:inline} .oto.off{color:var(--ink2);background:transparent}
+  .mihon{margin:10px 2px 0;padding:9px 12px 11px;border:2px dashed var(--line);border-radius:14px;font-size:13px;color:var(--ink2)} .mihon[hidden]{display:none}
+  .mihon p{margin:0 0 7px;font-weight:700} .mihon div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mihon button{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;min-height:46px;padding:4px 2px;cursor:pointer}
+  .mihon button[aria-pressed=true]{background:var(--room-on);border-color:var(--pink-d)}
   h1{margin:2px 2px 0;font-size:26px;letter-spacing:.08em}
   .lead{margin:2px 2px 0;font-size:14px;color:var(--ink2)}
 
@@ -91,10 +95,10 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=74"></script>
-<script src="js/log.js?v=74"></script>
-<script src="js/shake.js?v=74"></script>
-<script src="js/oto.js?v=74"></script>
+<script src="js/tabbar.js?v=75"></script>
+<script src="js/log.js?v=75"></script>
+<script src="js/shake.js?v=75"></script>
+<script src="js/oto.js?v=75"></script>
 <script>
 /* =====================================================================
    おみくじの中身は、みんまちのシートの「おみくじ」タブから読みます（書きかえると1分ほどで反映）。
@@ -142,6 +146,7 @@ const DEMO = true;   // 本番では false にすると、下の「もう一度�
     <a class="back" href="extra.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>おたのしみ</a>
   </div>
   <div class="name"><h1>おみくじ</h1><button class="oto" id="oto" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wv" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="no" d="m16 9.5 5 5m0-5-5 5"/></svg><span></span></button></div>
+  <div class="mihon" id="mihon" hidden><p>音の見本（試作だけ）。押すと鳴り、ふったときも選んだ音になります。</p><div></div></div>
   <p class="lead">ひとり1回。スマホをふって、きょうの運だめし。</p>
 
   <div class="stage">
@@ -295,10 +300,10 @@ function drawOnce(shaken){
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const box = $("#box");
   stickNo(r.no);
-  if (reduce){ Oto.play("shan"); showPaper(r, false); return; }
-  const wait = shaken ? 250 : 1300;   // もうふったあとなら、すぐに棒が出る
-  if (!shaken){ box.classList.add("shake"); for (let i = 0; i < 8; i++) Oto.play("shaka", .06 + i * .16); }   // 箱がゆれるのに合わせて鳴らす
-  setTimeout(() => { box.classList.remove("shake"); box.classList.add("out"); Oto.play("shan"); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); }, wait);
+  if (reduce){ Oto.deta(); showPaper(r, false); return; }
+  const wait = shaken ? 400 : 1300;   // もうふったあとなら、すぐに棒が出る
+  if (!shaken){ box.classList.add("shake"); [.3, .5, .7, .8, 1, .9, 1, .7].forEach((p, i) => Oto.furu(p, .04 + i * .16 + Math.random() * .02)); }   // 箱がゆれるのに合わせて鳴らす
+  setTimeout(() => { box.classList.remove("shake"); box.classList.add("out"); Oto.deta(); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); }, wait);
   setTimeout(() => {
     showPaper(r, true);
     setTimeout(() => $("#paper").scrollIntoView({ behavior:"smooth", block:"start" }), 150);
@@ -311,15 +316,15 @@ function drawOnce(shaken){
 const canShake = typeof DeviceMotionEvent !== "undefined" && window.isSecureContext && matchMedia("(pointer: coarse)").matches;
 let armed = false, heard = false, quiet = 0, giveup = 0, noSensor = false;
 for (let i = 0; i < ShakeMeter.NEED; i++) $("#shake-d").appendChild(document.createElement("i"));
-let before = 0;
+let before = 0, swing = 0;   // swing：いちばん新しい1ふりの強さ
 const meter = new ShakeMeter((n, done) => {
-  if (n > before) Oto.play("shaka"); before = n;
+  if (n > before) Oto.furu((Math.max(swing, meter.last.p) - ShakeMeter.FORCE) / 17); before = n;   // 強くふるほど、大きくにぎやかに
   [...$("#shake-d").children].forEach((d, i) => d.classList.toggle("on", i < n));
   $("#shake-t").textContent = n >= ShakeMeter.NEED - 2 ? "もうすこし！" : n ? "いいかんじ！" : "スマホをふって！";
   if (n && navigator.vibrate) navigator.vibrate(25);
   if (done) drawOnce(true);
 });
-function onMotion(e){ if (!armed) return; if (meter.push(e, performance.now())){ heard = true; const x = Math.max(-1, Math.min(1, meter.x / 22)); $("#box").style.setProperty("--r", x * 20 + "deg"); $("#box").style.setProperty("--y", -Math.abs(x) * 14 + "px"); } }
+function onMotion(e){ if (!armed) return; swing = meter.last ? meter.last.p : 0; if (meter.push(e, performance.now())){ heard = true; const x = Math.max(-1, Math.min(1, meter.x / 22)); $("#box").style.setProperty("--r", x * 20 + "deg"); $("#box").style.setProperty("--y", -Math.abs(x) * 14 + "px"); } }
 function ready(msg){ // はじめの画面
   const s = canShake && !noSensor; $("#draw").hidden = false; $("#draw").textContent = s ? "スマホをふって引く" : "おみくじを引く"; $("#draw2").hidden = !s;
   $("#note").textContent = msg || (s ? "ボタンを押してから、スマホをしっかり持ってふってください。" : "結果はこのスマホに残ります。");
@@ -344,8 +349,13 @@ $("#draw").addEventListener("click", async () => {
 });
 $("#draw2").addEventListener("click", () => { Oto.ready(); drawOnce(false); });
 function otoLabel(){ const on = Oto.on, b = $("#oto"); b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "音あり。押すと音を消す" : "音なし。押すと音を出す"); b.querySelector("span").textContent = on ? "音あり" : "音なし"; }
-$("#oto").addEventListener("click", () => { Oto.on = !Oto.on; otoLabel(); if (Oto.on){ Oto.ready(); Oto.play("shaka"); } });
+$("#oto").addEventListener("click", () => { Oto.on = !Oto.on; otoLabel(); if (Oto.on){ Oto.ready(); Oto.furu(.8); } });
 otoLabel();
+if (DEMO){ // 音の見本。どれにするか決まったら、この1かたまりと、上の .mihon を消す
+  const row = $("#mihon div"), mark = () => [...row.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.k === Oto.kind));
+  for (const k in Oto.KINDS){ const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.textContent = Oto.KINDS[k].name; b.addEventListener("click", () => { Oto.kind = k; Oto.on = true; otoLabel(); mark(); Oto.ready(); Oto.mihon(); }); row.appendChild(b); }
+  mark(); $("#mihon").hidden = false;
+}
 
 if (DEMO){
   $("#demo").hidden = false;
