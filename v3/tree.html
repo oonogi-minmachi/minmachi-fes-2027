@@ -100,12 +100,13 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=58"></script>
-<script src="js/log.js?v=58"></script>
-<script src="js/booths.js?v=58"></script>
-<script src="js/share.js?v=58"></script>
-<script src="js/tree.js?v=58"></script>
-<script src="js/kirie.js?v=58"></script>
+<script src="js/tabbar.js?v=59"></script>
+<script src="js/log.js?v=59"></script>
+<script src="js/booths.js?v=59"></script>
+<script src="js/share.js?v=59"></script>
+<script src="js/tree.js?v=59"></script>
+<script src="js/kirie.js?v=59"></script>
+<script src="js/sodatsu.js?v=59"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -162,11 +163,11 @@ const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const SRC = Q.get("src") === "sheet" ? "sheet" : TREE_SOURCE;
 const rand = a => a[Math.floor(Math.random() * a.length)];
-// 絵柄：切り絵（はじめの絵柄）と線画。「絵柄をかえる」か、アドレスの ?art=line・?art=kirie で切りかわる
-const ART_KEY = "minmachi-v3-tree-art";
-const ART = Q.get("art") || (() => { try { return localStorage.getItem(ART_KEY); } catch(e){ return null; } })() || "kirie";
+// 絵柄は3つ：new=幹と枝も一緒に育つ木（はじめの絵柄）、kirie=前の切り絵、line=線画。「絵柄をかえる」か、アドレスの ?art=kirie などで切りかわる
+const ART_KEY = "minmachi-v3-tree-art2";
+const ARTS = { new:MinmachiSodatsu, kirie:MinmachiKirie, line:MinmachiTree }, ART = [Q.get("art"), (() => { try { return localStorage.getItem(ART_KEY); } catch(e){ return null; } })()].find(a => ["new", "kirie", "line"].includes(a)) || "new";
 document.body.classList.toggle("line", ART === "line");
-const tree = new (ART === "line" ? MinmachiTree : MinmachiKirie)($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); const sc = document.body.classList.contains("screen"); return { r:Math.max(a.right, sc ? Math.min(innerWidth, innerHeight) * .66 : 336), b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight && !document.body.classList.contains("screen") ? innerHeight - p.getBoundingClientRect().top : 0; } });
+const tree = new ARTS[ART]($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); const sc = document.body.classList.contains("screen"); return { r:Math.max(a.right, sc ? Math.min(innerWidth, innerHeight) * .66 : 336), b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight && !document.body.classList.contains("screen") ? innerHeight - p.getBoundingClientRect().top : 0; } });
 window.tree = tree;
 
 /* ---------- 数と、ふえたお知らせ ---------- */
@@ -226,7 +227,7 @@ let lastWord = 0;
 tree.onLand = (it, lv) => {
   if (it.list) tone(5, true); else tone(BOOTHS.findIndex(b => b.color === it.c) + (it.me ? 3 : 0));
   if (!it.tag) return;
-  if (it.list){ lastWord = performance.now(); it.told = true; const w = it.list[0]; tell({ p:it.tag === "tap" ? 3 : 2, f:it, color:"#ef7f9b", small:(w.me ? "あなたのひとこと" : "ひとことが届いた") + (lv ? "。" + ["", "花が大きくなった", "花びらがふえた", "八重の花になった"][lv] : ""), text:w.t ? "「" + w.t + "」" : "ひとことの花が咲いた", ms:readMs(w.t) }); }
+  if (it.list){ lastWord = performance.now(); it.told = true; const w = it.list[0]; tell({ p:it.tag === "tap" ? 3 : 2, f:it, color:"#ef7f9b", small:(w.me ? "あなたのひとこと" : "ひとことが届いた") + (lv ? "。" + ["", ART === "new" ? "つぼみが開いた" : "花が大きくなった", "花びらがふえた", "八重の花になった"][lv] : ""), text:w.t ? "「" + w.t + "」" : ART === "new" ? "ひとことのつぼみがついた" : "ひとことの花が咲いた", ms:readMs(w.t) }); }
   else tell({ p:it.tag[0] === "!" ? 3 : 1, color:BOOTH_COLORS[it.c], small:it.me ? "あなたの葉がふえた！" : "スタンプが入った", text:it.tag.replace("!", ""), ms:2400 });
 };
 const readMs = t => day ? 2600 : Math.min(7000, 3000 + [...(t || "")].length * 80);
@@ -338,7 +339,7 @@ $("#b-pic").addEventListener("click", async () => {
   const r = await SharePic.go(await SharePic.blob(c), "minmachi-tree.png", "みんなで育てた木");
   if (r === "hold") tell({ p:3, text:"このブラウザでは保存できませんでした", ms:3500 });
 });
-$("#b-art").addEventListener("click", () => { try { localStorage.setItem(ART_KEY, ART === "line" ? "kirie" : "line"); } catch(e){} const u = new URL(location.href); u.searchParams.delete("art"); u.searchParams.set("n", tree.n - MY.stamps().length); location.replace(u); });
+$("#b-art").addEventListener("click", () => { try { localStorage.setItem(ART_KEY, { new:"kirie", kirie:"line", line:"new" }[ART]); } catch(e){} const u = new URL(location.href); u.searchParams.delete("art"); u.searchParams.set("n", tree.n - MY.stamps().length); location.replace(u); });
 let lock = null, idle = 0;
 async function screen_(on){
   document.body.classList.toggle("screen", on);
