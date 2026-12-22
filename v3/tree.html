@@ -45,14 +45,14 @@
   .bump{animation:bump .45s ease-out}
   @keyframes bump{40%{transform:scale(1.35)}}
   .nums b{display:inline-block}
-  .screen .steps{gap:.8vmin;margin:1vmin 0 .4vmin}.screen .steps button{width:6.4vmin;height:2.2vmin}
-  .screen .next{font-size:2.6vmin}.screen .next b{font-size:3.2vmin}
+  .screen .steps{gap:.8vmin;margin:1vmin 0 .4vmin}.screen .steps button{width:5.4vmin;height:2vmin}
+  .screen .next{font-size:2.3vmin}.screen .next b{font-size:2.8vmin}
   .screen .hud{padding:3vmin 3vmin 0}
-  .screen .sign{padding:2vmin 3vmin;border-radius:3vmin}
-  .screen .sign h1{font-size:5.2vmin}
-  .screen .nums{font-size:2.8vmin;gap:3vmin}
-  .screen .nums b{font-size:6vmin}
-  .screen .src{font-size:2.2vmin}
+  .screen .sign{padding:1.6vmin 2.4vmin;border-radius:2.4vmin;margin-top:0}
+  .screen .sign h1{font-size:4.2vmin}
+  .screen .nums{font-size:2.3vmin;gap:2vmin}
+  .screen .nums b{font-size:4.8vmin}
+  .screen .src{font-size:1.9vmin}
   .clock{position:absolute;right:12px;top:calc(40px + env(safe-area-inset-top));background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:3px 12px;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
   .screen .clock{font-size:4vmin;top:3vmin;right:3vmin}
   .clock[hidden]{display:none}
@@ -103,11 +103,11 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=43"></script>
-<script src="js/log.js?v=43"></script>
-<script src="js/booths.js?v=43"></script>
-<script src="js/share.js?v=43"></script>
-<script src="js/tree.js?v=43"></script>
+<script src="js/tabbar.js?v=44"></script>
+<script src="js/log.js?v=44"></script>
+<script src="js/booths.js?v=44"></script>
+<script src="js/share.js?v=44"></script>
+<script src="js/tree.js?v=44"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -219,7 +219,7 @@ function say(f, x, y){
   d.append(s, document.createTextNode(f.text || "ひとことの花"));
   const side = document.body.classList.contains("screen") && W > innerHeight * 1.2;   // 横長の画面では、木にかからないよう横に出す
   d.classList.toggle("side", side);
-  if (side){ const w = 520 * tree.k * tree.S + d.offsetWidth / 2, l = x < tree.ox; d.style.left = Math.max(d.offsetWidth / 2 + 16, Math.min(W - d.offsetWidth / 2 - 16, tree.ox + (l ? -w : w))) + "px"; d.style.top = Math.max(innerHeight * .34, y) + "px"; d.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(hush, 5600); return; }
+  if (side){ const w = 520 * tree.k * tree.S + d.offsetWidth / 2, l = x < tree.ox; d.style.left = Math.max(d.offsetWidth / 2 + 16, Math.min(W - d.offsetWidth / 2 - 16, tree.ox + (l ? -w : w))) + "px"; d.style.top = Math.max(l ? $(".sign").getBoundingClientRect().bottom + d.offsetHeight / 2 + 14 : innerHeight * .2, y) + "px"; d.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(hush, 5600); return; }
   const half = d.offsetWidth / 2 + 8, X = Math.max(half, Math.min(W - half, x)), top = d.offsetHeight + 40;
   d.style.left = X + "px"; d.style.top = Math.max(top, y) + "px"; d.style.setProperty("--tip", Math.max(18, Math.min(d.offsetWidth - 18, d.offsetWidth / 2 + x - X)) + "px");
   d.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(hush, 4600);
