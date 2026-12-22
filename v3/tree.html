@@ -100,13 +100,13 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=62"></script>
-<script src="js/log.js?v=62"></script>
-<script src="js/booths.js?v=62"></script>
-<script src="js/share.js?v=62"></script>
-<script src="js/tree.js?v=62"></script>
-<script src="js/kirie.js?v=62"></script>
-<script src="js/sodatsu.js?v=62"></script>
+<script src="js/tabbar.js?v=63"></script>
+<script src="js/log.js?v=63"></script>
+<script src="js/booths.js?v=63"></script>
+<script src="js/share.js?v=63"></script>
+<script src="js/tree.js?v=63"></script>
+<script src="js/kirie.js?v=63"></script>
+<script src="js/sodatsu.js?v=63"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -164,7 +164,7 @@ const Q = new URLSearchParams(location.search);
 const SRC = Q.get("src") === "sheet" ? "sheet" : TREE_SOURCE;
 const rand = a => a[Math.floor(Math.random() * a.length)];
 // 絵柄は3つ：new=幹と枝も一緒に育つ木（はじめの絵柄）、kirie=前の切り絵、line=線画。「絵柄をかえる」か、アドレスの ?art=kirie などで切りかわる
-const ART_KEY = "minmachi-v3-tree-art2";
+const ART_KEY = "minmachi-v3-tree-art3";
 const ARTS = { new:MinmachiSodatsu, kirie:MinmachiKirie, line:MinmachiTree }, ART = [Q.get("art"), (() => { try { return localStorage.getItem(ART_KEY); } catch(e){ return null; } })()].find(a => ["new", "kirie", "line"].includes(a)) || "new";
 document.body.classList.toggle("line", ART === "line");
 const tree = (MinmachiSodatsu.use = Q.get("color") || "calm", new ARTS[ART]($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); const sc = document.body.classList.contains("screen"); return { r:Math.max(a.right, sc ? Math.min(innerWidth, innerHeight) * .66 : 336), b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight && !document.body.classList.contains("screen") ? innerHeight - p.getBoundingClientRect().top : 0; } }));
