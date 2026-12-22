@@ -285,7 +285,7 @@ class MinmachiTree {
     const n = this.night || 0, B = this.br, line = Math.max(3.4, 1.6 / k);
     [[line, INK], [0, this.pale]].forEach(([o, c]) => {
       x.fillStyle = c; x.beginPath();
-      B.forEach((b, i) => { if (b.d < 2) return; const q = this.pos[i]; if (q.e <= .02) return; const r = (b.d === 2 ? 82 : 68) * q.e * S + o; x.moveTo(q.x2 + r, q.y2); x.arc(q.x2, q.y2, r, 0, 7); });
+      if (this.st > 1) B.forEach((b, i) => { if (b.d < 2) return; const q = this.pos[i]; if (q.e <= .12) return; const r = (b.d === 2 ? 82 : 68) * q.e * S + o; x.moveTo(q.x2 + r, q.y2); x.arc(q.x2, q.y2, r, 0, 7); });
       x.fill();
     });
     // 幹と枝：ロゴの切り文字と同じ茶色のべたぬり
