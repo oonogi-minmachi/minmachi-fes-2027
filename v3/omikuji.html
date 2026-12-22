@@ -95,10 +95,10 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=75"></script>
-<script src="js/log.js?v=75"></script>
-<script src="js/shake.js?v=75"></script>
-<script src="js/oto.js?v=75"></script>
+<script src="js/tabbar.js?v=76"></script>
+<script src="js/log.js?v=76"></script>
+<script src="js/shake.js?v=76"></script>
+<script src="js/oto.js?v=76"></script>
 <script>
 /* =====================================================================
    おみくじの中身は、みんまちのシートの「おみくじ」タブから読みます（書きかえると1分ほどで反映）。
@@ -302,7 +302,7 @@ function drawOnce(shaken){
   stickNo(r.no);
   if (reduce){ Oto.deta(); showPaper(r, false); return; }
   const wait = shaken ? 400 : 1300;   // もうふったあとなら、すぐに棒が出る
-  if (!shaken){ box.classList.add("shake"); [.3, .5, .7, .8, 1, .9, 1, .7].forEach((p, i) => Oto.furu(p, .04 + i * .16 + Math.random() * .02)); }   // 箱がゆれるのに合わせて鳴らす
+  if (!shaken){ box.classList.add("shake"); [.3, .5, .7, .9, 1, .9, .8].forEach((p, i) => Oto.furu(p, .04 + i * .16 + Math.random() * .02)); }   // 箱がゆれるのに合わせて鳴らす
   setTimeout(() => { box.classList.remove("shake"); box.classList.add("out"); Oto.deta(); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); }, wait);
   setTimeout(() => {
     showPaper(r, true);
