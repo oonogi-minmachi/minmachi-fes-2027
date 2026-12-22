@@ -3,13 +3,13 @@
    - ページ（html）… まずネットから。つながらない・遅いとき（3秒）は保存してある分を出す
    - 部品（js・画像）… 保存してある分をすぐ出して、うしろで新しくしておく
    - 記録の送り先（Googleのウェブアプリ）など、ほかのサイトへの通信にはさわらない */
-const VERSION = 52;
+const VERSION = 53;
 const CACHE = "minmachi-v3-app-" + VERSION;   // 公開中のページ（minmachi-app-…）と別の名前にして、おたがいの保存を消さない
 const CORE = [
   "./", "index.html", "stamp.html", "nazo.html", "extra.html", "omikuji.html", "board.html",
   "tree.html", "card.html", "mukashi.html",
-  "js/tabbar.js?v=81", "js/inapp.js?v=1", "js/log.js?v=81", "js/qrscan.js?v=4",
-  "js/booths.js?v=81", "js/share.js?v=81", "js/tree.js?v=81", "js/kirie.js?v=81", "js/sodatsu.js?v=81", "js/flow.js?v=81", "js/card.js?v=81", "js/shake.js?v=81", "js/oto.js?v=81", "img/mukashi-old.svg?v=1", "img/mukashi-now.svg?v=1",
+  "js/tabbar.js?v=82", "js/inapp.js?v=1", "js/log.js?v=82", "js/qrscan.js?v=4",
+  "js/booths.js?v=82", "js/share.js?v=82", "js/tree.js?v=82", "js/kirie.js?v=82", "js/sodatsu.js?v=82", "js/flow.js?v=82", "js/card.js?v=82", "js/shake.js?v=82", "js/oto.js?v=82", "img/mukashi-old.svg?v=1", "img/mukashi-now.svg?v=1",
   "img/logo.png", "img/icon-192.png", "manifest.webmanifest"
 ];
 
