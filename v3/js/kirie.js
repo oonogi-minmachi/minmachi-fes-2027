@@ -99,7 +99,7 @@ class MinmachiKirie extends MinmachiTree {
   draw(){
     this.background(); this.layout();
     const x = this.cx, k = this.k, d = this.d, g = this.g, INK = MinmachiTree.mix("#5a2a18", "#3a2030", (this.night || 0) * .6), T = this.t, W = this.still ? 0 : 1, gu = this.gust, lf = this.lf;
-    x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(this.bg, 0, 0); this.ox = this.W / 2; this.oy = this.gy;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(this.bg, 0, 0); this.ox = this.W * (this.W > this.H * 1.3 ? .56 : .5); this.oy = this.gy;
     const base = () => x.setTransform(k * d, 0, 0, k * d, this.ox * d, this.oy * d); base();
     const i = Math.max(0, Math.min(5, Math.floor(g))), GR = MinmachiKirie.GREEN, green = MinmachiTree.mix(MinmachiTree.mix(GR[i], GR[Math.min(5, i + 1)], Math.max(0, Math.min(1, (g - i - .3) / .7))), "#5d6b8c", (this.night || 0) * .4);
     // 幹：太く短い1つの形
