@@ -111,11 +111,11 @@
   /* 全画面のアイコン：題名「みんなで育てる木」の横。全画面の間は「戻る」の絵に入れかわる。全画面にできない端末では出さない */
   .fs{flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1.5px solid var(--line);border-radius:50%;background:#fff;color:var(--ink)}
   .fs::before{content:"";position:absolute;inset:-6px}
-  .fs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .fs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .fs .in,.fs.on .out{display:none} .fs.on .in{display:inline}
   .fs[hidden],.screen .top .fs,body:not(.screen) .sign .fs{display:none}
   .ttl{display:flex;align-items:center;gap:1.6vmin}
-  .screen .sign .fs{width:max(30px,4.6vmin);height:max(30px,4.6vmin);color:var(--ink2)} .screen .sign .fs svg{width:56%;height:56%}
+  .screen .sign .fs{width:max(30px,4.6vmin);height:max(30px,4.6vmin);color:var(--ink2)} .screen .sign .fs svg{width:60%;height:60%}
   .screen.idle{cursor:none}
   /* スマホで広げたとき（body.hand）：文字を読める大きさにして、QRは出さない。ノッチと下のバーをよける */
   .hand{--fh:64px;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
@@ -169,9 +169,9 @@ const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 1
 <canvas id="sky" aria-label="みんなのスタンプで葉が、ひとことで花がふえていく木の絵" role="img"></canvas>
 
 <div class="hud">
-  <div class="top"><a class="back" href="extra.html" aria-label="おたのしみにもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><b>みんなで育てる木</b></a><button type="button" class="fs" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
+  <div class="top"><a class="back" href="extra.html" aria-label="おたのしみにもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><b>みんなで育てる木</b></a><button type="button" class="fs" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="m14.5 9.5 6-6M15.5 3.5h5v5M9.5 14.5l-6 6M8.5 20.5h-5v-5"/><path class="in" d="m21 3-6.5 6.5M14.5 4.5v5h5M3 21l6.5-6.5M9.5 19.5v-5h-5"/></svg></button></div>
   <div class="sign">
-    <div class="ttl"><h1>みんなで育てる木</h1><button type="button" class="fs" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
+    <div class="ttl"><h1>みんなで育てる木</h1><button type="button" class="fs" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="m14.5 9.5 6-6M15.5 3.5h5v5M9.5 14.5l-6 6M8.5 20.5h-5v-5"/><path class="in" d="m21 3-6.5 6.5M14.5 4.5v5h5M3 21l6.5-6.5M9.5 19.5v-5h-5"/></svg></button></div>
     <div class="nums"><span><b id="n-leaf">0</b>まいの葉</span><span><b id="n-flower">0</b>このひとこと</span><span><b id="n-bird">0</b>羽の鳥</span></div>
     <div class="mid"><div class="steps" id="steps"></div><span class="src" id="src"></span></div>
     <div class="low"><div class="next" id="next"></div></div>
