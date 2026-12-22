@@ -49,7 +49,7 @@ const CardArt = (() => {
 
   // 12この場所。seed をかえると、傾きと位置と順番が少しずつかわる
   function places(seed){
-    const R = rng(seed), P = [], x0 = 196, dx = 229, y0 = 372, dy = 214;
+    const R = rng(seed), P = [], x0 = 196, dx = 229, y0 = 384, dy = 212;
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) P.push({ x:x0 + c * dx + (R() - .5) * 34 + (r % 2 ? 10 : -10), y:y0 + r * dy + (R() - .5) * 26, a:(R() - .5) * .62 });
     if (seed !== 1) for (let i = P.length - 1; i > 0; i--){ const j = Math.floor(R() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; }
     return P;
@@ -57,8 +57,12 @@ const CardArt = (() => {
 
   // 日本語の折り返し（、。などを行の頭に置かない）
   function lines(x, t, w, max){
+    const a = fold(x, t, w, max), z = a[a.length - 1] || "";
+    return a.length > 1 && z.length < 4 ? fold(x, t, w - 64, max) : a;   // 最後の行が1〜3文字だけになるときは、少し早めに折り返す
+  }
+  function fold(x, t, w, max){
     const out = []; let l = "";
-    for (const ch of t){ if (x.measureText(l + ch).width > w && !/[、。！？」』）ーっゃゅょッャュョ]/.test(ch)){ out.push(l); l = ch; } else l += ch; }
+    for (const ch of t){ if (x.measureText(l + ch).width > w && !/[、。！？」』）ーっゃゅょッャュョ]/.test(ch)){ const o = /[「『（]$/.test(l) ? l.slice(-1) : ""; out.push(o ? l.slice(0, -1) : l); l = o + ch; } else l += ch; }
     if (l) out.push(l);
     if (out.length > max){ out.length = max; out[max - 1] = out[max - 1].slice(0, -1) + "…"; }
     return out;
@@ -84,10 +88,10 @@ const CardArt = (() => {
     x.fillStyle = c.dot; for (let i = 0; i < 9; i++) for (let j = 0; j < 12; j++){ x.beginPath(); x.arc(120 + i * 105 + (j % 2 ? 52 : 0), 120 + j * 101, 5, 0, 7); if (120 + i * 105 + (j % 2 ? 52 : 0) < W - 90) x.fill(); }
 
     // 上：ロゴと日付
-    if (o.logo && o.logo.naturalWidth){ const lw = 236, lh = lw * o.logo.naturalHeight / o.logo.naturalWidth; if (o.paper === "yoru"){ x.fillStyle = "#e4b8b3"; rr(x, 88, 84, lw + 24, lh + 16, 22); x.fill(); } x.drawImage(o.logo, 100, 92, lw, lh); }
-    T(x, "2027年1月17日（日）", 380, 142, 36, c.ink); T(x, "福昌寺", 380, 188, 30, c.sub);
-    if (all){ x.fillStyle = "#e0a82e"; rr(x, 700, 160, 250, 58, 29); x.fill(); T(x, "コンプリート！", 825, 200, 31, "#fff", "center"); }
-    else { T(x, "まわったブース", 690, 208, 26, c.sub); T(x, got.length, 936, 212, 62, c.ink, "right"); T(x, "/ " + BOOTHS.length, 946, 210, 28, c.sub); }
+    if (o.logo && o.logo.naturalWidth){ const lw = 186, lh = lw * o.logo.naturalHeight / o.logo.naturalWidth; if (o.paper === "yoru"){ x.fillStyle = "#e4b8b3"; rr(x, 88, 76, lw + 24, lh + 12, 22); x.fill(); } x.drawImage(o.logo, 100, 82, lw, lh); }
+    T(x, "2027年1月17日（日）", 322, 142, 38, c.ink); T(x, "福昌寺（大野木）", 322, 194, 30, c.sub);
+    if (all){ x.fillStyle = "#e0a82e"; rr(x, 712, 176, 262, 60, 30); x.fill(); T(x, "コンプリート！", 843, 217, 32, "#fff", "center"); }
+    else { T(x, "まわったブース", 830, 224, 26, c.sub, "right"); T(x, got.length, 916, 230, 62, c.ink, "right"); T(x, "/ " + BOOTHS.length, 926, 228, 28, c.sub); }
 
     // スタンプ
     const P = places(o.seed || 1), D = 206;
@@ -114,7 +118,7 @@ const CardArt = (() => {
     }
     x.restore();
     T(x, o.sample ? "お試しの見本です" : "みんなでまわった一日の記念に", W / 2, 1290, 24, c.sub, "center");
-    if (o.sample){ x.save(); x.translate(926, 268); x.rotate(.2); x.strokeStyle = x.fillStyle = "#c0453a"; x.globalAlpha = .85; x.lineWidth = 5; rr(x, -62, -32, 124, 60, 10); x.stroke(); T(x, "見本", 0, 13, 38, "#c0453a", "center"); x.restore(); }
+    if (o.sample){ x.save(); x.translate(912, 122); x.rotate(.1); x.strokeStyle = x.fillStyle = "#c0453a"; x.globalAlpha = .85; x.lineWidth = 5; rr(x, -62, -32, 124, 60, 10); x.stroke(); T(x, "見本", 0, 13, 38, "#c0453a", "center"); x.restore(); }
   }
   return { draw, PAPERS, W, H };
 })();
