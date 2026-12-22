@@ -10,7 +10,8 @@ const MINMACHI_LOG_URL = "https://script.google.com/macros/s/AKfycbxzJK9SAdC3Mwp
    名前や連絡先はとりません。電波が悪いときは、このスマホにためておいて、あとで送ります。 */
 (function(){
   const DEV_KEY = "minmachi-fes-2027-device";
-  const Q_KEY = "minmachi-fes-2027-logq";
+  const Q_KEY = "minmachi-fes-2027-logq2";
+  const OLD_Q_KEY = "minmachi-fes-2027-logq";   // 前の版がためていた所。のこっていたら引きつぐ
   const URL_ = MINMACHI_LOG_URL.trim();
   const enabled = /^https:\/\//.test(URL_);
 
@@ -31,26 +32,50 @@ const MINMACHI_LOG_URL = "https://script.google.com/macros/s/AKfycbxzJK9SAdC3Mwp
 
   function queue(){ try { const q = JSON.parse(get(Q_KEY) || "[]"); return Array.isArray(q) ? q : []; } catch(e){ return []; } }
 
-  let flushing = false;
+  // 前の版でたまったままの記録を、番号（id）を付けて引きつぐ。うつせたのを確かめてから、もとを消す
+  function takeOld(){
+    let o; try { o = JSON.parse(get(OLD_Q_KEY) || "[]"); } catch(e){ return; }
+    if (!Array.isArray(o) || !o.length) return;
+    const q = o.map(x => Object.assign({ id: newId() + newId() }, x)).concat(queue()), v = JSON.stringify(q);
+    set(Q_KEY, v);
+    if (get(Q_KEY) === v) set(OLD_Q_KEY, "[]");
+  }
+
+  /* 送ったあと、シートの返事（ok）を見てから消す。
+     前の版は返事を見ない送り方（no-cors）で、シートが混んで失敗しても「送れた」と思って消していた。
+     - ok … 記録できた → 消す
+     - bad … 何度送っても受けつけられない中身 → 消す（ためておくと、うしろの記録まで止まるため）
+     - それ以外（電波がない・シートが混んでいる）→ 残して、15秒・30秒・1分…と間をあけて送りなおす */
+  let flushing = false, wait = 0, timer = 0;
+  const drop = id => { const q = queue(), i = q.findIndex(x => x.id === id); if (i >= 0){ q.splice(i, 1); set(Q_KEY, JSON.stringify(q)); } };
+  async function sendAll(){
+    for (let ev = queue()[0]; ev; ev = queue()[0]){
+      let r = null;
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);   // シートは混むと30秒ほど待つことがある
+      try { r = await (await fetch(URL_, { method:"POST", body: JSON.stringify(ev), keepalive:true, signal: ctl.signal })).json(); }
+      catch(e){} finally { clearTimeout(t); }
+      if (r && (r.ok || r.reason === "bad")){ drop(ev.id); wait = 0; continue; }
+      return false;
+    }
+    return true;
+  }
   async function flush(){
     if (!enabled || flushing) return;
-    flushing = true;
-    try {
-      let q = queue();
-      while (q.length){
-        try {
-          await fetch(URL_, { method:"POST", mode:"no-cors", body: JSON.stringify(q[0]), keepalive:true });
-        } catch(e){ break; }          // 電波がない → あとでもう一度
-        q = queue(); q.shift(); set(Q_KEY, JSON.stringify(q));
-      }
-    } finally { flushing = false; }
+    takeOld();
+    if (!queue().length) return;
+    flushing = true; clearTimeout(timer);
+    let ok = false;
+    try {   // 2つのタブで開いていても、送るのは1つだけ
+      ok = navigator.locks ? await navigator.locks.request("minmachi-log", { ifAvailable:true }, l => l ? sendAll() : false) : await sendAll();
+    } catch(e){} finally { flushing = false; }
+    if (!ok){ wait = Math.min(wait ? wait * 2 : 15000, 240000); timer = setTimeout(flush, wait + Math.random() * 4000); }
   }
 
   // ev: { game, kind, no, name, level }   test: true なら「テスト」として記録
   function send(ev, test){
     if (!enabled) return;
     const q = queue();
-    q.push(Object.assign({ type:"log", device: device(), at: new Date().toISOString(), test: !!test }, ev));
+    q.push(Object.assign({ type:"log", id: newId() + newId(), device: device(), at: new Date().toISOString(), test: !!test }, ev));
     set(Q_KEY, JSON.stringify(q.slice(-200)));
     flush();
   }
@@ -168,7 +193,7 @@ const MINMACHI_LOG_URL = "https://script.google.com/macros/s/AKfycbxzJK9SAdC3Mwp
   function clearReceived(game){ try { localStorage.removeItem(RV_KEY(game)); } catch(e){} }
   function mountNote(el){ if (el && enabled){ el.hidden = false; el.textContent = "人数を数えるため、個人がわからない形で記録します（名前や連絡先はとりません）。"; } }
 
-  window.addEventListener("online", flush);
+  window.addEventListener("online", () => { wait = 0; flush(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
   setTimeout(flush, 1500);
 
