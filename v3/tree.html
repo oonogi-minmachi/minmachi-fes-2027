@@ -45,7 +45,7 @@
   .screen .clock{font-size:4vmin;top:3vmin;right:3vmin}
   .clock[hidden]{display:none}
 
-  .say{position:fixed;z-index:6;max-width:min(270px,72vw);background:#fffdf7;border-radius:16px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.55;
+  .say{word-break:auto-phrase;text-wrap:balance;position:fixed;z-index:6;max-width:min(270px,72vw);background:#fffdf7;border-radius:16px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.55;
     box-shadow:0 3px 0 rgba(85,38,15,.16),0 10px 26px rgba(85,38,15,.18);transform:translate(-50%,calc(-100% - 30px));opacity:0;pointer-events:none;transition:opacity .25s}
   .say::after{content:"";position:absolute;left:var(--tip,50%);bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fffdf7;border-bottom:0}
   .say.side{transform:translate(-50%,-50%)}
@@ -90,11 +90,11 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=35"></script>
-<script src="js/log.js?v=35"></script>
-<script src="js/booths.js?v=35"></script>
-<script src="js/share.js?v=35"></script>
-<script src="js/tree.js?v=35"></script>
+<script src="js/tabbar.js?v=36"></script>
+<script src="js/log.js?v=36"></script>
+<script src="js/booths.js?v=36"></script>
+<script src="js/share.js?v=36"></script>
+<script src="js/tree.js?v=36"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
