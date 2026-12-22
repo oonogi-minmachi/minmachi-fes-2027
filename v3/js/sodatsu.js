@@ -1,4 +1,4 @@
-/* みんなで育てる木：切り絵の絵柄（育ち方を直した版）。kirie.js の絵の部品を使い、木の形だけをかえている。
+/* みんなで育てる木：木の形と、葉・花・実・鳥の絵。動きと数え方は tree.js、景色と人は kirie.js。
    きまり：芽から大木まで、ずっと同じ1本の木。幹の太さ、枝、葉のまとまりが、枚数に合わせて一緒に、少しずつ育つ。
    this.g は「いま何段階めか」（0=芽 1=若木 2=木 3=大きな木 4=花の木 5=実りの木）。段階の途中も、次の姿へ少しずつ近づく */
 class MinmachiSodatsu extends MinmachiKirie {
@@ -12,15 +12,11 @@ class MinmachiSodatsu extends MinmachiKirie {
 
   /* ---------- 色の組み合わせ ----------
      緑を主役にして、差し色をしぼる。葉の色はブースの色（c1〜c7）と1対1のまま、木になじむ色におきかえている。自分の葉（me）だけは金色。
-     calm=落ちついた案、lively=少しにぎやかな案、before=前の色。アドレスの ?color=lively などで見くらべられる */
-  static TONE = {
-    calm:{ leaf:{ c1:"#f0b58d", c2:"#4f9a78", c3:"#b5d99c", c4:"#ece3ae", c5:"#63a886", c6:"#dbeabd", c7:"#e99f78" }, me:"#f4b52e", petals:[6, 8, 8, 6], flower:[["#ffffff", "#ffeebb"], ["#fffaf0", "#ffeebb"], ["#ffffff", "#ffeebb"]], fruit:"#ee9762", fruits:2, bird:[["#f5d878", "#fff4d2"], ["#fdf8ec", "#f0b58d"]], wear:["#e9a98a", "#9fc3b4", "#ecd28a", "#8fb79f", "#d9b79a"], grass:["#efc84a", "#f0b58d", "#efc84a"], spark:"#fff1c4", mark:"#f3c94f" },
-    lively:{ leaf:{ c1:"#f4ad82", c2:"#4f9a78", c3:"#f6c3ae", c4:"#f7e08f", c5:"#a8d397", c6:"#dbeabd", c7:"#ee8d69" }, me:"#f4b52e", petals:[6, 8, 8, 6], flower:[["#ffffff", "#ffe79f"], ["#ffe9bd", "#ffffff"], ["#ffffff", "#ffd9b8"]], fruit:"#f08c55", fruits:3, bird:[["#f7d254", "#fff0c0"], ["#8cc3e6", "#fdf8ec", 1]], wear:["#ee8d69", "#7fb8e0", "#efc84a", "#8fb79f", "#f4ad82"], grass:["#f2a77e", "#efc84a", "#8cc3e6"], spark:"#fff1c4", mark:"#f3c94f" },
-    before:{ leaf:MinmachiKirie.COLORS, petals:[5, 7, 7, 7], flower:[["#f58fae", "#ffe3e6"], ["#ffd0d3", "#ffffff"], ["#fff8ef", "#f9b9c6"]], fruit:"#f59766", fruits:3, bird:[["#f7d254", "#f7a3b5"], ["#f58fae", "#fbc6d2"], ["#8cc3e6", "#f7d254", 1]], mark:"#f58fae", fall:["#ffd3d9", "#ffffff", "#f4a9b8"] }
-  };
-  get tone(){ return MinmachiSodatsu.TONE[MinmachiSodatsu.use] || MinmachiSodatsu.TONE.calm; }
-  get wear(){ return this.tone.wear; } get grass(){ return this.tone.grass; } get spark(){ return this.tone.spark; } get confetti(){ return this.tone.fall ? null : Object.values(this.tone.leaf).concat("#ffffff"); }
-  petal(){ if (this.tone.fall) super.petal(); }   // 花びらは散らさない（前の色のときだけ）
+     （12/22 に「落ちついた色」に決まった。前の色と、前の絵柄は GitHub の履歴の 526bf04 にある） */
+  static TONE = { leaf:{ c1:"#f0b58d", c2:"#4f9a78", c3:"#b5d99c", c4:"#ece3ae", c5:"#63a886", c6:"#dbeabd", c7:"#e99f78" }, me:"#f4b52e", petals:[6, 8, 8, 6], flower:[["#ffffff", "#ffeebb"], ["#fffaf0", "#ffeebb"], ["#ffffff", "#ffeebb"]], fruit:"#ee9762", fruits:2, bird:[["#f5d878", "#fff4d2"], ["#fdf8ec", "#f0b58d"]], wear:["#e9a98a", "#9fc3b4", "#ecd28a", "#8fb79f", "#d9b79a"], grass:["#efc84a", "#f0b58d", "#efc84a"], spark:"#fff1c4", mark:"#f3c94f" };
+  get tone(){ return MinmachiSodatsu.TONE; }
+  get wear(){ return this.tone.wear; } get grass(){ return this.tone.grass; } get spark(){ return this.tone.spark; } get confetti(){ return Object.values(this.tone.leaf).concat("#ffffff"); }
+  petal(){}   // 花びらは散らさない
   addBird(){ if (this.birds.length < this.tone.bird.length) super.addBird(); }
 
   /* ---------- 葉・花・実・鳥の絵（差しかえるときは、ここだけなおす） ----------
