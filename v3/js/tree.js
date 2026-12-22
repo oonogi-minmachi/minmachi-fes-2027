@@ -294,7 +294,7 @@ class MinmachiTree {
     this.background(); this.layout();
     const x = this.cx, k = this.k, d = this.d, g = this.g, INK = "#55260f";
     x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(this.bg, 0, 0);
-    const ox = this.W * (this.W > this.H * 1.3 ? .56 : .5), oy = this.gy;   // 横長の画面では、左上の札とはなす this.ox = ox; this.oy = oy;
+    const ox = this.W * (this.W > this.H * 1.3 ? .56 : .5), oy = this.gy; this.ox = ox; this.oy = oy;   // 横長の画面では、左上の札とはなす
     const base = () => x.setTransform(k * d, 0, 0, k * d, ox * d, oy * d);
     base();
     const S = this.S;
