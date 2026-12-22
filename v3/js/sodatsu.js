@@ -7,7 +7,7 @@ class MinmachiSodatsu extends MinmachiKirie {
   static STEM = [[42, 6, 5, 74], [100, 9, 6, 158]];   // 芽と若木の茎 [枝分かれの高さ, 根もとの幅, 上の幅, てっぺん]（幅は半分）
   static BODY = [[104, 100, 206, 17, 10], [194, 182, 355, 36, 22], [345, 306, 560, 72, 46]];   // 木・大きな木・花の木 [横, たて, まん中の高さ, 根もとの幅, 上の幅]
   static LEAF_N = [6, 8, 8, 13, 20, 28]; static FLOWER_N = [0, 1, 3, 5, 8, 11];
-  static SIZE = [.66, .80, .66, .84, 1.0, 1.25, 1.3]; static BLOOM = [.7, .8, .62, .80, 1.0, 1.4, 1.45];
+  static SIZE = [.52, .64, .62, .84, 1.0, 1.25, 1.3]; static BLOOM = [.7, .8, .62, .80, 1.0, 1.4, 1.45];
   static at7(T, g){ const i = Math.max(0, Math.min(5, Math.floor(g))), k = Math.max(0, Math.min(1, g - i)); return T[i] + (T[i + 1] - T[i]) * k; }
 
   /* ---------- 葉・花・実・鳥の絵（差しかえるときは、ここだけなおす） ----------
@@ -139,7 +139,7 @@ if (st > 4){ this.nest = N.map(p => p.s); while (this.nest.length < 3) this.nest
     for (const f of this.flowers){ if (!f.on || f.z <= 0) continue; const p = this.at(f.s, f), v = this.lv(f); f.px = p.x; f.py = p.y; this.put(this.sfl[v][f.c], p.x, p.y, f.s.a * .4 + W * Math.sin(T + f.s.ph) * .08, f.z * 1.05 * bl * (f.hot || f.hi > 0 ? [1.5, 1.28, 1.16, 1.1][v] : 1)); }
     for (const l of this.leaves) if (l.on && l.z > 0 && (l.me || l.hi > 0)) one(l);
     // 小鳥：葉のまとまりの上にとまる。大木では、葉の中にとまる
-    const bs = .8 + .3 * Math.min(1, g / 4); if (g > 1.8) for (const b of this.birds){ const c = C[b.p.c], q = [-.1, .75, -.9][b.p.c === 0 ? 0 : b.p.c === 2 ? 1 : 2], X = c.x + Math.sin(q) * c.r + (b.p.c ? 0 : c.r * .25), Y = c.y - Math.cos(q) * c.r - 24 * bs, nk = Math.max(0, Math.min(1, (g - 4.1) / .5)), np = nk && this.at(this.nest[b.c]), e = 1 - Math.pow(1 - b.k, 3), hop = b.k < 1 ? 0 : Math.max(0, Math.sin(T * 1.3 + b.ph) - .93) * 170;
+    const bs = .8 + .3 * Math.min(1, g / 4); if (g > 1.8) for (const b of this.birds){ const c = C[b.p.c], q = [-.1, .75, -.9][b.p.c === 0 ? 0 : b.p.c === 2 ? 1 : 2], X = c.x + Math.sin(q) * c.r + (b.p.c ? 0 : c.r * .25), Y = c.y - Math.cos(q) * c.r - 24 * bs, nk = Math.max(0, Math.min(1, (g - 3.95) / .2)), np = nk && this.at(this.nest[b.c]), e = 1 - Math.pow(1 - b.k, 3), hop = b.k < 1 ? 0 : Math.max(0, Math.sin(T * 1.3 + b.ph) - .93) * 170;
       this.put(this.sb[b.c], (np ? X + (np.x - X) * nk : X) + b.dir * -620 * (1 - e), (np ? Y + (np.y - Y) * nk : Y) - 260 * (1 - e) - hop * (1 - nk), 0, bs + .4 * nk, b.dir); }
     for (const f of this.falls) this.put(f.sp, f.px || 0, f.py || 0, Math.sin(f.k * 7 + f.r) * .5, Math.max(1.2, lf * 1.35));   // 飛んでくる葉
     base();
