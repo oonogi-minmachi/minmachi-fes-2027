@@ -30,6 +30,10 @@
   .hud .top{display:flex;align-items:center;gap:4px;padding:0 !important}
   .back{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px}
   .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .back b{letter-spacing:.04em;font-size:16px;line-height:22px}
+  body:not(.screen) .sign h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* スマホでは、名前を上のもどるボタンに入れて、木の場所を広くとる */
+  .low{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .mid{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
   .sign{display:inline-block;margin-top:6px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:5px 13px 6px}
   .sign h1{margin:0;font-size:17px;letter-spacing:.04em;line-height:1.3}
   .nums{display:flex;gap:12px;font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
@@ -53,7 +57,6 @@
   .screen .nums{font-size:2.3vmin;gap:2vmin}
   .screen .nums b{font-size:4.8vmin}
   .screen .src{font-size:1.9vmin}
-  .sign .ttl{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
   .clock{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .screen .clock{font-size:3.4vmin}
   .clock[hidden]{display:none}
@@ -97,12 +100,12 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=55"></script>
-<script src="js/log.js?v=55"></script>
-<script src="js/booths.js?v=55"></script>
-<script src="js/share.js?v=55"></script>
-<script src="js/tree.js?v=55"></script>
-<script src="js/kirie.js?v=55"></script>
+<script src="js/tabbar.js?v=56"></script>
+<script src="js/log.js?v=56"></script>
+<script src="js/booths.js?v=56"></script>
+<script src="js/share.js?v=56"></script>
+<script src="js/tree.js?v=56"></script>
+<script src="js/kirie.js?v=56"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -129,13 +132,12 @@ const SAMPLE_WORDS = [
 <canvas id="sky" aria-label="みんなのスタンプで葉が、ひとことで花がふえていく木の絵" role="img"></canvas>
 
 <div class="hud">
-  <div class="top"><a class="back" href="extra.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>おたのしみ</a></div>
+  <div class="top"><a class="back" href="extra.html" aria-label="おたのしみにもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><b>みんなで育てる木</b></a></div>
   <div class="sign">
-    <div class="ttl"><h1>みんなで育てる木</h1><span class="clock" id="clock" hidden></span></div>
+    <h1>みんなで育てる木</h1>
     <div class="nums"><span><b id="n-leaf">0</b>まいの葉</span><span><b id="n-flower">0</b>このひとこと</span><span><b id="n-bird">0</b>羽の鳥</span></div>
-    <div class="steps" id="steps"></div>
-    <div class="next" id="next"></div>
-    <span class="src" id="src"></span>
+    <div class="mid"><div class="steps" id="steps"></div><span class="src" id="src"></span></div>
+    <div class="low"><div class="next" id="next"></div><span class="clock" id="clock" hidden></span></div>
   </div>
 </div>
 
@@ -164,7 +166,7 @@ const rand = a => a[Math.floor(Math.random() * a.length)];
 const ART_KEY = "minmachi-v3-tree-art";
 const ART = Q.get("art") || (() => { try { return localStorage.getItem(ART_KEY); } catch(e){ return null; } })() || "kirie";
 document.body.classList.toggle("line", ART === "line");
-const tree = new (ART === "line" ? MinmachiTree : MinmachiKirie)($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight && !document.body.classList.contains("screen") ? innerHeight - p.getBoundingClientRect().top : 0; } });
+const tree = new (ART === "line" ? MinmachiTree : MinmachiKirie)($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); return { r:a.right, b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight && !document.body.classList.contains("screen") ? innerHeight - p.getBoundingClientRect().top : 0; } });
 window.tree = tree;
 
 /* ---------- 数と、ふえたお知らせ ---------- */
@@ -362,7 +364,7 @@ if (SRC === "sheet"){
   $("#play").hidden = true; $("#play").style.display = "none";
   MinmachiFeed.onBoard = items => { if (items){ texts = items.map(i => i.t); retext(); } };
   sheet(true);
-} else { $("#src").textContent = "お試し：見本の数で育っています"; sampleStart(); }
+} else { $("#src").textContent = "見本の数です"; sampleStart(); }
 </script>
 </body>
 </html>
