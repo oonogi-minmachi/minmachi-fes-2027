@@ -23,7 +23,7 @@ class MinmachiKirie extends MinmachiTree {
   get unit(){ return 1200; }
   build(){
     this.pos = [{ x2:0, y2:0 }]; this.puff = Array(11).fill(0); this.t = 0; this.gust = 0; this.bob = 0; this.C = MinmachiKirie.CROWN.slice(); this.wide = 1; this.perch = [0, 2, 1].map(c => ({ c })); }
-  resize(){ super.resize(); this.ox = this.W * (this.W > this.H * 1.3 ? .56 : .5); this.oy = this.gy; const key = [this.W, this.H, this.k, this.gy].join(); if (this.sizeKey === key) return; const first = !this.sizeKey; this.sizeKey = key; this.place(); if (!first) this.restage(true); }
+  resize(){ super.resize(); this.ox = this.W * (this.W > this.H * 1.3 ? .56 : .5); this.oy = this.gy; const q = this.box(), key = [this.W, this.H, this.k, this.gy, q.b, q.top].map(Math.round).join() + this.k; if (this.sizeKey === key) return; const first = !this.sizeKey; this.sizeKey = key; this.place(); if (!first) this.restage(true); }
   // 「実りの木」の形：横は画面のはしから少しはみ出し、上は画面のいちばん上まで
   big(){
     const half = Math.max(this.ox, this.W - this.ox) / this.k, sx = Math.max(.6, Math.min(1.35, half * 1.08 / 840)), top = Math.min(1500, this.gy / this.k * .97), q = Math.sqrt(sx * (top - 290) / 1000); this.wide = Math.min(1.1, q);
