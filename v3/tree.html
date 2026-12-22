@@ -78,7 +78,7 @@
   .screen .leave{display:block}
   .screen.idle .leave{opacity:0;transition:opacity .6s}
   .screen.idle{cursor:none}
-  .end{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;background:#fffaf4;border-radius:22px;padding:18px 26px;text-align:center;font-weight:700;box-shadow:0 12px 40px rgba(40,20,10,.3);animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;white-space:nowrap}
+  .end{position:fixed;left:50%;top:25%;transform:translate(-50%,-50%);z-index:7;background:#fffaf4;border-radius:22px;padding:18px 26px;text-align:center;font-weight:700;box-shadow:0 12px 40px rgba(40,20,10,.3);animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;white-space:nowrap}
   .end b{display:block;font-size:22px}
   .end span{font-size:14px;color:var(--ink2)}
   .screen .end b{font-size:6vmin}.screen .end span{font-size:3vmin}
@@ -88,11 +88,11 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=33"></script>
-<script src="js/log.js?v=33"></script>
-<script src="js/booths.js?v=33"></script>
-<script src="js/share.js?v=33"></script>
-<script src="js/tree.js?v=33"></script>
+<script src="js/tabbar.js?v=34"></script>
+<script src="js/log.js?v=34"></script>
+<script src="js/booths.js?v=34"></script>
+<script src="js/share.js?v=34"></script>
+<script src="js/tree.js?v=34"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -229,7 +229,7 @@ function clock(h){ const c = $("#clock"); c.hidden = h == null; if (h != null) c
 function runDay(){
   if (day){ clearInterval(day); day = null; }
   hush(); clearTimeout(drip); document.querySelectorAll(".end").forEach(e => e.remove());
-  tree.clear(); birds = 0; $("#log").innerHTML = "";
+  tree.clear(); birds = 0; $("#log").innerHTML = ""; mineIn(false);
   const S = 34, t0 = performance.now(), from = 9.5, to = 18.2; let due = 0, fl = 0, bd = 0;
   $("#b-day").innerHTML = "早送りを<br>止める";
   day = setInterval(() => {

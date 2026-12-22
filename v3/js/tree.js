@@ -48,8 +48,8 @@ class MinmachiTree {
     B.forEach((b, i) => { if (b.d) slot(i, 1, F); });
     L.sort((a, b) => a.gate - b.gate); F.sort((a, b) => a.gate - b.gate);
     this.ls = L; this.fs = F;
-    this.perch = [[1,.5],[2,.55],[3,.7],[4,.62],[1,.85],[2,.9],[3,.35],[5,.6],[6,.5]].map(([i, t]) => ({ i, t }));
-    this.limbIdx = B.map((b, i) => b.d === 1 ? i : -1).filter(i => i >= 0);
+    const limb = B.map((b, i) => b.d === 1 ? i : -1).filter(i => i >= 0);
+    this.perch = [[0,.62],[1,.6],[3,.72],[2,.6],[5,.7],[4,.8],[1,.95],[0,.95],[3,.35]].map(([i, t]) => ({ i:limb[i], t }));
   }
   target(){
     const n = this.leaves.length + this.flowers.length * .5, L = this.ls;
