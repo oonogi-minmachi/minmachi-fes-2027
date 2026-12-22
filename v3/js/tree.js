@@ -146,7 +146,7 @@ class MinmachiTree {
   }
   // 花も上限まで。入れかわった花のひとことは、あとの花が引きつぐ（さわるたびに、つぎのひとことが出る）
   addFlower(text, o = {}){
-    const { s, old } = this.room(this.flowers, this.fs[this.st]), f = { list:[text, ...(old ? old.list : [])], text, me:!!o.me, c:this.fc = ((this.fc || 0) + 1) % 3, s, old, m:1, z:0, on:!o.fly || this.still, v:0 };
+    const { s, old } = this.room(this.flowers, this.fs[this.st]), f = { tag:o.tag, list:[text, ...(old ? old.list : [])], text, me:!!o.me, c:this.fc = ((this.fc || 0) + 1) % 3, s, old, m:1, z:0, on:!o.fly || this.still, v:0 };
     this.flowers.push(f);
     if (!f.on) this.fly(f, o.me ? this.sfm : this.sf[f.c], o.from); else { this.leaveNow(this.flowers, f); this.fn++; }
     this.hop = 1;

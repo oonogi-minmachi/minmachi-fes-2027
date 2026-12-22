@@ -103,11 +103,11 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=41"></script>
-<script src="js/log.js?v=41"></script>
-<script src="js/booths.js?v=41"></script>
-<script src="js/share.js?v=41"></script>
-<script src="js/tree.js?v=41"></script>
+<script src="js/tabbar.js?v=42"></script>
+<script src="js/log.js?v=42"></script>
+<script src="js/booths.js?v=42"></script>
+<script src="js/share.js?v=42"></script>
+<script src="js/tree.js?v=42"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -230,8 +230,8 @@ setInterval(() => { if (!document.body.classList.contains("screen") || day) retu
 
 /* ---------- ふやす ---------- */
 const boothOf = no => BOOTHS.find(b => b.no === no) || BOOTHS[0];
-function leaf(b, o = {}){ if (o.fly && !o.mute) o.tag = o.me ? "あなたの葉" : b.title; tree.addLeaf(b.color, o); if (o.fly && !o.mute) note(o.me ? "あなたの葉がふえた！" : b.title, o.me ? "me" : "", BOOTH_COLORS[b.color]); }
-function flower(t, o = {}){ tree.addFlower(t, o); if (o.fly && !o.mute) note(o.me ? "あなたの花が咲いた！" : "ひとことの花が咲いた", o.me ? "f me" : "f"); }
+function leaf(b, o = {}){ if (o.fly && !o.mute) o.tag = o.me ? "あなたの葉" : b.title; tree.addLeaf(b.color, o); }   // 入ったブースの名前は、葉のついた場所に出る
+function flower(t, o = {}){ if (o.fly && !o.mute) o.tag = o.me ? "あなたの花が咲いた" : "ひとことの花"; tree.addFlower(t, o); }
 function bird(quiet){ birds++; tree.addBird(); if (!quiet) note("全部まわった人が！小鳥がきた", "me", "#7fb8e0"); }
 
 /* ---------- お試し：見本の数で育てる ---------- */
