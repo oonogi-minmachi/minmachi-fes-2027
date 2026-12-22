@@ -1,0 +1,31 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>確かめ用</title>
+<script>
+/* 確かめ用（あとで消す）。シートの返事をまねして、ひとことの流れをためす */
+(async () => {
+  const Q = new URLSearchParams(location.search), n = Number(Q.get("n") || 20);
+  let src = await (await fetch("tree.html", { cache:"no-store" })).text();
+  const mock = `(() => {
+    const L = "あ"; const base = ["お寺でフェス、たのしい！","けん玉、はじめてできた","おにぎりがおいしかった","昔の話をもっと聞きたい","また来年もやってほしい","こまの回し方を教わった","あたたかい一日でした"];
+    const lng = "はじめて来ましたが、知らない人とたくさん話せて、お味噌汁もおにぎりもおいしくて、来年もぜったいに家族みんなで来たいと思います";
+    window.DB = []; for (let i = 0; i < ${n}; i++) DB.push({ t:${n} > 7 ? base[i % 7] + (i + 1) : base[i], show:true });
+    ${Q.has("long") ? "DB.push({ t:lng.slice(0,60), show:true });" : ""}
+    const T0 = performance.now(), log = [], say = m => { log.push(((performance.now() - T0) / 1000).toFixed(1) + "s " + m); document.title = log.join(" / "); };
+    const cache = {}; const get = k => { const c = cache[k]; return c && performance.now() < c.x ? c.v : null; };
+    const real = window.fetch; window.fetch = async (u, o) => {
+      u = String(u); if (!u.includes("script.google")) return real(u, o);
+      await new Promise(r => setTimeout(r, 1200));
+      const k = u.includes("type=tree") ? "tree" : u.includes("type=feed") ? "feed" : "x"; let v = get(k);
+      if (!v){ const s = DB.filter(d => d.show); v = k === "tree" ? { ok:true, seq:"1234567891a".repeat(30), words:s.length, done:3 } : k === "feed" ? { ok:true, notice:null, board:s.slice(-60).reverse().map(d => ({ t:d.t, n:"", at:"12:00" })) } : { ok:true }; cache[k] = { v:JSON.stringify(v), x:performance.now() + 15000 }; v = cache[k].v; }
+      return new Response(v);
+    };
+    const seen = t => [...document.querySelectorAll(".flow .word b")].some(b => b.textContent === t), bar = t => document.querySelector("#bar b").textContent.includes(t);
+    const NEW = "いま届いた新しいひとこと";
+    if (${Q.has("new") ? 1 : 0}) setTimeout(() => { DB.push({ t:NEW, show:true }); delete cache.feed; say("新しいひとことを送った"); let a = 0, b = 0; const i = setInterval(() => { if (!a && bar(NEW)){ a = 1; say("札に出た"); } if (!b && seen(NEW)){ b = 1; say("流れはじめた"); clearInterval(i);
+      if (${Q.has("hide") ? 1 : 0}) setTimeout(() => { DB.find(d => d.t === NEW).show = false; if (!${Q.has("sheethide") ? 1 : 0}) delete cache.feed; say("かくした"); const j = setInterval(() => { if (!flow.items.has(NEW) && !seen(NEW) && !bar(NEW) && !tree.flowers.some(f => f.list.some(w => w.t === NEW))){ say("画面から消えた"); clearInterval(j); } }, 100); }, 2500); } }, 100); }, 14000);
+    setInterval(() => { const w = [...document.querySelectorAll(".flow .word")].map(e => e.getBoundingClientRect()).sort((a, b) => a.left - b.left); for (let i = 1; i < w.length; i++) if (w[i].left < w[i-1].right + 5 && !window.BAD){ window.BAD = 1; say("重なり!"); } window.CNT = Math.max(window.CNT || 0, w.length); }, 200);
+  })();`;
+  src = src.replace("<head>", "<head><script>" + mock + "<\/script>");
+  history.replaceState(null, "", "?src=sheet&screen=1&h=13");
+  document.open(); document.write(src); document.close();
+})();
+</script>
