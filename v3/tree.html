@@ -100,13 +100,13 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=60"></script>
-<script src="js/log.js?v=60"></script>
-<script src="js/booths.js?v=60"></script>
-<script src="js/share.js?v=60"></script>
-<script src="js/tree.js?v=60"></script>
-<script src="js/kirie.js?v=60"></script>
-<script src="js/sodatsu.js?v=60"></script>
+<script src="js/tabbar.js?v=61"></script>
+<script src="js/log.js?v=61"></script>
+<script src="js/booths.js?v=61"></script>
+<script src="js/share.js?v=61"></script>
+<script src="js/tree.js?v=61"></script>
+<script src="js/kirie.js?v=61"></script>
+<script src="js/sodatsu.js?v=61"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -167,7 +167,8 @@ const rand = a => a[Math.floor(Math.random() * a.length)];
 const ART_KEY = "minmachi-v3-tree-art2";
 const ARTS = { new:MinmachiSodatsu, kirie:MinmachiKirie, line:MinmachiTree }, ART = [Q.get("art"), (() => { try { return localStorage.getItem(ART_KEY); } catch(e){ return null; } })()].find(a => ["new", "kirie", "line"].includes(a)) || "new";
 document.body.classList.toggle("line", ART === "line");
-const tree = new ARTS[ART]($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); const sc = document.body.classList.contains("screen"); return { r:Math.max(a.right, sc ? Math.min(innerWidth, innerHeight) * .66 : 336), b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight && !document.body.classList.contains("screen") ? innerHeight - p.getBoundingClientRect().top : 0; } });
+const tree = (MinmachiSodatsu.use = Q.get("color") || "calm", new ARTS[ART]($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, sign:() => { const a = document.querySelector(".sign").getBoundingClientRect(), t = document.querySelector(".top").getBoundingClientRect(); const sc = document.body.classList.contains("screen"); return { r:Math.max(a.right, sc ? Math.min(innerWidth, innerHeight) * .66 : 336), b:a.bottom, top:t.height ? t.bottom : 0 }; }, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight && !document.body.classList.contains("screen") ? innerHeight - p.getBoundingClientRect().top : 0; } }));
+const FC = tree.tone ? tree.tone.mark : "#ef7f9b", LC = it => tree.tone ? (it.me && tree.tone.me || tree.tone.leaf[it.c]) : BOOTH_COLORS[it.c];   // 札の印の色は、木の花と葉にそろえる
 window.tree = tree;
 
 /* ---------- 数と、ふえたお知らせ ---------- */
@@ -227,13 +228,13 @@ let lastWord = 0;
 tree.onLand = (it, lv) => {
   if (it.list) tone(5, true); else tone(BOOTHS.findIndex(b => b.color === it.c) + (it.me ? 3 : 0));
   if (!it.tag) return;
-  if (it.list){ lastWord = performance.now(); it.told = true; const w = it.list[0]; tell({ p:it.tag === "tap" ? 3 : 2, f:it, color:"#ef7f9b", small:(w.me ? "あなたのひとこと" : "ひとことが届いた") + (lv ? "。" + ["", ART === "new" ? "つぼみが開いた" : "花が大きくなった", "花びらがふえた", "八重の花になった"][lv] : ""), text:w.t ? "「" + w.t + "」" : ART === "new" ? "ひとことのつぼみがついた" : "ひとことの花が咲いた", ms:readMs(w.t) }); }
-  else tell({ p:it.tag[0] === "!" ? 3 : 1, color:BOOTH_COLORS[it.c], small:it.me ? "あなたの葉がふえた！" : "スタンプが入った", text:it.tag.replace("!", ""), ms:2400 });
+  if (it.list){ lastWord = performance.now(); it.told = true; const w = it.list[0]; tell({ p:it.tag === "tap" ? 3 : 2, f:it, color:FC, small:(w.me ? "あなたのひとこと" : "ひとことが届いた") + (lv ? "。" + ["", ART === "new" ? "つぼみが開いた" : "花が大きくなった", "花びらがふえた", ART === "new" ? "大きな花になった" : "八重の花になった"][lv] : ""), text:w.t ? "「" + w.t + "」" : ART === "new" ? "ひとことのつぼみがついた" : "ひとことの花が咲いた", ms:readMs(w.t) }); }
+  else tell({ p:it.tag[0] === "!" ? 3 : 1, color:LC(it), small:it.me ? "あなたの葉がふえた！" : "スタンプが入った", text:it.tag.replace("!", ""), ms:2400 });
 };
 const readMs = t => day ? 2600 : Math.min(7000, 3000 + [...(t || "")].length * 80);
 
 /* ---------- 花のことば ---------- */
-function say(f){ const w = f.list[0]; tell({ p:auto ? 2 : 3, f, color:"#ef7f9b", small:w.me ? "あなたのひとこと" : SRC === "sample" ? "みんなのひとこと（見本）" : "みんなのひとこと", text:w.t ? "「" + w.t + "」" : "ひとことの花", ms:readMs(w.t) }); }
+function say(f){ const w = f.list[0]; tell({ p:auto ? 2 : 3, f, color:FC, small:w.me ? "あなたのひとこと" : SRC === "sample" ? "みんなのひとこと（見本）" : "みんなのひとこと", text:w.t ? "「" + w.t + "」" : "ひとことの花", ms:readMs(w.t) }); }
 let auto = false;
 // 会場の画面では、花がかわるがわるひとことを話す
 setInterval(() => { if (!document.body.classList.contains("screen") || day) return; const f = tree.flowers.filter(f => f.on && f.text); if (f.length){ auto = true; tree.say(rand(f)); auto = false; } }, 8000);
@@ -356,7 +357,7 @@ if (Q.get("screen") === "1") screen_(true);
 
 /* ---------- はじめる ---------- */
 { const n = MY.stamps().length;   // お知らせがないときの札
-  HOME = !n ? { text:"スタンプを押すと、あなたの葉がつきます", href:"stamp.html" } : SRC === "sheet" ? { text:"みんなで育てています", wait:1 } : { text:(ART === "line" ? "金のふちの葉 " : "大きい葉 ") + n + "まいが、あなたの葉" };
+  HOME = !n ? { text:"スタンプを押すと、あなたの葉がつきます", href:"stamp.html" } : SRC === "sheet" ? { text:"みんなで育てています", wait:1 } : { text:({ new:"金色の大きい葉 ", kirie:"大きい葉 ", line:"金のふちの葉 " }[ART]) + n + "まいが、あなたの葉" };
   if (document.body.classList.contains("screen")) HOME = { text:"スタンプで葉が、ひとことで花がふえます" };
   if (!cur) show(null); }
 tree.hour = nowHour();

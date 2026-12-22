@@ -84,7 +84,7 @@ class MinmachiTree {
   check(){
     const st = this.stageOf(this.n); if (st === this.st) return;
     const up = st > this.st; this.st = st; this.bgKey = ""; this.restage(this.fast);
-    if (up && !this.fast){ this.bv = -1.5; this.hop = 1.6; const top = this.pos[0]; for (let i = 0; i < 46; i++){ const a = i / 46 * 6.28, v = 260 + Math.random() * 260; this.parts.push({ x:top.x2, y:top.y2, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 80, l:1.3, m:1.3, c:Object.values(BOOTH_COLORS)[i % 7], r:9 }); } }
+    if (up && !this.fast){ this.bv = -1.5; this.hop = 1.6; const top = this.pos[0]; for (let i = 0; i < 46; i++){ const a = i / 46 * 6.28, v = 260 + Math.random() * 260; this.parts.push({ x:top.x2, y:top.y2, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 80, l:1.3, m:1.3, c:(this.confetti || Object.values(BOOTH_COLORS))[i % (this.confetti || [1,2,3,4,5,6,7]).length], r:9 }); } }
     if (!this.fast) this.onStage(st, up);
   }
 
@@ -204,7 +204,7 @@ class MinmachiTree {
     if (!this.still && this.flowers.length && Math.random() < dt * .35 + Math.abs(this.gust) * dt * 5) this.petal();
   }
   petal(){ const f = this.flowers[Math.floor(Math.random() * this.flowers.length)], p = this.at(f.s); this.parts.push({ leaf:1, x:p.x, y:p.y, vx:0, vy:46 + Math.random() * 26, l:12, m:12, c:["#ffd3d9", "#ffffff", "#f4a9b8"][f.c], r:Math.random() * 6 }); }
-  burst(x, y, me){ const n = me ? 22 : 9; for (let i = 0; i < n; i++){ const a = i / n * 6.28, v = (me ? 150 : 90) + Math.random() * 60; this.parts.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, l:.7, m:.7, c:me ? "#efc84a" : "#e4b8b3", r:me ? 6 : 4 }); } }
+  burst(x, y, me){ const n = me ? 22 : 9; for (let i = 0; i < n; i++){ const a = i / n * 6.28, v = (me ? 150 : 90) + Math.random() * 60; this.parts.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, l:.7, m:.7, c:me ? "#efc84a" : this.spark || "#e4b8b3", r:me ? 6 : 4 }); } }
 
   /* ---------- 枝の場所（風でゆれる） ---------- */
   layout(){

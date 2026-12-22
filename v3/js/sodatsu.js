@@ -10,6 +10,19 @@ class MinmachiSodatsu extends MinmachiKirie {
   static SIZE = [.52, .64, .62, .84, 1.0, 1.25, 1.3]; static BLOOM = [.7, .8, .62, .80, 1.0, 1.4, 1.45];
   static at7(T, g){ const i = Math.max(0, Math.min(5, Math.floor(g))), k = Math.max(0, Math.min(1, g - i)); return T[i] + (T[i + 1] - T[i]) * k; }
 
+  /* ---------- 色の組み合わせ ----------
+     緑を主役にして、差し色をしぼる。葉の色はブースの色（c1〜c7）と1対1のまま、木になじむ色におきかえている。自分の葉（me）だけは金色。
+     calm=落ちついた案、lively=少しにぎやかな案、before=前の色。アドレスの ?color=lively などで見くらべられる */
+  static TONE = {
+    calm:{ leaf:{ c1:"#f0b58d", c2:"#4f9a78", c3:"#b5d99c", c4:"#ece3ae", c5:"#63a886", c6:"#dbeabd", c7:"#e99f78" }, me:"#f4b52e", petals:[6, 8, 8, 6], flower:[["#ffffff", "#ffeebb"], ["#fffaf0", "#ffeebb"], ["#ffffff", "#ffeebb"]], fruit:"#ee9762", fruits:2, bird:[["#f5d878", "#fff4d2"], ["#fdf8ec", "#f0b58d"]], wear:["#e9a98a", "#9fc3b4", "#ecd28a", "#8fb79f", "#d9b79a"], grass:["#efc84a", "#f0b58d", "#efc84a"], spark:"#fff1c4", mark:"#f3c94f" },
+    lively:{ leaf:{ c1:"#f4ad82", c2:"#4f9a78", c3:"#f6c3ae", c4:"#f7e08f", c5:"#a8d397", c6:"#dbeabd", c7:"#ee8d69" }, me:"#f4b52e", petals:[6, 8, 8, 6], flower:[["#ffffff", "#ffe79f"], ["#ffe9bd", "#ffffff"], ["#ffffff", "#ffd9b8"]], fruit:"#f08c55", fruits:3, bird:[["#f7d254", "#fff0c0"], ["#8cc3e6", "#fdf8ec", 1]], wear:["#ee8d69", "#7fb8e0", "#efc84a", "#8fb79f", "#f4ad82"], grass:["#f2a77e", "#efc84a", "#8cc3e6"], spark:"#fff1c4", mark:"#f3c94f" },
+    before:{ leaf:MinmachiKirie.COLORS, petals:[5, 7, 7, 7], flower:[["#f58fae", "#ffe3e6"], ["#ffd0d3", "#ffffff"], ["#fff8ef", "#f9b9c6"]], fruit:"#f59766", fruits:3, bird:[["#f7d254", "#f7a3b5"], ["#f58fae", "#fbc6d2"], ["#8cc3e6", "#f7d254", 1]], mark:"#f58fae", fall:["#ffd3d9", "#ffffff", "#f4a9b8"] }
+  };
+  get tone(){ return MinmachiSodatsu.TONE[MinmachiSodatsu.use] || MinmachiSodatsu.TONE.calm; }
+  get wear(){ return this.tone.wear; } get grass(){ return this.tone.grass; } get spark(){ return this.tone.spark; } get confetti(){ return this.tone.fall ? null : Object.values(this.tone.leaf).concat("#ffffff"); }
+  petal(){ if (this.tone.fall) super.petal(); }   // 花びらは散らさない（前の色のときだけ）
+  addBird(){ if (this.birds.length < this.tone.bird.length) super.addBird(); }
+
   /* ---------- 葉・花・実・鳥の絵（差しかえるときは、ここだけなおす） ----------
      葉は右むき（左が柄、右が先）。どれも平らな色だけで、すじ・ふちどり・影は入れない */
   static LEAF = [
@@ -18,19 +31,19 @@ class MinmachiSodatsu extends MinmachiKirie {
   ];
   sprites(){
     super.sprites();
-    const S = MinmachiSodatsu, keys = Object.keys(MinmachiKirie.COLORS), leaf = (x, k, z) => { const c = MinmachiKirie.COLORS[k]; x.scale(z, z); x.fillStyle = x.strokeStyle = c; x.lineWidth = 5; x.lineCap = "round"; x.beginPath(); x.moveTo(-24, 1); x.quadraticCurveTo(-31, 2, -37, 7); x.stroke(); S.LEAF[keys.indexOf(k) % 3 === 2 ? 1 : 0](x); };
-    for (const k of keys){ this.sl[k] = this.sprite(82, 62, x => leaf(x, k, 1)); this.slm[k] = this.sprite(110, 84, x => leaf(x, k, 1.34)); }
+    const S = MinmachiSodatsu, O = this.tone, [p1, p2, p3, p4] = O.petals, keys = Object.keys(MinmachiKirie.COLORS), leaf = (x, k, z) => { const c = z > 1 && O.me || O.leaf[k]; x.scale(z, z); x.fillStyle = x.strokeStyle = c; x.lineWidth = 5; x.lineCap = "round"; x.beginPath(); x.moveTo(-24, 1); x.quadraticCurveTo(-31, 2, -37, 7); x.stroke(); S.LEAF[!(z > 1 && O.me) && keys.indexOf(k) % 3 === 2 ? 1 : 0](x); };   // 自分の葉は、いつもまるい葉
+    for (const k of keys){ this.sl[k] = this.sprite(82, 62, x => leaf(x, k, 1)); this.slm[k] = this.sprite(O.me ? 126 : 110, O.me ? 96 : 84, x => leaf(x, k, O.me ? 1.55 : 1.34)); }
     // 花：つぼみ → 5まいの花 → 花びらの多い花 → 八重の花
     const ring = (x, n, d, a, b, col, t = 0) => { x.fillStyle = col; for (let i = 0; i < n; i++){ const q = i * 2 * Math.PI / n - Math.PI / 2 + t; x.beginPath(); x.ellipse(Math.cos(q) * d, Math.sin(q) * d, a, b, q, 0, 7); x.fill(); } x.beginPath(); x.arc(0, 0, d, 0, 7); x.fill(); }, eye = (x, r) => { x.fillStyle = "#efc84a"; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); };
-    const C = [["#f58fae", "#ffe3e6"], ["#ffd0d3", "#ffffff"], ["#fff8ef", "#f9b9c6"]], G = "#4f9a78";
+    const C = O.flower, G = "#4f9a78";
     this.sfl = [
       C.map(([c]) => this.sprite(60, 84, x => { x.fillStyle = c; x.beginPath(); x.moveTo(0, -32); x.bezierCurveTo(22, -16, 20, 12, 0, 14); x.bezierCurveTo(-20, 12, -22, -16, 0, -32); x.fill(); x.fillStyle = G; x.beginPath(); x.moveTo(-23, -10); x.bezierCurveTo(-12, -10, -10, 2, 0, -6); x.bezierCurveTo(10, 2, 12, -10, 23, -10); x.bezierCurveTo(24, 10, 12, 20, 0, 20); x.bezierCurveTo(-12, 20, -24, 10, -23, -10); x.fill(); x.fillRect(-3, 17, 6, 17); })),
-      C.map(([c]) => this.sprite(86, 86, x => { ring(x, 5, 22, 17, 15, c); eye(x, 10); })),
-      C.map(([c]) => this.sprite(108, 108, x => { ring(x, 7, 33, 19, 16, c); eye(x, 12); })),
-      C.map(([c, d]) => this.sprite(126, 126, x => { ring(x, 7, 39, 22, 19.5, c); ring(x, 7, 18, 12.5, 9.5, d, .2); eye(x, 10); }))
+      C.map(([c]) => this.sprite(86, 86, x => { ring(x, p1, 22, 17, p1 > 5 ? 12.5 : 15, c); eye(x, p1 > 5 ? 12 : 10); })),
+      C.map(([c]) => this.sprite(108, 108, x => { ring(x, p2, 33, 19, p2 > 7 ? 13.5 : 16, c); eye(x, p2 > 7 ? 15 : 12); })),
+      C.map(([c, d]) => this.sprite(126, 126, x => { ring(x, p3, 39, 22, p3 > 7 ? 16.5 : 19.5, c); ring(x, p4, 18, 12.5, p4 > 6 ? 9.5 : 10.5, d, .2); eye(x, p3 > 7 ? 12 : 10); }))
     ];
     this.sf = this.sfl[0]; this.sfm = this.sf[0];
-    this.sfr = this.sprite(72, 92, x => { x.fillStyle = "#f59766"; x.beginPath(); x.arc(0, 8, 28, 0, 7); x.fill(); x.strokeStyle = "#5a2a18"; x.lineWidth = 4.5; x.lineCap = "round"; x.beginPath(); x.moveTo(0, -20); x.lineTo(-2, -31); x.stroke(); x.fillStyle = G; x.beginPath(); x.moveTo(3, -22); x.bezierCurveTo(6, -38, 20, -40, 33, -38); x.bezierCurveTo(28, -24, 16, -18, 3, -22); x.fill(); });
+    this.sfr = this.sprite(72, 92, x => { x.fillStyle = O.fruit; x.beginPath(); x.arc(0, 8, 28, 0, 7); x.fill(); x.strokeStyle = "#5a2a18"; x.lineWidth = 4.5; x.lineCap = "round"; x.beginPath(); x.moveTo(0, -20); x.lineTo(-2, -31); x.stroke(); x.fillStyle = G; x.beginPath(); x.moveTo(3, -22); x.bezierCurveTo(6, -38, 20, -40, 33, -38); x.bezierCurveTo(28, -24, 16, -18, 3, -22); x.fill(); });
     const oval = (x, c, X, Y, a, b, q = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(X, Y, a, b, q, 0, 7); x.fill(); }, poly = (x, c, p) => { x.fillStyle = c; x.fill(new Path2D(p)); };
     const bird = (x, c, wing, fly) => {
       if (fly){ poly(x, "#6fb1dc", "M-4-2C-16-16-14-34-6-44 6-34 10-18 6-2z"); poly(x, c, "M-10 2C-26-6-34-20-34-32-18-30-2-20 4-4z"); }
@@ -38,7 +51,7 @@ class MinmachiSodatsu extends MinmachiKirie {
       poly(x, "#f3a53c", "M31-15L42-10 31-6z"); oval(x, "#5a2a18", 23, -13, 2.7, 2.7); poly(x, wing, "M-24 1C-12-7 12-6 12 5 10 15-14 17-24 1z");
       if (!fly){ x.strokeStyle = "#5a2a18"; x.lineWidth = 3; x.lineCap = "round"; x.beginPath(); for (const X of [-3, 7]){ x.moveTo(X, 21); x.lineTo(X + 1, 29); x.lineTo(X + 7, 30); } x.stroke(); }
     };
-    this.sb = [["#f7d254", "#f7a3b5"], ["#f58fae", "#fbc6d2"], ["#8cc3e6", "#f7d254", 1]].map(a => this.sprite(100, 96, x => bird(x, ...a)));
+    this.sb = O.bird.map(a => this.sprite(100, 96, x => bird(x, ...a)));
   }
 
   goal(){ const n = this.n, i = this.st, a = this.at_, end = a[i + 1] || a[i] + 250, p = Math.max(0, Math.min(1, (n - a[i]) / (end - a[i]))), g = i + p * (i < 5 ? .85 : 1);
@@ -135,7 +148,7 @@ if (st > 4){ this.nest = N.map(p => p.s); while (this.nest.length < 3) this.nest
     const one = l => { const p = this.at(l.s, l); this.put((l.me ? this.slm : this.sl)[l.c], p.x, p.y, rot(l.s), (l.z_ ?? l.z) * l.s.s * lf * (l.hi > 0 ? 1 + .8 * Math.min(1, l.hi / .5) : 1)); };
     for (const o of this.out){ if (o.l.list){ const p = this.at(o.l.s); this.put(this.sf[o.l.c], p.x, p.y, 0, o.k * bl); } else { o.l.z_ = o.k; o.l.hi = 0; one(o.l); } }
     for (const l of this.leaves) if (l.on && l.z > 0 && !l.me && !(l.hi > 0)) one(l);
-    base(); if (g > 4.75 && this.fruit){ const z = Math.min(1, (g - 4.75) * 4); this.fruit.slice(0, 1 + Math.floor((this.n - this.at_[5]) / 20)).forEach(s => { const p = this.at(s); this.put(this.sfr, p.x, p.y, s.a * .25, 1.15 * z * this.room5); }); }
+    base(); if (g > 4.75 && this.fruit){ const z = Math.min(1, (g - 4.75) * 4); this.fruit.slice(0, Math.min(this.tone.fruits, 1 + Math.floor((this.n - this.at_[5]) / 20))).forEach(s => { const p = this.at(s); this.put(this.sfr, p.x, p.y, s.a * .25, 1.15 * z * this.room5); }); }
     for (const f of this.flowers){ if (!f.on || f.z <= 0) continue; const p = this.at(f.s, f), v = this.lv(f); f.px = p.x; f.py = p.y; this.put(this.sfl[v][f.c], p.x, p.y, f.s.a * .4 + W * Math.sin(T + f.s.ph) * .08, f.z * 1.05 * bl * (f.hot || f.hi > 0 ? [1.5, 1.28, 1.16, 1.1][v] : 1)); }
     for (const l of this.leaves) if (l.on && l.z > 0 && (l.me || l.hi > 0)) one(l);
     // 小鳥：葉のまとまりの上にとまる。大木では、葉の中にとまる

@@ -107,7 +107,7 @@ class MinmachiKirie extends MinmachiTree {
     [[.05, 8], [.21, 7], [.13, 6], [.31, 7], [.64, 7]].slice(0, [0, 1, 2, 3, 4, 5][st]).forEach(([a, w]) => house(W * a, u * w));
     // 地面の線と、ところどころの草花
     x.fillStyle = line; x.fillRect(0, base, W, Math.max(3, u * .9));
-    [.08, .93, .28, .74, .18, .62, .40].slice(0, [0, 1, 2, 3, 5, 7][st]).forEach((a, i) => { const X = W * a, Y = base + u * 8; x.fillStyle = line; x.fillRect(X - u * .25, Y - u * 2.4, u * .5, u * 2.4); dot(X, Y - u * 2.9, u * 1.05, ["#ef7f9b", "#efc84a", "#f2a77e"][i % 3]); });
+    [.08, .93, .28, .74, .18, .62, .40].slice(0, [0, 1, 2, 3, 5, 7][st]).forEach((a, i) => { const X = W * a, Y = base + u * 8; x.fillStyle = line; x.fillRect(X - u * .25, Y - u * 2.4, u * .5, u * 2.4); dot(X, Y - u * 2.9, u * 1.05, (this.grass || ["#ef7f9b", "#efc84a", "#f2a77e"])[i % 3]); });
   }
   draw(){
     this.background(); this.layout();
@@ -142,7 +142,7 @@ class MinmachiKirie extends MinmachiTree {
     this.people(x, base); this.labels(x, base);
   }
   people(x, base){ // 木のまわりの人。平らな1色の服と、茶色の頭
-    base(); const n = [1, 1, 2, 3, 4, 5][this.st], C = ["#ef7f9b", "#7fb8e0", "#efc84a", "#f2a77e", "#c99ad0"], T = this.t;
+    base(); const n = [1, 1, 2, 3, 4, 5][this.st], C = this.wear || ["#ef7f9b", "#7fb8e0", "#efc84a", "#f2a77e", "#c99ad0"], T = this.t;
     [[-190, 1], [200, .78], [-275, .8], [290, 1], [-360, 1]].slice(0, n).forEach(([X, s], i) => { const hop = this.still ? 0 : this.hop * Math.abs(Math.sin(T * 9 + i)) * 16; x.save(); x.translate(X * Math.min(1 + .5 * Math.max(0, this.g - 4), (this.W / k_(this) / 2 - 40) / 360), -hop); x.scale(s * 1.15, s * 1.15); x.fillStyle = C[i]; x.beginPath(); x.moveTo(-9, -46); x.lineTo(9, -46); x.lineTo(19, 0); x.lineTo(-19, 0); x.closePath(); x.fill(); x.fillStyle = "#5a2a18"; x.beginPath(); x.arc(0, -58, 15, 0, 7); x.fill(); x.fillStyle = "#fbe6d6"; x.beginPath(); x.arc(0, -55, 11, 0, 7); x.fill(); x.restore(); });
     function k_(t){ return t.k; }
   }
