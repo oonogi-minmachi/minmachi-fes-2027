@@ -114,14 +114,14 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=68"></script>
-<script src="js/log.js?v=68"></script>
-<script src="js/booths.js?v=68"></script>
-<script src="js/share.js?v=68"></script>
-<script src="js/tree.js?v=68"></script>
-<script src="js/kirie.js?v=68"></script>
-<script src="js/sodatsu.js?v=68"></script>
-<script src="js/flow.js?v=68"></script>
+<script src="js/tabbar.js?v=69"></script>
+<script src="js/log.js?v=69"></script>
+<script src="js/booths.js?v=69"></script>
+<script src="js/share.js?v=69"></script>
+<script src="js/tree.js?v=69"></script>
+<script src="js/kirie.js?v=69"></script>
+<script src="js/sodatsu.js?v=69"></script>
+<script src="js/flow.js?v=69"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -135,7 +135,7 @@
    ===================================================================== */
 const TREE_SOURCE = "sample";
 const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 100], ["花の木", 200], ["実りの木", 350]];
-const DAY_SPEED = [["ゆっくり", 120], ["ふつう", 60], ["はやい", 34]];   // 「フェスの1日を早送り」の速さ：名前と、1日が何秒で進むか。はじめは一番上
+const DAY_SPEED = [["ゆっくり", 180], ["ふつう", 75], ["はやい", 34]];   // 「フェスの1日を早送り」の速さ：名前と、1日が何秒で進むか。はじめは一番上
 const SAMPLE_START = 5;      // お試しで、ひらいたときに育っている葉の数
 const SAMPLE_WORDS = [
   "お寺でフェス、たのしい！", "けん玉、はじめてできた", "おにぎりがおいしかった", "昔の話をもっと聞きたい", "また来年もやってほしい",
@@ -308,7 +308,7 @@ function runDay(){
     // 10時から16時まで。昼の前後にいちばんふえる
     const rate = h < 10 || h > 16 ? 0 : 1.1 + 4.4 * Math.exp(-Math.pow((h - 11.6) / 1.1, 2)) + 3.6 * Math.exp(-Math.pow((h - 14) / .9, 2));
     due += rate * 20.3 * dh; fl += rate * 2.35 * dh; if (h > 11.5) bd += rate * .33 * dh;
-    while (due >= 1){ due--; leaf(boothOf(rand(POP)), { fly:Math.random() < Math.min(.6, 7 / daySec() + daySec() / 400), mute:true }); }
+    while (due >= 1){ due--; leaf(boothOf(rand(POP)), { fly:daySec() >= 100 || Math.random() < (daySec() > 50 ? .5 : .2), mute:true }); }
     while (fl >= 1){ fl--; flower(word(), { fly:true, }); }
     while (bd >= 1){ bd--; bird(); }
     if (p >= 1) stopDay(true);
@@ -399,7 +399,7 @@ if (Q.get("screen") === "1") screen_(true);
 tree.hour = nowHour();
 setInterval(() => { if (!day && $("#clock").hidden) tree.hour = nowHour(); }, 60000);
 if (SRC === "sheet"){
-  $("#play").hidden = true; $("#play").style.display = "none";
+  $("#play").hidden = true; $("#play").style.display = "none"; $("#b-art").hidden = true; $(".pad .sub").style.gridTemplateColumns = "1fr 1fr 1fr";   // 見本のボタンと、絵柄の見くらべは、本物の記録で動かすときは出さない
   // ひとこと（新しい順に60こまで）。「かくす」で外れた文は、帯からも、札からも、花からも消す
   let first = true;
   MinmachiFeed.onBoard = items => {
