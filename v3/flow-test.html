@@ -3,7 +3,7 @@
 /* 確かめ用（あとで消す）。シートの返事をまねして、ひとことの流れをためす */
 (async () => {
   const Q = new URLSearchParams(location.search), n = Number(Q.get("n") || 20);
-  let src = await (await fetch("tree.html", { cache:"no-store" })).text();
+  let src = await (await fetch("tree.html?x=" + Date.now(), { cache:"no-store" })).text();
   const mock = `(() => {
     const L = "あ"; const base = ["お寺でフェス、たのしい！","けん玉、はじめてできた","おにぎりがおいしかった","昔の話をもっと聞きたい","また来年もやってほしい","こまの回し方を教わった","あたたかい一日でした"];
     const lng = "はじめて来ましたが、知らない人とたくさん話せて、お味噌汁もおにぎりもおいしくて、来年もぜったいに家族みんなで来たいと思います";
