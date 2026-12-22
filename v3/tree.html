@@ -114,14 +114,14 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=67"></script>
-<script src="js/log.js?v=67"></script>
-<script src="js/booths.js?v=67"></script>
-<script src="js/share.js?v=67"></script>
-<script src="js/tree.js?v=67"></script>
-<script src="js/kirie.js?v=67"></script>
-<script src="js/sodatsu.js?v=67"></script>
-<script src="js/flow.js?v=67"></script>
+<script src="js/tabbar.js?v=68"></script>
+<script src="js/log.js?v=68"></script>
+<script src="js/booths.js?v=68"></script>
+<script src="js/share.js?v=68"></script>
+<script src="js/tree.js?v=68"></script>
+<script src="js/kirie.js?v=68"></script>
+<script src="js/sodatsu.js?v=68"></script>
+<script src="js/flow.js?v=68"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -135,6 +135,7 @@
    ===================================================================== */
 const TREE_SOURCE = "sample";
 const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 100], ["花の木", 200], ["実りの木", 350]];
+const DAY_SPEED = [["ゆっくり", 120], ["ふつう", 60], ["はやい", 34]];   // 「フェスの1日を早送り」の速さ：名前と、1日が何秒で進むか。はじめは一番上
 const SAMPLE_START = 5;      // お試しで、ひらいたときに育っている葉の数
 const SAMPLE_WORDS = [
   "お寺でフェス、たのしい！", "けん玉、はじめてできた", "おにぎりがおいしかった", "昔の話をもっと聞きたい", "また来年もやってほしい",
@@ -206,7 +207,7 @@ let birds = 0;
 function bump(e){ e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
 // 段階の目もり。お試しのときは、さわるとその姿にとべる
 TREE_STAGES.forEach(([name], i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", name + "を見る"); b.disabled = SRC === "sheet"; b.appendChild(document.createElement("i")); b.addEventListener("click", () => jump(i)); $("#steps").appendChild(b); });
-function stageUp(st, up){ if (!up) return; tell({ p:4, big:1, text:TREE_STAGES[st][0] + "になった！", small:"みんなの葉が " + TREE_STAGES[st][1] + "まい", ms:day ? 1900 : 3200 }); [0, 2, 4].forEach((n, i) => setTimeout(() => tone(n + st % 3, true), i * 150)); }
+function stageUp(st, up){ if (!up) return; tell({ p:4, big:1, text:TREE_STAGES[st][0] + "になった！", small:"みんなの葉が " + TREE_STAGES[st][1] + "まい", ms:day && daySec() < 100 ? 1900 : 3200 }); [0, 2, 4].forEach((n, i) => setTimeout(() => tone(n + st % 3, true), i * 150)); }
 
 /* ---------- お知らせの札 ----------
    文字は木の上に出さず、この札に1つずつ出す。p が大きいほど先。
@@ -253,7 +254,7 @@ tree.onLand = (it, lv) => {
   if (it.list){ lastWord = performance.now(); it.told = true; const w = it.list[0]; if (SRC === "sheet" && w.t && !texts.includes(w.t)) return; tell({ p:it.tag === "tap" ? 3 : 2, word:w.t || "", f:it, color:FC, small:(w.me ? "あなたのひとこと" : "ひとことが届いた") + (lv ? "。" + ["", ART === "new" ? "つぼみが開いた" : "花が大きくなった", "花びらがふえた", ART === "new" ? "大きな花になった" : "八重の花になった"][lv] : ""), text:w.t ? "「" + w.t + "」" : ART === "new" ? "ひとことのつぼみがついた" : "ひとことの花が咲いた", ms:readMs(w.t) }); }
   else tell({ p:it.tag[0] === "!" ? 3 : 1, color:LC(it), small:it.me ? "あなたの葉がふえた！" : "スタンプが入った", text:it.tag.replace("!", ""), ms:2400 });
 };
-const readMs = t => day ? 2600 : Math.min(7000, 3000 + [...(t || "")].length * 80);
+const readMs = t => day && daySec() < 100 ? 2600 : Math.min(7000, 3000 + [...(t || "")].length * 80);
 
 /* ---------- 花のことば ---------- */
 function say(f){ const w = f.list[0]; tell({ p:auto ? 2 : 3, word:w.t || "", f, color:FC, small:w.me ? "あなたのひとこと" : SRC === "sample" ? "みんなのひとこと（見本）" : "みんなのひとこと", text:w.t ? "「" + w.t + "」" : "ひとことの花", ms:readMs(w.t) }); }
@@ -264,11 +265,11 @@ setInterval(() => { if (!document.body.classList.contains("screen") || day || fl
 /* ---------- ふやす ---------- */
 const boothOf = no => BOOTHS.find(b => b.no === no) || BOOTHS[0];
 function leaf(b, o = {}){ if (o.fly && !o.mute && !day) o.tag = (o.tap || o.me ? "!" : "") + b.title; tree.addLeaf(b.color, o); }
-function flower(t, o = {}){ if (SRC === "sample"){ flow.add(t, !!o.fly); if (!tree.fast) flowState(); } if (o.fly && !o.mute && (!day || performance.now() - lastWord > 4200)){ o.tag = o.tap || o.me ? "tap" : "word"; if (day) lastWord = performance.now(); } tree.addFlower(t, o); }
+function flower(t, o = {}){ if (SRC === "sample"){ flow.add(t, !!o.fly); if (!tree.fast) flowState(); } if (o.fly && !o.mute && (!day || performance.now() - lastWord > (daySec() < 100 ? 4200 : 7500))){ o.tag = o.tap || o.me ? "tap" : "word"; if (day) lastWord = performance.now(); } tree.addFlower(t, o); }
 function bird(quiet){ birds++; tree.addBird(); if (!quiet && !day) tell({ p:2, small:"全部まわった人が！", text:"小鳥がきた", ms:2600 }); }
 
 /* ---------- お試し：見本の数で育てる ---------- */
-let day = null, drip = 0, wordI = 0;
+let day = null, speed = 0, dayHold = false, drip = 0, wordI = 0;
 const word = () => SAMPLE_WORDS[wordI++ % SAMPLE_WORDS.length];
 const POP = [1, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 12, 12];  // 混みぐあいの見本
 function mineIn(newest){
@@ -298,22 +299,33 @@ function runDay(){
   if (day){ clearInterval(day); day = null; }
   quiet(); clearTimeout(drip);
   tree.clear(); flow.clear(); birds = 0; mineIn(false);
-  const S = 34, t0 = performance.now(), from = 9.5, to = 18.2; let due = 0, fl = 0, bd = 0;
-  $("#b-day").innerHTML = "早送りを<br>止める";
+  let p = 0, last = performance.now(), h0 = dayHour(0), due = 0, fl = 0, bd = 0;
+  dayHold = false;
   day = setInterval(() => {
-    const p = Math.min(1, (performance.now() - t0) / 1000 / S), h = from + (to - from) * p;
+    const now = performance.now(), dt = Math.min(.3, (now - last) / 1000); last = now; if (dayHold) return;
+    p = Math.min(1, p + dt / daySec()); const h = dayHour(p), dh = h - h0; h0 = h;   // 途中で速さをかえても、つづきから進む
     tree.hour = h; clock(h);
     // 10時から16時まで。昼の前後にいちばんふえる
     const rate = h < 10 || h > 16 ? 0 : 1.1 + 4.4 * Math.exp(-Math.pow((h - 11.6) / 1.1, 2)) + 3.6 * Math.exp(-Math.pow((h - 14) / .9, 2));
-    due += rate * 5.2 * .1; fl += rate * .6 * .1; if (h > 11.5) bd += rate * .085 * .1;
-    while (due >= 1){ due--; leaf(boothOf(rand(POP)), { fly:Math.random() < .2, mute:true }); }
+    due += rate * 20.3 * dh; fl += rate * 2.35 * dh; if (h > 11.5) bd += rate * .33 * dh;
+    while (due >= 1){ due--; leaf(boothOf(rand(POP)), { fly:Math.random() < Math.min(.6, 7 / daySec() + daySec() / 400), mute:true }); }
     while (fl >= 1){ fl--; flower(word(), { fly:true, }); }
     while (bd >= 1){ bd--; bird(); }
     if (p >= 1) stopDay(true);
   }, 100);
+  dayButtons();
+}
+const daySec = () => DAY_SPEED[speed][1];
+// 早送りの進み（0〜1）を時刻に。スタンプの入らない朝と夕方は短くする
+function dayHour(p){ const K = [[9.7, 0], [10, .03], [16, .86], [18.2, 1]]; let i = 0; while (i < K.length - 2 && p > K[i + 1][1]) i++; const a = K[i], b = K[i + 1]; return a[0] + (b[0] - a[0]) * (p - a[1]) / (b[1] - a[1]); }
+// 早送りの間は、下の3つのボタンが「速さ・ちょっと止める・おわる」にかわる
+function dayButtons(){
+  $("#b-leaf").innerHTML = day ? "速さ<br>" + DAY_SPEED[speed][0] : "スタンプが<br>1こ入る";
+  $("#b-flower").innerHTML = day ? (dayHold ? "つづきを<br>見る" : "ちょっと<br>止める") : "ひとことが<br>1つ入る";
+  $("#b-day").innerHTML = day ? "早送りを<br>おわる" : "フェスの1日を<br>早送り";
 }
 function stopDay(done){
-  clearInterval(day); day = null; $("#b-day").innerHTML = "フェスの1日を<br>早送り";
+  clearInterval(day); day = null; dayHold = false; dayButtons();
   if (done){
     wait_ = []; cur = null; tell({ p:4, big:1, text:"1日で、こんなに育ちました", small:`葉 ${tree.n}まい　ひとこと ${tree.fn}こ（見本の数）`, ms:7000 });
     [0, 2, 4, 5, 7].forEach((n, i) => setTimeout(() => tone(n, true), i * 190));
@@ -352,8 +364,8 @@ async function sheet(first){
 }
 
 /* ---------- ボタン ---------- */
-$("#b-leaf").addEventListener("click", () => { if (day) stopDay(); leaf(boothOf(rand(POP)), { fly:true, from:-150, tap:1 }); });
-$("#b-flower").addEventListener("click", () => { if (day) stopDay(); flower(word(), { fly:true, from:0, tap:1 }); });
+$("#b-leaf").addEventListener("click", () => { if (day){ speed = (speed + 1) % DAY_SPEED.length; dayButtons(); return; } leaf(boothOf(rand(POP)), { fly:true, from:-150, tap:1 }); });
+$("#b-flower").addEventListener("click", () => { if (day){ dayHold = !dayHold; dayButtons(); return; } flower(word(), { fly:true, from:0, tap:1 }); });
 $("#b-day").addEventListener("click", () => day ? stopDay() : runDay());
 $("#b-pic").addEventListener("click", async () => {
   const s = $("#sky"), c = document.createElement("canvas"), x = c.getContext("2d"), w = c.width = s.width, bar = Math.round(Math.min(s.width, s.height) * .13); c.height = s.height + bar;
