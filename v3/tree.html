@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e4b8b3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="みんまちv3">
+<title>大野木みんまちフェス！ みんなで育てる木（お試し）</title>
+<style>
+  :root{--bg:#fbf6f2;--ink:#55260f;--ink2:#7a5240;--line:#d9c7bd;--pink:#e4b8b3;--pink-d:#c98f88;--u:1}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{margin:0;background:#cfe6ea;color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans",sans-serif;
+    line-height:1.5;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  #sky{position:fixed;left:0;top:0;width:100%;height:calc(100% - 78px - env(safe-area-inset-bottom));display:block;touch-action:none}
+  .screen #sky{height:100%}
+  .screen .appbar,.screen .v3tag,.screen .top .back{display:none}
+
+  .hud{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none;z-index:3}
+  .hud > *{pointer-events:auto}
+  .hud .top{display:flex;align-items:center;gap:4px;padding:0 !important}
+  .back{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.8);border-radius:999px;padding:5px 12px 5px 6px}
+  .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .sign{display:inline-block;margin-top:8px;background:#fffaf4;border-radius:16px;padding:8px 14px 9px;box-shadow:0 3px 0 rgba(85,38,15,.16)}
+  .sign h1{margin:0;font-size:19px;letter-spacing:.04em;line-height:1.3}
+  .nums{display:flex;gap:12px;font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .nums b{font-size:21px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:1px}
+  .src{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:#a4452f}
+  .screen .hud{padding:3vmin 3vmin 0}
+  .screen .sign{padding:2vmin 3vmin;border-radius:3vmin}
+  .screen .sign h1{font-size:5.2vmin}
+  .screen .nums{font-size:2.8vmin;gap:3vmin}
+  .screen .nums b{font-size:6vmin}
+  .screen .src{font-size:2.2vmin}
+  .clock{position:absolute;right:12px;top:calc(40px + env(safe-area-inset-top));background:rgba(255,250,244,.9);border-radius:12px;padding:3px 12px;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+  .screen .clock{font-size:4vmin;top:3vmin;right:3vmin}
+  .clock[hidden]{display:none}
+
+  .say{position:fixed;z-index:6;max-width:min(270px,72vw);background:#fffdf7;border-radius:16px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.55;
+    box-shadow:0 3px 0 rgba(85,38,15,.16),0 10px 26px rgba(85,38,15,.18);transform:translate(-50%,calc(-100% - 30px));opacity:0;pointer-events:none;transition:opacity .25s}
+  .say::after{content:"";position:absolute;left:var(--tip,50%);bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fffdf7;border-bottom:0}
+  .say.on{opacity:1}
+  .say small{display:block;font-size:11px;color:var(--ink2)}
+  .screen .say{font-size:3.6vmin;max-width:52vmin;padding:2vmin 3vmin;border-radius:3vmin}
+  .screen .say small{font-size:2vmin}
+
+  .log{position:fixed;left:12px;bottom:calc(196px + env(safe-area-inset-bottom));z-index:2;display:grid;gap:6px;justify-items:start;pointer-events:none}
+  .log div{background:rgba(255,250,244,.94);border-radius:999px;padding:4px 12px 4px 6px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;animation:in .35s ease-out both;transition:opacity .5s}
+  .log i{width:18px;height:18px;border-radius:50% 0 50% 0;flex:none}
+  .log .f i{border-radius:50%;background:#f7b3c2;box-shadow:inset 0 0 0 5px #ffd9e0}
+  .log .me{background:#fff1b8}
+  .screen .log{left:3vmin;bottom:3vmin;gap:1vmin}
+  .screen .log div{font-size:2.6vmin;padding:.7vmin 2.4vmin .7vmin 1.2vmin}
+  .screen .log i{width:3.4vmin;height:3.4vmin}
+  @keyframes in{from{transform:translateX(-30px);opacity:0}}
+
+  .pad{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));z-index:4;padding:0 12px 10px;max-width:584px;margin:0 auto}
+  .pad .mine{margin:0 0 8px;text-align:center}
+  .pad .mine a,.pad .mine span{display:inline-block;font-size:13px;font-weight:700;background:rgba(255,250,244,.94);border-radius:999px;padding:5px 14px;color:var(--ink);text-decoration:none}
+  .pad .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pad .row button{border:none;border-radius:16px;background:#fffaf4;font-weight:700;font-size:14px;line-height:1.3;padding:10px 4px;box-shadow:0 3px 0 rgba(85,38,15,.2)}
+  .pad .row button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(85,38,15,.2)}
+  .pad .row .day{background:var(--ink);color:#fff}
+  .pad .sub{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .pad .sub button{border:none;border-radius:999px;background:rgba(255,250,244,.78);font-size:12.5px;font-weight:700;padding:6px 2px}
+  .pad .sub button[aria-pressed="true"]{background:#fff1b8}
+  .screen .pad{display:none}
+  .leave{display:none;position:fixed;right:3vmin;bottom:3vmin;z-index:5;border:none;border-radius:999px;background:rgba(255,250,244,.6);font-size:14px;font-weight:700;padding:8px 16px;opacity:.85}
+  .screen .leave{display:block}
+  .screen.idle .leave{opacity:0;transition:opacity .6s}
+  .screen.idle{cursor:none}
+  .end{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;background:#fffaf4;border-radius:22px;padding:18px 26px;text-align:center;font-weight:700;box-shadow:0 12px 40px rgba(40,20,10,.3);animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;white-space:nowrap}
+  .end b{display:block;font-size:22px}
+  .end span{font-size:14px;color:var(--ink2)}
+  .screen .end b{font-size:6vmin}.screen .end span{font-size:3vmin}
+  @keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+  @media (max-height:560px){ body:not(.screen) .pad .sub,body:not(.screen) .log{display:none} }
+  @media (prefers-reduced-motion: reduce){.log div,.end{animation:none}}
+</style>
+</head>
+<body>
+<script src="js/tabbar.js?v=30"></script>
+<script src="js/log.js?v=30"></script>
+<script src="js/booths.js?v=30"></script>
+<script src="js/share.js?v=30"></script>
+<script src="js/tree.js?v=30"></script>
+<script>
+/* =====================================================================
+   みんなで育てる木の設定
+   TREE_SOURCE … "sample" なら見本の数で育つ（お試し）。
+                 "sheet" なら、みんまちのシートのスタンプとひとことの数で育つ。
+                 シートの Apps Script を新しい版に貼り直してから使う。
+                 アドレスの最後に ?src=sheet を付けると、書きかえずに試せる。
+   TREE_FULL   … 葉が何まいで木がいちばん大きくなるか（来る人数の見こみで決める）
+   会場の大きな画面では tree.html?screen=1 を開く（ボタンや下のタブが消える）
+   ===================================================================== */
+const TREE_SOURCE = "sample";
+const TREE_FULL = 450;
+const SAMPLE_START = 90;      // お試しで、ひらいたときに育っている葉の数
+const SAMPLE_WORDS = [
+  "お寺でフェス、たのしい！", "けん玉、はじめてできた", "おにぎりがおいしかった", "昔の話をもっと聞きたい", "また来年もやってほしい",
+  "こまの回し方を教わった", "あたたかい一日でした", "ボッチャ、もう一回やりたい", "駄菓子えらびが真剣", "知らない道を見つけた",
+  "となりの人と友だちになった", "大根が大きい！", "写真がなつかしかった", "謎解き、むずかしかった", "この木、どこまで大きくなるの",
+  "おみくじ大吉だった", "お味噌汁でほっとした", "地図を見るのがすき", "みんなの笑顔がいい", "はじめて来ました"
+];
+/* ===================================================================== */
+</script>
+
+<canvas id="sky" aria-label="みんなのスタンプで葉が、ひとことで花がふえていく木の絵" role="img"></canvas>
+
+<div class="hud">
+  <div class="top"><a class="back" href="extra.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>おたのしみ</a></div>
+  <div class="sign">
+    <h1>みんなで育てる木</h1>
+    <div class="nums"><span><b id="n-leaf">0</b>まいの葉</span><span><b id="n-flower">0</b>この花</span><span><b id="n-bird">0</b>羽の鳥</span></div>
+    <span class="src" id="src"></span>
+  </div>
+  <div class="clock" id="clock" hidden></div>
+</div>
+<div class="say" id="say" aria-live="polite"></div>
+<div class="log" id="log"></div>
+
+<div class="pad">
+  <p class="mine" id="mine"></p>
+  <div class="row" id="play">
+    <button type="button" id="b-leaf">スタンプが<br>1こ入る</button>
+    <button type="button" id="b-flower">ひとことが<br>1つ入る</button>
+    <button type="button" id="b-day" class="day">フェスの1日を<br>早送り</button>
+  </div>
+  <div class="sub">
+    <button type="button" id="b-sound" aria-pressed="false">音を出す</button>
+    <button type="button" id="b-pic">木の写真</button>
+    <button type="button" id="b-screen">会場の画面</button>
+  </div>
+</div>
+<button type="button" class="leave" id="leave">もどる</button>
+
+<script>
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+const SRC = Q.get("src") === "sheet" ? "sheet" : TREE_SOURCE;
+const rand = a => a[Math.floor(Math.random() * a.length)];
+const tree = new MinmachiTree($("#sky"), { full:TREE_FULL, onFlower:say, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight; } });
+window.tree = tree;
+
+/* ---------- 数と、ふえたお知らせ ---------- */
+let shown = "";
+setInterval(() => {
+  const a = tree.leaves.filter(l => l.on).length, b = tree.flowers.filter(f => f.on).length, c = birds;
+  if (shown === a + "/" + b + "/" + c) return; shown = a + "/" + b + "/" + c;
+  $("#n-leaf").textContent = a; $("#n-flower").textContent = b; $("#n-bird").textContent = c;
+}, 120);
+let birds = 0;
+function note(text, cls, color){
+  const box = $("#log"), d = document.createElement("div"), i = document.createElement("i");
+  d.className = cls; if (color) i.style.background = color;
+  d.append(i, document.createTextNode(text)); box.appendChild(d);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 500); }, 3600);
+}
+
+/* ---------- 音（ボタンを押した人だけ） ---------- */
+let au = null, lastTone = 0;
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+function tone(i, soft){
+  if (!au || au.state !== "running" || au.currentTime - lastTone < .05) return;
+  const t = lastTone = au.currentTime, o = au.createOscillator(), g = au.createGain();
+  o.type = soft ? "sine" : "triangle"; o.frequency.value = SCALE[i % SCALE.length];
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(soft ? .10 : .14, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + (soft ? 1.6 : .7));
+  o.connect(g).connect(au.destination); o.start(t); o.stop(t + 1.7);
+}
+$("#b-sound").addEventListener("click", async e => {
+  const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+  if (on){ au = au || new (window.AudioContext || window.webkitAudioContext)(); await au.resume(); tone(2); setTimeout(() => tone(4), 120); } else if (au) await au.suspend();
+  e.target.setAttribute("aria-pressed", on); e.target.textContent = on ? "音を止める" : "音を出す";
+});
+tree.onLand = it => { if (it.text !== undefined) tone(5, true); else tone(BOOTHS.findIndex(b => b.color === it.c) + (it.me ? 3 : 0)); };
+
+/* ---------- 花のことば ---------- */
+let sayT = 0;
+function say(f, x, y){
+  const d = $("#say"), W = innerWidth;
+  d.innerHTML = ""; const s = document.createElement("small"); s.textContent = f.me ? "あなたのひとこと" : SRC === "sample" ? "みんなのひとこと（見本）" : "みんなのひとこと";
+  d.append(s, document.createTextNode(f.text || "ひとことの花"));
+  const half = d.offsetWidth / 2 + 8, X = Math.max(half, Math.min(W - half, x)), top = d.offsetHeight + 40;
+  d.style.left = X + "px"; d.style.top = Math.max(top, y) + "px"; d.style.setProperty("--tip", Math.max(18, Math.min(d.offsetWidth - 18, d.offsetWidth / 2 + x - X)) + "px");
+  d.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(hush, 4600);
+}
+function hush(){ $("#say").classList.remove("on"); tree.hush(); }
+// 会場の画面では、花がかわるがわるひとことを話す
+setInterval(() => { if (!document.body.classList.contains("screen") || day) return; const f = tree.flowers.filter(f => f.on && f.text); if (f.length){ const o = rand(f); tree.say(o); } }, 8000);
+
+/* ---------- ふやす ---------- */
+const boothOf = no => BOOTHS.find(b => b.no === no) || BOOTHS[0];
+function leaf(b, o = {}){ tree.addLeaf(b.color, o); if (o.fly && !o.mute) note(o.me ? "あなたの葉がふえた！" : b.title, o.me ? "me" : "", BOOTH_COLORS[b.color]); }
+function flower(t, o = {}){ tree.addFlower(t, o); if (o.fly && !o.mute) note(o.me ? "あなたの花が咲いた！" : "ひとことの花が咲いた", o.me ? "f me" : "f"); }
+function bird(quiet){ birds++; tree.addBird(); if (!quiet) note("全部まわった人が！小鳥がきた", "me", "#7fb8e0"); }
+
+/* ---------- お試し：見本の数で育てる ---------- */
+let day = null, drip = 0, wordI = 0;
+const word = () => SAMPLE_WORDS[wordI++ % SAMPLE_WORDS.length];
+const POP = [1, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 12, 12];  // 混みぐあいの見本
+function mineIn(newest){
+  const s = MY.stamps(), w = MY.words();
+  s.forEach((b, i) => { const last = newest && i === s.length - 1; leaf(b, { me:true, fly:last, from:0 }); });
+  w.forEach(t => flower(t, { me:true }));
+  if (s.length === BOOTHS.length) bird(true);
+}
+async function sampleStart(){
+  tree.clear(); birds = 0; tree.fast = true;
+  for (let i = 0; i < SAMPLE_START; i++){ leaf(boothOf(rand(POP))); if (i % 9 === 8) flower(word()); if (i % 45 === 44) bird(true); if (i % 3 === 0) await new Promise(r => setTimeout(r, 34)); if (day) return; }
+  mineIn(Q.has("new"));
+  tree.fast = false; dripOn();
+}
+function dripOn(){ clearTimeout(drip); drip = setTimeout(() => {
+  if (!day && !document.hidden && tree.leaves.length < TREE_FULL * 1.2){ if (Math.random() < .2) flower(word(), { fly:true }); else leaf(boothOf(rand(POP)), { fly:true }); if (Math.random() < .03) bird(); }
+  dripOn(); }, 2600 + Math.random() * 3400); }
+
+function clock(h){ const c = $("#clock"); c.hidden = h == null; if (h != null) c.textContent = Math.floor(h) + ":" + String(Math.floor(h % 1 * 60)).padStart(2, "0"); }
+function runDay(){
+  if (day){ clearInterval(day); day = null; }
+  hush(); clearTimeout(drip); document.querySelectorAll(".end").forEach(e => e.remove());
+  tree.clear(); birds = 0; $("#log").innerHTML = "";
+  const S = 34, t0 = performance.now(), from = 9.5, to = 18.2; let due = 0, fl = 0, bd = 0;
+  $("#b-day").innerHTML = "早送りを<br>止める";
+  day = setInterval(() => {
+    const p = Math.min(1, (performance.now() - t0) / 1000 / S), h = from + (to - from) * p;
+    tree.hour = h; clock(h);
+    // 10時から16時まで。昼の前後にいちばんふえる
+    const rate = h < 10 || h > 16 ? 0 : 1.1 + 4.4 * Math.exp(-Math.pow((h - 11.6) / 1.1, 2)) + 3.6 * Math.exp(-Math.pow((h - 14) / .9, 2));
+    due += rate * 5.2 * .1; fl += rate * .6 * .1; if (h > 11.5) bd += rate * .085 * .1;
+    while (due >= 1){ due--; leaf(boothOf(rand(POP)), { fly:Math.random() < .35, mute:Math.random() < .8 }); }
+    while (fl >= 1){ fl--; flower(word(), { fly:true, mute:Math.random() < .6 }); }
+    while (bd >= 1){ bd--; bird(); }
+    if (p >= 1) stopDay(true);
+  }, 100);
+}
+function stopDay(done){
+  clearInterval(day); day = null; $("#b-day").innerHTML = "フェスの1日を<br>早送り";
+  if (done){
+    const d = document.createElement("div"); d.className = "end";
+    d.innerHTML = `<b>1日で、こんなに育ちました</b><span>葉 ${tree.leaves.length}まい　花 ${tree.flowers.length}こ（見本の数）</span>`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 6500);
+    [0, 2, 4, 5, 7].forEach((n, i) => setTimeout(() => tone(n, true), i * 190));
+  } else { clock(null); tree.hour = nowHour(); dripOn(); }
+}
+const nowHour = () => { const d = new Date(); return Q.has("h") ? Number(Q.get("h")) : d.getHours() + d.getMinutes() / 60; };
+
+/* ---------- 本物：シートの数で育てる ----------
+   ?type=tree の返事 … { ok, seq:"1a3…"（スタンプ1こが1文字。ブースの番号を36進で）, words:ひとことの数, done:全部集めた人の数 }
+   電波が切れたら、最後の木を出したままにする */
+const LAST = "minmachi-v3-tree-last";
+let seq = "", nWords = 0, texts = [];
+function apply(r, first){
+  if (r.seq.length < seq.length || (seq && !r.seq.startsWith(seq.slice(0, 20)))){ tree.clear(); seq = ""; nWords = 0; birds = 0; first = true; }   // 記録を消したとき
+  const add = r.seq.slice(seq.length); seq = r.seq;
+  [...add].forEach((c, i) => setTimeout(() => leaf(boothOf(parseInt(c, 36)), { fly:!first && add.length < 40, mute:i > 5 }), first ? 0 : i * 260));
+  for (; nWords < r.words; nWords++) flower("", { fly:!first });
+  while (birds < r.done) bird(first);
+  retext();
+}
+function retext(){ const f = tree.flowers, n = texts.length; f.forEach((o, i) => { const k = f.length - 1 - i; o.text = k < n ? texts[k] : ""; }); }   // 新しい花から順に、いまボードに出ている一言を入れる
+async function sheet(first){
+  let ok = false;
+  if (first){ try { const l = JSON.parse(localStorage.getItem(LAST) || "null"); if (l && typeof l.seq === "string") apply(l, true); } catch(e){} }
+  if (first || !document.hidden){
+    try {
+      const r = await (await fetch(MINMACHI_LOG_URL.trim() + "?type=tree&test=" + (APP_DEMO ? 1 : 0), { cache:"no-store" })).json();
+      if (r && r.ok && typeof r.seq === "string"){ ok = true; const v = { seq:r.seq.replace(/[^0-9a-z]/g, ""), words:Math.min(500, Number(r.words) || 0), done:Math.min(500, Number(r.done) || 0) }; apply(v, first && !seq); try { localStorage.setItem(LAST, JSON.stringify(v)); } catch(e){} $("#src").textContent = APP_DEMO ? "テストの記録で育っています" : ""; }
+      else $("#src").textContent = "シートの貼り直し待ちです（まだ数を読めません）";
+    } catch(e){ $("#src").textContent = "電波待ち。最後に読めた木を出しています"; }
+  }
+  setTimeout(sheet, ok ? 20000 + Math.random() * 4000 : 40000);
+}
+
+/* ---------- ボタン ---------- */
+$("#b-leaf").addEventListener("click", () => { if (day) stopDay(); leaf(boothOf(rand(POP)), { fly:true, from:-150 }); });
+$("#b-flower").addEventListener("click", () => { if (day) stopDay(); flower(word(), { fly:true, from:0 }); });
+$("#b-day").addEventListener("click", () => day ? stopDay() : runDay());
+$("#b-pic").addEventListener("click", async () => {
+  const s = $("#sky"), c = document.createElement("canvas"), x = c.getContext("2d"), w = c.width = s.width, bar = Math.round(Math.min(s.width, s.height) * .13); c.height = s.height + bar;
+  x.drawImage(s, 0, 0); x.fillStyle = "#e4b8b3"; x.fillRect(0, s.height, w, bar);
+  x.fillStyle = "#55260f"; x.textBaseline = "middle"; x.textAlign = "center"; x.font = `700 ${bar * .3}px ${getComputedStyle(document.body).fontFamily}`;
+  x.fillText("大野木みんまちフェス！ みんなで育てた木", w / 2, s.height + bar * .36); x.font = `700 ${bar * .24}px ${getComputedStyle(document.body).fontFamily}`;
+  x.fillText(`葉 ${tree.leaves.length}まい　花 ${tree.flowers.length}こ` + (SRC === "sample" ? "（見本）" : ""), w / 2, s.height + bar * .72);
+  const r = await SharePic.go(await SharePic.blob(c), "minmachi-tree.png", "みんなで育てた木");
+  if (r === "hold") note("このブラウザでは保存できませんでした", "", "#c98f88");
+});
+let lock = null, idle = 0;
+async function screen_(on){
+  document.body.classList.toggle("screen", on);
+  tree.resize();
+  if (on){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} wake(); }
+  else { try { if (lock) lock.release(); lock = null; } catch(e){} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+}
+function wake(){ document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 4000); }
+["pointermove", "pointerdown", "keydown"].forEach(n => addEventListener(n, wake, { passive:true }));
+document.addEventListener("visibilitychange", async () => { if (!document.hidden && document.body.classList.contains("screen")){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} } });
+$("#b-screen").addEventListener("click", () => { const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); screen_(true); });
+$("#leave").addEventListener("click", () => screen_(false));
+if (Q.get("screen") === "1") screen_(true);
+
+/* ---------- はじめる ---------- */
+{ const n = MY.stamps().length, m = $("#mine");
+  if (n){ const s = document.createElement("span"); s.textContent = SRC === "sheet" ? "あなたのスタンプも、この木の葉になっています" : `金のふちの葉 ${n}まいが、あなたの葉`; m.appendChild(s); }
+  else { const a = document.createElement("a"); a.href = "stamp.html"; a.textContent = "スタンプを押すと、あなたの葉がつきます"; m.appendChild(a); } }
+tree.hour = nowHour();
+setInterval(() => { if (!day && $("#clock").hidden) tree.hour = nowHour(); }, 60000);
+if (SRC === "sheet"){
+  $("#play").hidden = true; $("#play").style.display = "none";
+  MinmachiFeed.onBoard = items => { if (items){ texts = items.map(i => i.t); retext(); } };
+  sheet(true);
+} else { $("#src").textContent = "お試し：見本の数で育っています"; sampleStart(); }
+</script>
+</body>
+</html>
