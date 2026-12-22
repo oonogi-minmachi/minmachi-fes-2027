@@ -103,12 +103,12 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=48"></script>
-<script src="js/log.js?v=48"></script>
-<script src="js/booths.js?v=48"></script>
-<script src="js/share.js?v=48"></script>
-<script src="js/tree.js?v=48"></script>
-<script src="js/kirie.js?v=48"></script>
+<script src="js/tabbar.js?v=49"></script>
+<script src="js/log.js?v=49"></script>
+<script src="js/booths.js?v=49"></script>
+<script src="js/share.js?v=49"></script>
+<script src="js/tree.js?v=49"></script>
+<script src="js/kirie.js?v=49"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -191,7 +191,7 @@ let birds = 0;
 function bump(e){ e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
 // 段階の目もり。お試しのときは、さわるとその姿にとべる
 TREE_STAGES.forEach(([name], i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", name + "を見る"); b.disabled = SRC === "sheet"; b.appendChild(document.createElement("i")); b.addEventListener("click", () => jump(i)); $("#steps").appendChild(b); });
-function popup(big, small, ms){ document.querySelectorAll(".end").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "end"; const b = document.createElement("b"), s = document.createElement("span"); b.textContent = big; s.textContent = small; d.append(b, s); d.style.top = tree.gy + "px"; document.body.appendChild(d);   // 木にかからないよう、根もとに出す
+function popup(big, small, ms){ document.querySelectorAll(".end").forEach(e => e.remove()); const d = document.createElement("div"); d.className = "end"; const b = document.createElement("b"), s = document.createElement("span"); b.textContent = big; s.textContent = small; d.append(b, s); d.style.top = tree.st < 3 ? "34%" : tree.gy + "px"; document.body.appendChild(d);   // 木にかからないよう、小さいうちは上に、大きくなったら根もとに出す
   setTimeout(() => d.remove(), ms); }
 function stageUp(st, up){ if (!up) return; popup(TREE_STAGES[st][0] + "になった！", "みんなの葉が " + TREE_STAGES[st][1] + "まい", day ? 1500 : 2800); [0, 2, 4].forEach((n, i) => setTimeout(() => tone(n + st % 3, true), i * 150)); }
 function note(text, cls, color){
