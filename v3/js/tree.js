@@ -171,7 +171,7 @@ class MinmachiTree {
   clear(){ this.n = this.fn = 0; this.hist = []; this.out = []; this.leaves = []; this.flowers = []; this.birds = []; this.parts = []; this.falls = []; this.rings = []; this.st = 0; this.bgKey = ""; const T = this.goal(); this.g = T.g; this.sz = T.s; this.lf = T.l; this.layout(); }
   fly(it, sp, from, w, tag){
     const x = from != null ? from : (Math.random() * .8 - .4) * this.W / this.k;
-    this.falls.push({ it, w, tag, sp, k:0, x, y:30, r:Math.random() * 6, w:(Math.random() < .5 ? -1 : 1) * (120 + Math.random() * 120) });
+    this.falls.push({ it, word:w, tag, sp, k:0, x, y:30, r:Math.random() * 6, w:(Math.random() < .5 ? -1 : 1) * (120 + Math.random() * 120) });
   }
 
   /* ---------- 時間をすすめる ---------- */
@@ -193,8 +193,8 @@ class MinmachiTree {
       f.px = f.x * u * u + 2 * u * e * (f.x * .4 + p.x * .6 + f.w) + p.x * e * e;
       f.py = f.y * u * u + 2 * u * e * (p.y * .5 + 20) + p.y * e * e;
       if (Math.random() < .5) this.parts.push({ x:f.px, y:f.py, vx:(Math.random() - .5) * 30, vy:20, l:.7, m:.7, c:"#efc84a", r:4 });
-      if (f.k >= 1 && f.w){ // もう咲いている花が育つ
-        if (this.flowers.includes(f.it)){ f.it.way--; f.it.hi = 2.6; this.rings.push({ x:p.x, y:p.y, k:0 }); this.burst(p.x, p.y, f.w.me); this.grow(f.it, f.w, f.tag); } return false; }
+      if (f.k >= 1 && f.word){ // もう咲いている花が育つ
+        if (this.flowers.includes(f.it)){ f.it.way--; f.it.hi = 2.6; this.rings.push({ x:p.x, y:p.y, k:0 }); this.burst(p.x, p.y, f.word.me); this.grow(f.it, f.word, f.tag); } return false; }
       if (f.k >= 1){ const isF = f.it.list; this.leaveNow(isF ? this.flowers : this.leaves, f.it); if (isF) this.fn++; else { this.n++; this.hist.push(f.it); } f.it.on = true; f.it.z = .3; f.it.v = 9; f.it.hi = 2.6; this.bv += .22; this.hop = Math.max(this.hop, 1);
         this.rings.push({ x:p.x, y:p.y, k:0 });
         this.burst(p.x, p.y, f.it.me); this.check(); if (this.onLand) this.onLand(f.it); return false; }
