@@ -116,7 +116,7 @@ if (st > 4){ this.nest = N.map(p => p.s); while (this.nest.length < 3) this.nest
     if (!this.K) return; this.background(); this.layout();
     const S = MinmachiSodatsu, x = this.cx, k = this.k, d = this.d, g = this.g, nt = this.night || 0, INK = MinmachiTree.mix("#5a2a18", "#3a2030", nt * .6), T = this.t, W = this.still ? 0 : 1, gu = this.gust, lf = this.lf, C = this.cr, green = MinmachiTree.mix("#80b9a0", "#5d6b8c", nt * .4), front = MinmachiTree.mix("#8dc4ab", "#5d6b8c", nt * .4);
     const bl = S.at7(S.BLOOM, g) * (1 + (this.room5 - 1) * Math.max(0, Math.min(1, g - 4)));
-    x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(this.bg, 0, 0); this.ox = this.W * this.at(); this.oy = this.gy;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(this.bg, 0, 0); this.ox = this.W * this.rootX(); this.oy = this.gy;
     const base = () => x.setTransform(k * d, 0, 0, k * d, this.ox * d, this.oy * d); base();
     // 葉のまとまり（うしろ）
     x.fillStyle = green; x.beginPath(); for (const c of C) if (c.r > 1){ x.moveTo(c.x + c.r, c.y); x.arc(c.x, c.y, c.r, 0, 7); } x.fill();

@@ -3,13 +3,13 @@
    - ページ（html）… まずネットから。つながらない・遅いとき（3秒）は保存してある分を出す
    - 部品（js・画像）… 保存してある分をすぐ出して、うしろで新しくしておく
    - 記録の送り先（Googleのウェブアプリ）など、ほかのサイトへの通信にはさわらない */
-const VERSION = 20;
+const VERSION = 21;
 const CACHE = "minmachi-app-v" + VERSION;
 const CORE = [
   "./", "index.html", "stamp.html", "nazo.html", "extra.html", "omikuji.html", "board.html",
   "tree.html", "card.html", "monitor.html",
   "js/tabbar.js?v=5", "js/inapp.js?v=1", "js/log.js?v=9", "js/qrscan.js?v=4",
-  "js/booths.js?v=1", "js/share.js?v=1", "js/tree.js?v=2", "js/kirie.js?v=2", "js/sodatsu.js?v=2", "js/flow.js?v=1", "js/card.js?v=1", "js/shake.js?v=1", "js/oto.js?v=1",
+  "js/booths.js?v=1", "js/share.js?v=1", "js/tree.js?v=2", "js/kirie.js?v=3", "js/sodatsu.js?v=3", "js/flow.js?v=1", "js/card.js?v=1", "js/shake.js?v=1", "js/oto.js?v=1",
   "img/logo.png", "img/icon-192.png", "manifest.webmanifest"
 ];
 
