@@ -39,6 +39,7 @@
   .form button{font:inherit;font-weight:700;font-size:17px;color:#fff;background:var(--ink);border:none;border-radius:999px;padding:11px;width:100%;margin-top:10px;cursor:pointer}
   .form button:disabled{opacity:.5}
   .form .msg{margin:8px 0 0;min-height:1.4em;font-size:14px;font-weight:700;text-align:center}
+  .form .kuji{margin:4px 0 0;font-size:14px;text-align:center;color:var(--ink2)} .form .kuji[hidden]{display:none} .form .kuji a{color:#b5413a;font-weight:700}
   .form .msg.ok{color:#3f8f72}
   .form .msg.ng{color:#b5536a}
   .form .small{margin:6px 0 0;font-size:12px;color:var(--ink2)}
@@ -61,8 +62,9 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=3"></script>
+<script src="js/tabbar.js?v=4"></script>
 <script src="js/log.js?v=9"></script>
+<script src="js/booths.js?v=1"></script>
 <script>
 /* =====================================================================
    ボードのお題。ここを書きかえれば、ページの上の文が変わります。
@@ -87,6 +89,7 @@ const MAX_LEN = 60;
     </div>
     <button id="send" type="button">送る</button>
     <p class="msg" id="msg"></p>
+    <p class="kuji" id="kuji" hidden><a href="omikuji.html">おみくじを、もう1回引けます</a>（あとでもOK）</p>
     <p class="small">送るとすぐボードにのります。ニックネームでどうぞ（本名や連絡先は書かないでね）。ふさわしくない一言は、スタッフが消すことがあります。</p>
     <div class="mine" id="mine"></div>
   </section>
@@ -169,6 +172,7 @@ $("#send").addEventListener("click", async () => {
       const a = mine(); a.push({ t: text, at: hm(new Date()), held: !!r.held }); try { localStorage.setItem(MINE_KEY, JSON.stringify(a.slice(-10))); } catch(e){}
       $("#text").value = ""; $("#cnt").textContent = "0 / " + MAX_LEN;
       msg.className = "msg ok"; msg.textContent = r.held ? "送りました！なまえが入っているので、スタッフが見てからボードにのります" : "送りました！ボードにのりました";
+      if (MY.kujiPlus()) $("#kuji").hidden = false;   // シートが受けとったときだけ、おみくじがもう1回ふえる。勝手に進まず、小さく知らせるだけ
       drawMine();
       setTimeout(MinmachiFeed.poll, 2000);   // シート側の更新を少し待ってから読みなおす
     } else {

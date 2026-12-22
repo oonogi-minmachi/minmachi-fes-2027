@@ -3,16 +3,18 @@
    - ページ（html）… まずネットから。つながらない・遅いとき（3秒）は保存してある分を出す
    - 部品（js・画像）… 保存してある分をすぐ出して、うしろで新しくしておく
    - 記録の送り先（Googleのウェブアプリ）など、ほかのサイトへの通信にはさわらない */
-const VERSION = 12;
+const VERSION = 13;
 const CACHE = "minmachi-app-v" + VERSION;
 const CORE = [
   "./", "index.html", "stamp.html", "nazo.html", "extra.html", "omikuji.html", "board.html",
-  "js/tabbar.js?v=3", "js/inapp.js?v=1", "js/log.js?v=9", "js/qrscan.js?v=4",
+  "tree.html", "card.html",
+  "js/tabbar.js?v=4", "js/inapp.js?v=1", "js/log.js?v=9", "js/qrscan.js?v=4",
+  "js/booths.js?v=1", "js/share.js?v=1", "js/tree.js?v=1", "js/kirie.js?v=1", "js/sodatsu.js?v=1", "js/flow.js?v=1", "js/card.js?v=1", "js/shake.js?v=1", "js/oto.js?v=1",
   "img/logo.png", "img/icon-192.png", "manifest.webmanifest"
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache:"reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
@@ -32,7 +34,9 @@ self.addEventListener("fetch", e => {
     // ?s=… や ?p=…（QRの合言葉）が付いていても、保存してあるページを使えるように ignoreSearch
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const net = fetch(req).then(res => {
+      // ブラウザが10分おぼえている古いページではなく、新しいか確かめてから出す
+      const net = fetch(req.url, { cache:"no-cache" }).then(res => {
+        if (res.redirected) return fetch(req);
         if (res.ok){ const u = new URL(req.url); u.search = ""; cache.put(u.href, res.clone()); }
         return res;
       });
