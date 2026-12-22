@@ -4,7 +4,6 @@
 Object.defineProperty(document,"fullscreenElement",{get:()=>fe});
 const ev=()=>document.dispatchEvent(new Event("fullscreenchange"));
 Element.prototype.requestFullscreen=function(){fe=this;ev();return Promise.resolve();}; document.exitFullscreen=()=>{fe=null;ev();return Promise.resolve();};
-const q=new URLSearchParams(location.search); if(q.has("touch")){const m=window.matchMedia;window.matchMedia=function(x){return x.includes("hover: hover")?{matches:false}:m.call(window,x)};}
 }</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -113,13 +112,35 @@ const q=new URLSearchParams(location.search); if(q.has("touch")){const m=window.
   .screen .bar b,.screen .bar.long b{font-size:4.2vmin;line-height:4.8vmin}
   .screen .bar.long b{font-size:3.6vmin;line-height:4vmin}
   .screen .bar small{font-size:2.2vmin;line-height:2.8vmin}
-  /* 会場の画面のすみのボタン。「全画面にする」は全画面でない間だけ出す。「普通の画面に戻す」は全画面の間、マウスを動かすか画面に触れると出て、4秒で消える */
-  .full{display:none;position:fixed;right:2vmin;top:2vmin;z-index:5;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-weight:700;padding:8px 16px;opacity:.85}
-  .screen .full{display:block}
-  .pad .sub [hidden]{display:none}
-  .full[hidden]{display:none !important}
-  .screen.idle #exit{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+  /* 全画面のアイコン：題名「みんなで育てる木」の横。全画面の間は「戻る」の絵に入れかわる。全画面にできない端末では出さない */
+  .fs{flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1.5px solid var(--line);border-radius:50%;background:#fff;color:var(--ink)}
+  .fs::before{content:"";position:absolute;inset:-6px}
+  .fs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .fs .in,.fs.on .out{display:none} .fs.on .in{display:inline}
+  .fs[hidden],.screen .top .fs,body:not(.screen) .sign .fs{display:none}
+  .ttl{display:flex;align-items:center;justify-content:space-between;gap:2vmin}
+  .screen .sign .fs{width:max(30px,4.6vmin);height:max(30px,4.6vmin);color:var(--ink2)} .screen .sign .fs svg{width:56%;height:56%}
   .screen.idle{cursor:none}
+  /* スマホで広げたとき（body.hand）：文字を読める大きさにして、QRは出さない。ノッチと下のバーをよける */
+  .hand{--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+  .hand.screen .qr{display:none}
+  .hand.screen .hud{padding:calc(10px + var(--st)) calc(12px + var(--sr)) 0 calc(12px + var(--sl))}
+  .hand.screen .sign{padding:5px 8px 6px 13px;border-radius:14px}
+  .hand.screen .sign h1{font-size:17px} .hand.screen .ttl{gap:12px}
+  .hand.screen .sign .fs{width:32px;height:32px}
+  .hand.screen .nums{font-size:13px;gap:12px} .hand.screen .nums b{font-size:20px}
+  .hand.screen .src{font-size:11px} .hand.screen .next{font-size:12.5px} .hand.screen .next b{font-size:14px}
+  .hand.screen .steps{gap:4px;margin:3px 0 1px} .hand.screen .steps span{width:26px;height:12px}
+  .hand.screen .flow,.hand.screen .pad,.hand.screen .guide{right:0}
+  .hand.screen .flow{height:calc(56px + var(--sb));padding-bottom:var(--sb);border-top-width:2px}
+  .hand.screen .flow h2{font-size:11px;padding:0 12px 0 calc(12px + var(--sl))}
+  .hand.screen .flow .word{gap:7px} .hand.screen .flow .word b{font-size:19px} .hand.screen .flow .word i{width:18px;height:18px}
+  .hand.screen .bar{height:calc(56px + var(--sb));padding:0 calc(12px + var(--sr)) var(--sb) calc(12px + var(--sl));border-top-width:2px;gap:9px}
+  .hand.screen .bar i{width:20px;height:20px}
+  .hand.screen .bar small{font-size:11px;line-height:14px} .hand.screen .bar b{font-size:16px;line-height:21px}
+  .hand.screen .bar.long b{font-size:12.5px;line-height:16px} .hand.screen .bar.big b{font-size:19px;line-height:25px}
+  .hand.screen .guide{bottom:calc(56px + var(--sb));height:56px;flex-direction:column;gap:3px;font-size:15px;border-top-width:2px;padding:0 var(--sr) 0 var(--sl)}
+  @media (orientation:landscape){.hand.screen .guide{height:32px;flex-direction:row;gap:1.4em}}
   @media (max-height:560px){ body:not(.screen) .pad .sub{display:none} }
   @media (prefers-reduced-motion: reduce){.bar.in > *,.bump{animation:none}}
   /* みんなの数がまだ読めないとき */
@@ -127,7 +148,8 @@ const q=new URLSearchParams(location.search); if(q.has("touch")){const m=window.
 </style>
 </head>
 <body>
-<script>if (new URLSearchParams(location.search).get("screen") === "1") document.body.classList.add("screen");   // 会場の画面は、来場者用の見た目を一瞬も出さないように、いちばん先に決める</script>
+<script>if (Math.min(screen.width, screen.height) < 600) document.body.classList.add("hand");   // スマホ
+if (new URLSearchParams(location.search).get("screen") === "1") document.body.classList.add("screen");   // 会場の画面は、来場者用の見た目を一瞬も出さないように、いちばん先に決める</script>
 <script src="js/tabbar.js?v=5"></script>
 <script src="js/log.js?v=9"></script>
 <script src="js/booths.js?v=1"></script>
@@ -142,7 +164,7 @@ const q=new URLSearchParams(location.search); if(q.has("touch")){const m=window.
    みんまちのシートに入ったスタンプとひとことの数で育つ（js/log.js の送り先から20秒ごとに読む）
    TREE_STAGES … 葉が何まいで、つぎの姿に変わるか（来る人数の見こみで決める）。名前と、始まる枚数
                  絵に描く葉と花の数には上限がある（js/tree.js の CAP）。多い分は木の大きさと数字で見せる
-   会場の大きな画面では monitor.html（tree.html?screen=1 と同じ画面）を開き、右上の「全画面にする」を押す
+   会場の大きな画面では monitor.html（tree.html?screen=1 と同じ画面）を開き、題名の横のアイコンを押す
    ===================================================================== */
 const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 100], ["花の木", 200], ["実りの木", 350]];
 /* ===================================================================== */
@@ -151,9 +173,9 @@ const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 1
 <canvas id="sky" aria-label="みんなのスタンプで葉が、ひとことで花がふえていく木の絵" role="img"></canvas>
 
 <div class="hud">
-  <div class="top"><a class="back" href="extra.html" aria-label="おたのしみにもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><b>みんなで育てる木</b></a></div>
+  <div class="top"><a class="back" href="extra.html" aria-label="おたのしみにもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><b>みんなで育てる木</b></a><button type="button" class="fs" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
   <div class="sign">
-    <h1>みんなで育てる木</h1>
+    <div class="ttl"><h1>みんなで育てる木</h1><button type="button" class="fs" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
     <div class="nums"><span><b id="n-leaf">0</b>まいの葉</span><span><b id="n-flower">0</b>このひとこと</span><span><b id="n-bird">0</b>羽の鳥</span></div>
     <div class="mid"><div class="steps" id="steps"></div><span class="src" id="src"></span></div>
     <div class="low"><div class="next" id="next"></div></div>
@@ -169,11 +191,8 @@ const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 1
   <div class="sub">
     <button type="button" id="b-sound" aria-pressed="false">音を出す</button>
     <button type="button" id="b-pic">木の写真</button>
-    <button type="button" id="b-full" hidden>全画面にする</button>
   </div>
 </div>
-<button type="button" class="full" id="full" hidden>全画面にする</button>
-<button type="button" class="full" id="exit" hidden>普通の画面に戻す</button>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -335,18 +354,28 @@ async function screen_(on){
 function wake(){ document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 4000); }
 ["pointermove", "pointerdown", "keydown"].forEach(n => addEventListener(n, wake, { passive:true }));
 document.addEventListener("visibilitychange", async () => { if (!document.hidden && document.body.classList.contains("screen")){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} } });
-// 全画面と普通の画面の切りかえ。ページは読みこみ直さない
+// 全画面と普通の画面の切りかえ（題名の横のアイコン）。ページは読みこみ直さない
 // モニター専用（?screen=1）… いつも会場の画面。戻しても会場の画面のまま
-// ふだんのページ … 全画面の間だけ会場の画面になり、「普通の画面に戻す」やEscで、もとの見え方に帰る。ボタンはマウスのあるパソコンだけに出す
-const MON = Q.get("screen") === "1", PC = matchMedia("(hover: hover) and (pointer: fine)");
+// ふだんのページ … 全画面の間だけ会場の画面になり、アイコンやEscで、もとの見え方に帰る
+// 全画面が使えない端末（iPhoneのブラウザなど）… big を立てて、ページの中いっぱいに同じ見え方で広げる
+const MON = Q.get("screen") === "1", FS = [...document.querySelectorAll(".fs")];
+let big = false;
 const fullState = () => {
-  const el = !!document.fullscreenElement, no = !document.fullscreenEnabled || el || matchMedia("(display-mode: fullscreen)").matches;
-  if (!MON && el !== document.body.classList.contains("screen")){ screen_(el); home(); }
-  $("#exit").hidden = !el; $("#full").hidden = no; $("#b-full").hidden = no || !PC.matches;
+  const el = !!document.fullscreenElement, on = el || big;
+  if (el) big = false;
+  if (!MON && on !== document.body.classList.contains("screen")){ screen_(on); home(); }
+  const no = MON && !el && (!document.fullscreenEnabled || matchMedia("(display-mode: fullscreen)").matches);   // モニター専用で、もう広がっているか、広げられないとき
+  FS.forEach(b => { b.hidden = no; b.classList.toggle("on", on); b.title = on ? "普通の画面に戻す" : "全画面にする"; b.setAttribute("aria-label", b.title); });
 };
-["#full", "#b-full"].forEach(q => $(q).addEventListener("click", () => document.documentElement.requestFullscreen().catch(() => {})));
-$("#exit").addEventListener("click", () => document.exitFullscreen().catch(() => {}));
-document.addEventListener("fullscreenchange", () => { fullState(); wake(); }); addEventListener("resize", fullState);
+const setBig = v => { big = v && !MON; fullState(); };
+FS.forEach(b => b.addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (big) setBig(false);
+  else if (document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(() => setBig(true));
+  else setBig(true);
+}));
+addEventListener("keydown", e => { if (e.key === "Escape" && big) setBig(false); });
+document.addEventListener("fullscreenchange", fullState); addEventListener("resize", fullState);
 if (MON) screen_(true);
 fullState();
 
