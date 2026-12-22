@@ -31,7 +31,12 @@
   .oto{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;min-height:40px;cursor:pointer}
   .oto svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} .oto .sp{fill:currentColor}
   .oto .no,.oto.off .wv{display:none} .oto.off .no{display:inline} .oto.off{color:var(--ink2);background:transparent}
-  h1{margin:2px 2px 0;font-size:26px;letter-spacing:.08em}
+  h1{margin:2px 2px 0;font-size:26px;letter-spacing:.08em;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .uke{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(58,26,16,.55)} .uke[hidden]{display:none}
+  .uke>div{width:100%;max-width:360px;background:#fff;border-radius:18px;padding:18px;text-align:center}
+  .uke h2{margin:0;font-size:18px} .uke p{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--ink2)} .uke .uke-msg{min-height:1.6em;font-weight:700;color:var(--shu)}
+  .uke input{width:100%;margin-top:12px;font:inherit;font-size:18px;text-align:center;padding:9px;border:2px solid var(--ink);border-radius:12px;color:var(--ink);-webkit-text-security:disc}
+  .uke button{width:100%;margin-top:10px;font:inherit;font-weight:700;font-size:16px;min-height:46px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer} .uke .uke-go{background:var(--ink);border-color:var(--ink);color:#fff} .uke button:disabled{opacity:.5}
   .lead{margin:2px 2px 0;font-size:14px;color:var(--ink2)}
 
   /* おみくじの箱 */
@@ -57,7 +62,7 @@
   .armed #draw{display:none}
   .armed .box{animation:none;transition:transform .09s linear;transform:rotate(var(--r,0deg)) translateY(var(--y,0px))}
   .left{margin:8px 2px 0;padding:8px 14px;background:#fff;border:2px solid var(--line);border-radius:12px;font-size:14px;line-height:1.5} .left b{font-size:16px} .left.zero{border-style:dashed}
-  .left a{color:var(--shu);font-weight:700}
+  .left[hidden]{display:none} .left a{color:var(--shu);font-weight:700}
   .paper .again{margin:10px 18px 0;display:block;font-size:16px;padding:11px 0;text-align:center;text-decoration:none;width:calc(100% - 36px)} .paper .again[hidden]{display:none}
   /* 引いたおみくじ */
   .rireki{margin-top:22px} .rireki[hidden]{display:none}
@@ -66,7 +71,6 @@
   .rireki li button{display:grid;grid-template-columns:4.2em 3.4em 1fr auto;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 14px;font:inherit;font-size:14px;text-align:left;color:var(--ink2);background:#fffdf7;border:2px solid #e3d3b8;border-radius:10px;cursor:pointer}
   .rireki li b{font-size:18px;color:var(--shu);white-space:nowrap}
   .rireki li button[aria-current=true]{background:#fbf1e4;border-color:var(--pink-d)}
-  .rireki .mae{display:block;margin:0 auto 8px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:none;border:0;text-decoration:underline;padding:8px;cursor:pointer} .rireki .mae[hidden]{display:none}
   .note{margin:10px 2px 0;font-size:13px;color:var(--ink2);text-align:center}
 
   /* 結果の紙 */
@@ -102,11 +106,11 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=80"></script>
-<script src="js/log.js?v=80"></script>
-<script src="js/booths.js?v=80"></script>
-<script src="js/shake.js?v=80"></script>
-<script src="js/oto.js?v=80"></script>
+<script src="js/tabbar.js?v=81"></script>
+<script src="js/log.js?v=81"></script>
+<script src="js/booths.js?v=81"></script>
+<script src="js/shake.js?v=81"></script>
+<script src="js/oto.js?v=81"></script>
 <script>
 /* =====================================================================
    おみくじの中身は、みんまちのシートの「おみくじ」タブから読みます（書きかえると1分ほどで反映）。
@@ -197,21 +201,28 @@ const DEMO = true;   // 本番では false にすると、下の「デモ用」�
     <p class="when" id="p-when"></p>
     <a class="tocard" id="tocard" href="card.html">この結果を記念カードにする</a>
     <button class="draw again" id="again" type="button" hidden></button>
-    <a class="draw again plain" id="tostamp" href="stamp.html" hidden>スタンプを集めて、もう1回</a>
+    <a class="draw again plain" id="toboard" href="board.html" hidden>ひとことを書いて、もう1回引く</a>
   </section>
 
   <section class="rireki" id="rireki" hidden>
     <h2>引いたおみくじ</h2>
-    <button class="mae" id="mae" type="button" hidden></button>
     <ol id="r-list"></ol>
   </section>
+
+  <!-- 受付用（緊急のときだけ）。題名「おみくじ」を3秒長押しすると出る。画面には案内を出さない -->
+  <div class="uke" id="uke" role="dialog" aria-modal="true" aria-labelledby="uke-h" hidden><div>
+    <h2 id="uke-h">受付用：おみくじのリセット</h2>
+    <p>もう1回引けるようにします。引いた紙は消えません。</p>
+    <input id="uke-pass" type="text" placeholder="スタッフの合言葉" aria-label="スタッフの合言葉" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p class="uke-msg" id="uke-msg" role="status"></p>
+    <button class="uke-go" id="uke-go" type="button">リセットする</button>
+    <button id="uke-no" type="button">とじる</button>
+  </div></div>
 
   <section class="demo" id="demo" hidden>
     <h2>デモ用（試作だけのボタン）</h2>
     <button id="reset" type="button">おみくじの記録を消す</button>
-    <button id="st1" type="button">スタンプを1つふやす</button>
-    <button id="stall" type="button">スタンプを全部集める</button>
-    <button id="st0" type="button">スタンプを0にする</button>
+    <button id="plus" type="button">ひとことを書いたことにする</button>
     <button id="fake" type="button">スマホをふったことにする</button>
   </section>
 </div>
@@ -275,7 +286,7 @@ function pick(){
 function hhmm(iso){ const d = new Date(iso); return isNaN(d) ? "" : `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
 
 /* ---------- 画面 ---------- */
-let shown = null, busy = false, zenbu = false;   // shown：いま開いている紙  busy：引いている途中  zenbu：履歴をぜんぶ見せる
+let shown = null, busy = false;   // shown：いま開いている紙  busy：引いている途中
 function showPaper(r, kai, anim){
   shown = r; const f = r.msg ? r : (FORTUNES.find(x => x.no === r.no) || FORTUNES[0]);
   $("#p-kai").textContent = kai + "回目のおみくじ";
@@ -300,29 +311,26 @@ function showPaper(r, kai, anim){
   refresh();
 }
 const toPaper = () => $("#paper").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start" });
-// あと何回、ボタン、履歴を、いまのスタンプと記録に合わせる
+// あと何回、ボタン、履歴を、いまの記録に合わせる
 function refresh(msg){
   if (busy || armed) return;
-  const k = MY.kuji(), more = k.left > 0, kai = k.all ? "" : `（あと${k.left}回）`, s = canShake && !noSensor, L = $("#left");
-  L.classList.toggle("zero", !more);
-  L.innerHTML = k.all ? "<b>スタンプぜんぶ達成！</b><br>ごほうびに、何度でも引けます。"
-    : more ? `<b>あと${k.left}回</b> 引けます。スタンプ1つで、もう1回ふえます。` : `<b>スタンプを集めると、もう1回引けます。</b><br><a href="stamp.html">スタンプのページへ</a>`;
-  $("#draw").hidden = !more; $("#draw").disabled = false; $("#draw2").hidden = !more || !s;
-  $("#draw").textContent = (k.n ? "もう1回" : "") + (s ? "ふって引く" : k.n ? "引く" : "おみくじを引く");
-  if (!k.n && s) $("#draw").textContent = "スマホをふって引く";
-  $("#again").hidden = !more; $("#again").textContent = "もう1回引く" + kai; $("#tostamp").hidden = more;
-  $("#note").textContent = msg || (!more ? "" : s ? "ボタンを押してから、スマホをしっかり持ってふってください。" : "結果はこのスマホに残ります。");
-  // 履歴：引いた順。多いときは新しい10まいだけ見せて、前の分はボタンで開く
-  const from = k.n - k.list.length, cut = zenbu ? 0 : Math.max(0, k.list.length - 10), ol = $("#r-list"); ol.innerHTML = "";
-  $("#rireki").hidden = !k.list.length; $("#mae").hidden = !cut; $("#mae").textContent = `前に引いた${cut}まいも見る`;
-  k.list.forEach((r, i) => { if (i < cut) return;
+  const k = MY.kuji(), more = k.left > 0, sm = canShake && !noSensor, L = $("#left");
+  L.hidden = !k.used && !k.plus; L.classList.toggle("zero", !more);
+  L.innerHTML = more ? `<b>ひとことを、ありがとう！</b><br>おみくじを、${k.left > 1 ? "2回" : "もう1回"}引けます。`
+    : k.plus ? "おみくじは、2回までです。<br>引いた紙は、下でいつでも見られます。" : '<b>ひとことを書くと、もう1回引けます。</b><br><a href="board.html">ひとことボードへ</a>';
+  $("#draw").hidden = !more; $("#draw").disabled = false; $("#draw2").hidden = !more || !sm;
+  $("#draw").textContent = sm ? (k.used ? "もう1回、ふって引く" : "スマホをふって引く") : k.used ? "もう1回引く" : "おみくじを引く";
+  $("#again").hidden = !more; $("#again").textContent = "もう1回引く"; $("#toboard").hidden = more || k.plus;
+  $("#note").textContent = msg || (!more ? "" : sm ? "ボタンを押してから、スマホをしっかり持ってふってください。" : "結果はこのスマホに残ります。");
+  // 履歴：引いた順
+  const from = k.n - k.list.length, ol = $("#r-list"); ol.innerHTML = ""; $("#rireki").hidden = !k.list.length;
+  k.list.forEach((r, i) => {
     const b = document.createElement("button"), cell = (t, x) => { const e = document.createElement(t); e.textContent = x; b.appendChild(e); }; b.type = "button";
     cell("span", (from + i + 1) + "回目"); cell("b", r.rank); cell("span", "第" + numName(r.no)); cell("span", hhmm(r.at).split(" ")[1] || "");
     if (shown && shown.at === r.at) b.setAttribute("aria-current", "true");
     b.addEventListener("click", () => { if (busy) return; if (armed) disarm(); showPaper(r, from + i + 1, false); toPaper(); });
     const li = document.createElement("li"); li.appendChild(b); ol.appendChild(li); });
 }
-$("#mae").addEventListener("click", () => { zenbu = true; refresh(); });
 $("#tocard").addEventListener("click", () => { if (shown) MY.kujiCard(shown); });   // 開いている紙で、カードを作る
 function putBack(){ shown = null; $("#paper").classList.remove("show", "anim"); $("#box").classList.remove("out", "shake"); }   // 紙をしまって、棒を箱にもどす
 
@@ -384,13 +392,29 @@ $("#oto").addEventListener("click", () => { Oto.on = !Oto.on; otoLabel(); if (Ot
 otoLabel();
 try { localStorage.removeItem("minmachi-v3-oto-kind"); } catch(e){}   // 見本のころに選んだ音の記録を片づける
 
+/* ---------- 受付用のリセット（緊急のときだけ） ----------
+   題名を3秒長押しすると出る。合言葉は景品交換と同じもので、シート側で確かめる（このページには書かない） */
+{ const h = $("h1"), box = $("#uke"), pass = $("#uke-pass"), msg = $("#uke-msg"), go = $("#uke-go"); let t = 0, x = 0, y = 0;
+  const stop = () => clearTimeout(t), close = () => { box.hidden = true; pass.value = ""; msg.textContent = ""; };
+  h.addEventListener("pointerdown", e => { stop(); x = e.clientX; y = e.clientY; t = setTimeout(() => { if (busy) return; if (armed) disarm(); refresh(); box.hidden = false; }, 3000); });
+  h.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 12) stop(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(n => h.addEventListener(n, stop)); h.addEventListener("contextmenu", e => e.preventDefault());
+  $("#uke-no").addEventListener("click", close); pass.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
+  go.addEventListener("click", async () => {
+    const v = pass.value.normalize("NFKC").trim(); if (!v){ msg.textContent = "合言葉を入れてください"; return; }
+    go.disabled = true; msg.textContent = "確かめています…"; let r = null; const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+    try { r = await (await fetch(MINMACHI_LOG_URL.trim(), { method:"POST", body: JSON.stringify({ type:"reset", pass:v, device: MinmachiLog.device() }), signal: ctl.signal })).json(); } catch(e){}
+    clearTimeout(to); go.disabled = false;
+    if (r && r.ok){ MY.kujiReset(); putBack(); close(); refresh("リセットしました。もう1回引けます。"); scrollTo({ top:0 }); return; }
+    msg.textContent = !r ? "つながりませんでした。電波のいい所で、もう一度押してください" : r.reason === "pass" ? "合言葉がちがいます" : r.reason === "locked" ? "まちがいが続いたので、10分ほど使えません"
+      : r.reason === "off" ? "シートに合言葉が入っていません" : "シートの新しい版をまだ入れていないので、使えません";
+  });
+}
+
 if (DEMO){
   $("#demo").hidden = false;
-  const mark = a => { try { localStorage.setItem("minmachi-v3-stamps", JSON.stringify(a)); } catch(e){} refresh(); }, have = () => MY.stamps().map(b => b.code);
   $("#reset").addEventListener("click", () => { if (busy) return; if (armed) disarm(); MY._k = null; try { localStorage.removeItem(MY.KUJI); localStorage.removeItem("minmachi-v3-omikuji"); } catch(e){} putBack(); refresh(); scrollTo({ top:0 }); });
-  $("#st1").addEventListener("click", () => { const h = have(), b = BOOTHS.find(b => !h.includes(b.code)); if (b) mark([...h, b.code]); });
-  $("#stall").addEventListener("click", () => mark(BOOTHS.map(b => b.code)));
-  $("#st0").addEventListener("click", () => mark([]));
+  $("#plus").addEventListener("click", () => { MY.kujiPlus(); refresh(); });
   // 試作だけ：本当にふったときと同じ形の値を、同じ所に流す（パソコンでも流れを見られるように）
   $("#fake").addEventListener("click", () => {
     if (busy || armed || MY.kuji().left <= 0) return; Oto.ready(); putBack(); arm(true); scrollTo({ top:0, behavior:"smooth" }); const t0 = performance.now() + 700;
@@ -400,7 +424,7 @@ if (DEMO){
 
 // まだ引けるなら、すぐ引ける画面に。もう引けないなら、さいごに引いた紙を出しておく
 { const k = MY.kuji(); if (k.left <= 0 && k.list.length) showPaper(k.list[k.list.length - 1], k.n, false); else refresh(); }
-// スタンプを押してもどってきたとき、回数を合わせる
+// ひとことを書いてもどってきたとき、回数を合わせる
 addEventListener("pageshow", e => { if (e.persisted) refresh(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 </script>

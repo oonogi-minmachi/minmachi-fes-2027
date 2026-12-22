@@ -41,17 +41,20 @@ const MY = {
   stamps(){ try { const a = JSON.parse(localStorage.getItem("minmachi-v3-stamps") || "[]");
     return Array.isArray(a) ? a.map(c => BOOTHS.find(b => b.code === c)).filter(Boolean) : []; } catch(e){ return []; } },
   omikuji(){ try { const r = JSON.parse(localStorage.getItem("minmachi-v3-omikuji") || "null"); return r && r.rank ? r : null; } catch(e){ return null; } },
-  /* おみくじ：さいしょの1回＋スタンプ1つにつき1回。全部集めたら何度でも（left が Infinity）。
-     n:引いた数  list:引いた順の結果  stamps:スタンプの数。回数はいつもスタンプの種類から数えるので、同じスタンプでは増えない */
+  /* おみくじ：だれでも1回。ひとことボードに書いたら、もう1回（もらえるのは1回だけ。全部で2回まで）
+     used:引いた数  plus:ひとことを書いた  n:今までの全部の数  list:引いた順の結果（リセットしても消えない） */
   KUJI:"minmachi-v3-omikuji-rireki", _k:null,
   kuji(){
     let k = this._k; try { k = JSON.parse(localStorage.getItem(this.KUJI) || "null") || k; } catch(e){}
     let list = k && Array.isArray(k.list) ? k.list.filter(r => r && r.rank) : [];
     if (!k){ const r = this.omikuji(); if (r) list = [r]; }   // 1回だけだったころに引いた分も、1回目として数える
-    const n = Math.max(list.length, k && Number(k.n) || 0), stamps = new Set(this.stamps().map(b => b.no)).size, all = stamps >= BOOTHS.length;
-    return { n, list, stamps, all, left: all ? Infinity : Math.max(0, 1 + stamps - n) };
+    const n = Math.max(list.length, k && Number(k.n) || 0), used = k && k.used != null ? Number(k.used) || 0 : Math.min(1, n), plus = !!(k && k.plus);
+    return { n, list, used, plus, left: Math.max(0, 1 + plus - used) };
   },
-  kujiAdd(r){ const k = this.kuji(), v = this._k = { n:k.n + 1, list:[...k.list, r].slice(-500) }; try { localStorage.setItem(this.KUJI, JSON.stringify(v)); } catch(e){} this.kujiCard(r); },
+  kujiSave(c){ const { n, list, used, plus } = Object.assign(this.kuji(), c); this._k = { n, list, used, plus }; try { localStorage.setItem(this.KUJI, JSON.stringify(this._k)); } catch(e){} },
+  kujiAdd(r){ const k = this.kuji(); this.kujiSave({ n:k.n + 1, used:k.used + 1, list:[...k.list, r].slice(-50) }); this.kujiCard(r); },
+  kujiPlus(){ if (this.kuji().plus) return false; this.kujiSave({ plus:true }); return true; },   // ひとことが送れたとき。はじめての1回だけ true
+  kujiReset(){ this.kujiSave({ used:0, plus:false }); },   // 受付用：最初の状態にもどす（引いた紙は残る）
   kujiCard(r){ try { localStorage.setItem("minmachi-v3-omikuji", JSON.stringify(r)); } catch(e){} },   // 記念カードに入れる1まい
   words(){ try { const a = JSON.parse(localStorage.getItem("minmachi-v3-board-mine") || "[]"); return Array.isArray(a) ? a.filter(m => m && m.t).map(m => String(m.t)) : []; } catch(e){ return []; } }
 };
