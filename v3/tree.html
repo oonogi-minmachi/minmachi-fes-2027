@@ -17,7 +17,7 @@
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-  body{margin:0;background:#fdeee6;color:var(--ink);
+  body{margin:0;background:#fbf6ea;color:var(--ink);
     font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans",sans-serif;
     line-height:1.5;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
   button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
@@ -85,8 +85,8 @@
   .pad .row button{border:2px solid var(--ink);border-radius:14px;background:#fff;font-weight:700;font-size:14px;line-height:1.3;padding:9px 4px}
   .pad .row button:active{background:#fdf1ee}
   .pad .row .day{background:var(--ink);color:#fff}
-  .pad .sub{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-  .pad .sub button{border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;padding:6px 2px}
+  .pad .sub{display:grid;grid-template-columns:3fr 3fr 3.4fr 3.9fr;gap:6px;margin-top:8px}
+  .pad .sub button{border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:12px;font-weight:700;padding:6px 0;white-space:nowrap}
   .pad .sub button[aria-pressed="true"]{background:#fff1b8}
   .screen .pad{display:none}
   .leave{display:none;position:fixed;right:3vmin;bottom:3vmin;z-index:5;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-weight:700;padding:8px 16px;opacity:.85}
@@ -103,11 +103,12 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=46"></script>
-<script src="js/log.js?v=46"></script>
-<script src="js/booths.js?v=46"></script>
-<script src="js/share.js?v=46"></script>
-<script src="js/tree.js?v=46"></script>
+<script src="js/tabbar.js?v=47"></script>
+<script src="js/log.js?v=47"></script>
+<script src="js/booths.js?v=47"></script>
+<script src="js/share.js?v=47"></script>
+<script src="js/tree.js?v=47"></script>
+<script src="js/kirie.js?v=47"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -158,6 +159,7 @@ const SAMPLE_WORDS = [
     <button type="button" id="b-sound" aria-pressed="false">音を出す</button>
     <button type="button" id="b-pic">木の写真</button>
     <button type="button" id="b-screen">会場の画面</button>
+    <button type="button" id="b-art">絵柄をかえる</button>
   </div>
 </div>
 <button type="button" class="leave" id="leave">もどる</button>
@@ -167,7 +169,11 @@ const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const SRC = Q.get("src") === "sheet" ? "sheet" : TREE_SOURCE;
 const rand = a => a[Math.floor(Math.random() * a.length)];
-const tree = new MinmachiTree($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight ? innerHeight - p.getBoundingClientRect().top : 0; } });
+// 絵柄：切り絵（はじめの絵柄）と線画。「絵柄をかえる」か、アドレスの ?art=line・?art=kirie で切りかわる
+const ART_KEY = "minmachi-v3-tree-art";
+const ART = Q.get("art") || (() => { try { return localStorage.getItem(ART_KEY); } catch(e){ return null; } })() || "kirie";
+document.body.classList.toggle("line", ART === "line");
+const tree = new (ART === "line" ? MinmachiTree : MinmachiKirie)($("#sky"), { stages:TREE_STAGES.map(s => s[1]), onStage:stageUp, onFlower:say, top:() => { const b = document.querySelector(".sign").getBoundingClientRect(); return b.right > innerWidth / 2 - 40 ? b.bottom : 0; }, pad:() => { const p = document.querySelector(".pad"); return p.offsetHeight ? innerHeight - p.getBoundingClientRect().top : 0; } });
 window.tree = tree;
 
 /* ---------- 数と、ふえたお知らせ ---------- */
@@ -331,6 +337,7 @@ $("#b-pic").addEventListener("click", async () => {
   const r = await SharePic.go(await SharePic.blob(c), "minmachi-tree.png", "みんなで育てた木");
   if (r === "hold") note("このブラウザでは保存できませんでした", "", "#c98f88");
 });
+$("#b-art").addEventListener("click", () => { try { localStorage.setItem(ART_KEY, ART === "line" ? "kirie" : "line"); } catch(e){} const u = new URL(location.href); u.searchParams.delete("art"); u.searchParams.set("n", tree.n - MY.stamps().length); location.replace(u); });
 let lock = null, idle = 0;
 async function screen_(on){
   document.body.classList.toggle("screen", on);
@@ -347,7 +354,7 @@ if (Q.get("screen") === "1") screen_(true);
 
 /* ---------- はじめる ---------- */
 { const n = MY.stamps().length, m = $("#mine");
-  if (n){ const s = document.createElement("span"); s.id = "own"; s.hidden = SRC === "sheet"; s.textContent = SRC === "sheet" ? "あなたのスタンプも、この木の葉になっています" : `金のふちの葉 ${n}まいが、あなたの葉`; m.appendChild(s); }
+  if (n){ const s = document.createElement("span"); s.id = "own"; s.hidden = SRC === "sheet"; s.textContent = SRC === "sheet" ? "あなたのスタンプも、この木の葉になっています" : ART === "line" ? `金のふちの葉 ${n}まいが、あなたの葉` : `大きい葉 ${n}まいが、あなたの葉`; m.appendChild(s); }
   else { const a = document.createElement("a"); a.href = "stamp.html"; a.textContent = "スタンプを押すと、あなたの葉がつきます"; m.appendChild(a); } }
 tree.hour = nowHour();
 setInterval(() => { if (!day && $("#clock").hidden) tree.hour = nowHour(); }, 60000);

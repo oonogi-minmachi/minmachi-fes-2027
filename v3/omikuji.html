@@ -43,6 +43,15 @@
     color:#fff;background:var(--shu);border:none;border-radius:999px;padding:15px;cursor:pointer;box-shadow:0 3px 0 rgba(85,38,15,.25)}
   .draw:disabled{opacity:.6}
   .draw[hidden]{display:none}
+  .draw.plain{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:16px;padding:11px;margin-top:10px}
+  /* ふっているとき：たまり具合の丸 */
+  .shakeui{display:none;margin:12px 0 0;text-align:center}
+  .shakeui b{display:block;font-size:24px;letter-spacing:.04em}
+  .shakeui i{display:inline-block;width:20px;height:20px;margin:8px 5px 0;border-radius:50%;background:#ecdfd5;transition:transform .2s,background .2s}
+  .shakeui i.on{background:var(--shu);transform:scale(1.25)}
+  .armed .shakeui{display:block}
+  .armed #draw{display:none}
+  .armed .box{animation:none;transition:transform .09s linear;transform:rotate(var(--r,0deg)) translateY(var(--y,0px))}
   .note{margin:10px 2px 0;font-size:13px;color:var(--ink2);text-align:center}
 
   /* 結果の紙 */
@@ -78,8 +87,9 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=46"></script>
-<script src="js/log.js?v=46"></script>
+<script src="js/tabbar.js?v=47"></script>
+<script src="js/log.js?v=47"></script>
+<script src="js/shake.js?v=47"></script>
 <script>
 /* =====================================================================
    おみくじの中身は、みんまちのシートの「おみくじ」タブから読みます（書きかえると1分ほどで反映）。
@@ -127,7 +137,7 @@ const DEMO = true;   // 本番では false にすると、下の「もう一度�
     <a class="back" href="extra.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>おたのしみ</a>
   </div>
   <h1>おみくじ</h1>
-  <p class="lead">ひとり1回。箱をふって、きょうの運だめし。</p>
+  <p class="lead">ひとり1回。スマホをふって、きょうの運だめし。</p>
 
   <div class="stage">
     <div class="box" id="box">
@@ -152,7 +162,9 @@ const DEMO = true;   // 本番では false にすると、下の「もう一度�
     </div>
   </div>
 
+  <div class="shakeui" id="shakeui" role="status"><b id="shake-t">スマホをふって！</b><span id="shake-d"></span></div>
   <button class="draw" id="draw" type="button">おみくじを引く</button>
+  <button class="draw plain" id="draw2" type="button" hidden>ふらずに、ボタンで引く</button>
   <p class="note" id="note">結果はこのスマホに残ります。</p>
 
   <section class="paper" id="paper" aria-live="polite">
@@ -171,6 +183,7 @@ const DEMO = true;   // 本番では false にすると、下の「もう一度�
   <section class="demo" id="demo" hidden>
     <h2>デモ用（試作だけのボタン）</h2>
     <button id="reset" type="button">もう一度引く（記録を消す）</button>
+    <button id="fake" type="button">スマホをふったことにする</button>
   </section>
 </div>
 
@@ -254,7 +267,7 @@ function showPaper(r, anim){
   p.classList.add("show");
   stickNo(f.no);
   $("#box").classList.add("out");
-  $("#draw").hidden = true;
+  $("#draw").hidden = true; $("#draw2").hidden = true;
   $("#note").textContent = "おみくじはひとり1回です。";
 }
 
@@ -263,35 +276,78 @@ function reset(){
   try { localStorage.removeItem(KEY); } catch(e){}
   $("#paper").classList.remove("show", "anim");
   $("#box").classList.remove("out", "shake");
-  $("#draw").hidden = false; $("#draw").disabled = false;
-  $("#note").textContent = "結果はこのスマホに残ります。";
+  $("#draw").disabled = false; ready();
   window.scrollTo({ top:0 });
 }
 
-$("#draw").addEventListener("click", () => {
+/* ---------- 引く（ふっても、ボタンでも、ここを1回だけ通る） ---------- */
+function drawOnce(shaken){
+  disarm();
   if (load()) { showPaper(load(), false); return; }
   const r = pick();
   save(r);                                   // 先に残すので、ふっている途中で閉じても1回は1回
-  $("#draw").disabled = true;
+  $("#draw").disabled = true; $("#draw2").hidden = true;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const box = $("#box");
   stickNo(r.no);
   if (reduce){ showPaper(r, false); return; }
-  box.classList.add("shake");
-  setTimeout(() => { box.classList.remove("shake"); box.classList.add("out"); }, 1300);
+  const wait = shaken ? 250 : 1300;   // もうふったあとなら、すぐに棒が出る
+  if (!shaken) box.classList.add("shake");
+  setTimeout(() => { box.classList.remove("shake"); box.classList.add("out"); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); }, wait);
   setTimeout(() => {
     showPaper(r, true);
     setTimeout(() => $("#paper").scrollIntoView({ behavior:"smooth", block:"start" }), 150);
-  }, 2200);
+  }, wait + 900);
+}
+
+/* ---------- スマホをふって引く ----------
+   ボタンを押してからだけ、動きのセンサーを見る（iPhoneは、このとき許可を聞かれる）。
+   許可しない、センサーがない、パソコンのときは、今までどおりボタンで引ける */
+const canShake = typeof DeviceMotionEvent !== "undefined" && window.isSecureContext && matchMedia("(pointer: coarse)").matches;
+let armed = false, heard = false, quiet = 0, giveup = 0, noSensor = false;
+for (let i = 0; i < ShakeMeter.NEED; i++) $("#shake-d").appendChild(document.createElement("i"));
+const meter = new ShakeMeter((n, done) => {
+  [...$("#shake-d").children].forEach((d, i) => d.classList.toggle("on", i < n));
+  $("#shake-t").textContent = n >= ShakeMeter.NEED - 2 ? "もうすこし！" : n ? "いいかんじ！" : "スマホをふって！";
+  if (n && navigator.vibrate) navigator.vibrate(25);
+  if (done) drawOnce(true);
 });
+function onMotion(e){ if (!armed) return; if (meter.push(e, performance.now())){ heard = true; const x = Math.max(-1, Math.min(1, meter.x / 22)); $("#box").style.setProperty("--r", x * 20 + "deg"); $("#box").style.setProperty("--y", -Math.abs(x) * 14 + "px"); } }
+function ready(msg){ // はじめの画面
+  const s = canShake && !noSensor; $("#draw").hidden = false; $("#draw").textContent = s ? "スマホをふって引く" : "おみくじを引く"; $("#draw2").hidden = !s;
+  $("#note").textContent = msg || (s ? "ボタンを押してから、スマホをしっかり持ってふってください。" : "結果はこのスマホに残ります。");
+}
+function disarm(){ armed = false; removeEventListener("devicemotion", onMotion); clearTimeout(quiet); clearTimeout(giveup); document.body.classList.remove("armed"); }
+function arm(fake){
+  meter.reset(); [...$("#shake-d").children].forEach(d => d.classList.remove("on")); $("#shake-t").textContent = "スマホをふって！";
+  armed = true; heard = false; document.body.classList.add("armed"); $("#draw2").hidden = false; $("#note").textContent = "まわりの人にぶつからないように、しっかり持ってね。";
+  if (fake) return;
+  addEventListener("devicemotion", onMotion);
+  quiet = setTimeout(() => { if (!heard){ noSensor = true; disarm(); ready("このスマホでは、ふる動きを読めませんでした。ボタンで引けます。"); } }, 1500);
+  giveup = setTimeout(() => { if (armed){ disarm(); ready(); } }, 30000);   // しまったスマホで引けてしまわないように、30秒で終わる
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && armed){ disarm(); ready(); } });
+$("#draw").addEventListener("click", async () => {
+  if (load() || !canShake || noSensor){ drawOnce(false); return; }
+  try {
+    if (typeof DeviceMotionEvent.requestPermission === "function" && await DeviceMotionEvent.requestPermission() !== "granted") throw 0;
+  } catch(e){ noSensor = true; ready("ふる動きは使わずに、ボタンで引けます。"); return; }
+  arm();
+});
+$("#draw2").addEventListener("click", () => drawOnce(false));
 
 if (DEMO){
   $("#demo").hidden = false;
   $("#reset").addEventListener("click", reset);
+  // 試作だけ：本当にふったときと同じ形の値を、同じ所に流す（パソコンでも流れを見られるように）
+  $("#fake").addEventListener("click", () => {
+    if (load() || armed) return; arm(true); scrollTo({ top:0, behavior:"smooth" }); const t0 = performance.now() + 700;
+    const id = setInterval(() => { if (!armed){ clearInterval(id); return; } const t = (performance.now() - t0) / 1000; onMotion({ acceleration:{ x:t < 0 ? 0 : 22 * Math.sin(t * 2 * Math.PI * 2.2), y:0, z:0 } }); }, 16);
+  });
 }
 
 const saved = load();
-if (saved) showPaper(saved, false);
+if (saved) showPaper(saved, false); else ready();
 </script>
 </body>
 </html>
