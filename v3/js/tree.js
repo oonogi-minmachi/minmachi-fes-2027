@@ -162,7 +162,7 @@ class MinmachiTree {
 
   /* ---------- 枝の場所（風でゆれる） ---------- */
   layout(){
-    const S = this.S = .40 + .60 * this.g, t = this.t, B = this.br, wind = this.still ? 0 : 1, g = this.g;
+    const S = this.S = .50 + .50 * this.g, t = this.t, B = this.br, wind = this.still ? 0 : 1, g = this.g;
     this.pos = B.map(() => null);
     B.forEach((b, i) => {
       const f = b.d === 0 ? 1 : Math.max(0, Math.min(1, (g - b.b) / .22)), e = f * (2 - f);
