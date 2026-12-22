@@ -30,7 +30,8 @@ class MinmachiKirie extends MinmachiTree {
       const P = [], pick = [];
       C.forEach(([x, y, q], c) => { for (let k = 0; k < 26; k++){ const a = r(0, 6.28), d = Math.sqrt(R()) * .78; P.push({ s:mk({ c, u:Math.cos(a) * d, v:Math.sin(a) * d }), x:x + Math.cos(a) * d * q, y:y + Math.sin(a) * d * q, m:1e9 }); } });
       // 花から先に、広くはなして場所をきめる（育って大きくなっても、葉やほかの花にかからないように）
-      for (let i = 0; i < nl + nf; i++){ const c = i ? P.reduce((a, b) => b.m > a.m ? b : a) : P.reduce((a, b) => b.y < a.y ? b : a), w = i < nf ? 1.55 : 1; pick.push(c.s); P.forEach(q => q.m = Math.min(q.m, Math.hypot(q.x - c.x, q.y - c.y) / w)); c.m = -1; }
+      for (let i = 0; i < nl + nf; i++){ const Q = i < nf ? P.filter(q => C.some(([x, y, e]) => e - Math.hypot(q.x - x, q.y - y) > [0, 0, 44, 56, 62, 64][st])) : P, c = i ? Q.reduce((a, b) => b.m > a.m ? b : a) : Q.reduce((a, b) => b.y < a.y ? b : a), w = i < nf ? 1.55 : 1;   // 花は、葉のまとまりのふちからも少しはなす
+         pick.push(c.s); P.forEach(q => q.m = Math.min(q.m, Math.hypot(q.x - c.x, q.y - c.y) / w)); c.m = -1; }
       this.fs.push(pick.slice(0, nf)); this.ls.push(pick.slice(nf));
       if (st === 5){ const s = P.reduce((a, b) => b.m > a.m ? b : a); this.fruit = []; for (let i = 0; i < 6; i++){ const c = P.reduce((a, b) => b.m > a.m ? b : a); this.fruit.push(c.s); P.forEach(q => q.m = Math.min(q.m, Math.hypot(q.x - c.x, q.y - c.y))); c.m = -1; } }
     });
