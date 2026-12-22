@@ -108,11 +108,11 @@
   .screen .bar b,.screen .bar.long b{font-size:4.2vmin;line-height:4.8vmin}
   .screen .bar.long b{font-size:3.6vmin;line-height:4vmin}
   .screen .bar small{font-size:2.2vmin;line-height:2.8vmin}
-  .leave{display:none;position:fixed;right:3vmin;top:3vmin;z-index:5;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-weight:700;padding:8px 16px;opacity:.85}
-  #full{right:calc(3vmin + 92px)}
-  .screen .leave{display:block}
-  .leave[hidden]{display:none !important}
-  .screen.idle .leave{opacity:0;transition:opacity .6s}
+  /* 会場の画面のすみのボタン。「全画面にする」は全画面でない間だけ出す。「普通の画面に戻す」は全画面の間、マウスを動かすか画面に触れると出て、4秒で消える */
+  .full{display:none;position:fixed;right:2vmin;top:2vmin;z-index:5;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-weight:700;padding:8px 16px;opacity:.85}
+  .screen .full{display:block}
+  .full[hidden]{display:none !important}
+  .screen.idle #exit{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
   .screen.idle{cursor:none}
   @media (max-height:560px){ body:not(.screen) .pad .sub{display:none} }
   @media (prefers-reduced-motion: reduce){.bar.in > *,.bump{animation:none}}
@@ -121,6 +121,7 @@
 </style>
 </head>
 <body>
+<script>if (new URLSearchParams(location.search).get("screen") === "1") document.body.classList.add("screen");   // 会場の画面は、来場者用の見た目を一瞬も出さないように、いちばん先に決める</script>
 <script src="js/tabbar.js?v=5"></script>
 <script src="js/log.js?v=9"></script>
 <script src="js/booths.js?v=1"></script>
@@ -135,7 +136,7 @@
    みんまちのシートに入ったスタンプとひとことの数で育つ（js/log.js の送り先から20秒ごとに読む）
    TREE_STAGES … 葉が何まいで、つぎの姿に変わるか（来る人数の見こみで決める）。名前と、始まる枚数
                  絵に描く葉と花の数には上限がある（js/tree.js の CAP）。多い分は木の大きさと数字で見せる
-   会場の大きな画面では 管理ページ（staff.html）の「会場の画面をひらく」か tree.html?screen=1 を開き、右上の「全画面にする」を押す（マウスを動かすと出る）
+   会場の大きな画面では monitor.html（tree.html?screen=1 と同じ画面）を開き、右上の「全画面にする」を押す
    ===================================================================== */
 const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 100], ["花の木", 200], ["実りの木", 350]];
 /* ===================================================================== */
@@ -164,8 +165,8 @@ const TREE_STAGES = [["芽", 0], ["若木", 10], ["木", 40], ["大きな木", 1
     <button type="button" id="b-pic">木の写真</button>
   </div>
 </div>
-<button type="button" class="leave" id="leave">もどる</button>
-<button type="button" class="leave" id="full" hidden>全画面にする</button>
+<button type="button" class="full" id="full" hidden>全画面にする</button>
+<button type="button" class="full" id="exit" hidden>普通の画面に戻す</button>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -320,11 +321,11 @@ async function screen_(on){
 function wake(){ document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 4000); }
 ["pointermove", "pointerdown", "keydown"].forEach(n => addEventListener(n, wake, { passive:true }));
 document.addEventListener("visibilitychange", async () => { if (!document.hidden && document.body.classList.contains("screen")){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} } });
-const goFull = () => { const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
-// 会場の画面（?screen=1）は、スタッフの管理ページから開く。「全画面にする」は、そこにいつも出す。全画面になっている間と、全画面にできないスマホでは出さない
-const fullState = () => { $("#full").hidden = !document.fullscreenEnabled || !!document.fullscreenElement; };
-$("#full").addEventListener("click", goFull); document.addEventListener("fullscreenchange", fullState); fullState();
-$("#leave").addEventListener("click", () => screen_(false));
+// 全画面と普通の画面の切りかえ。どちらも同じ木の画面のままで、ほかのページには移らない
+const fullState = () => { const el = document.fullscreenElement, f11 = matchMedia("(display-mode: fullscreen)").matches; $("#exit").hidden = !el; $("#full").hidden = !document.fullscreenEnabled || !!el || f11; };
+$("#full").addEventListener("click", () => document.documentElement.requestFullscreen().catch(() => {}));
+$("#exit").addEventListener("click", () => document.exitFullscreen().catch(() => {}));
+document.addEventListener("fullscreenchange", () => { fullState(); wake(); }); addEventListener("resize", fullState); fullState();
 if (Q.get("screen") === "1") screen_(true);
 
 /* ---------- はじめる ---------- */
