@@ -12,12 +12,11 @@ class WordFlow {
     setInterval(() => this.next(), 80);
   }
   get active(){ return this.on && !this.still && this.items.size > 0; }
-  // いま出してよいひとこと（新しい順）。返り値は、はじめて見る文
+  // いま出してよいひとこと（新しい順）
   set(list){
-    const ok = new Set(list.filter(Boolean)), fresh = [];
+    const ok = new Set(list.filter(Boolean));
     [...this.items.keys()].forEach(t => { if (!ok.has(t)) this.drop(t); });
-    [...ok].reverse().forEach(t => { if (!this.items.has(t)){ this.add(t); fresh.push(t); } });
-    return fresh;
+    [...ok].reverse().forEach(t => { if (!this.items.has(t))this.add(t); });
   }
   // fresh：いま届いたもの。札で見せるあいだ少し待ってから、つぎに流す
   add(t, fresh){

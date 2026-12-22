@@ -114,14 +114,14 @@
 </style>
 </head>
 <body>
-<script src="js/tabbar.js?v=64"></script>
-<script src="js/log.js?v=64"></script>
-<script src="js/booths.js?v=64"></script>
-<script src="js/share.js?v=64"></script>
-<script src="js/tree.js?v=64"></script>
-<script src="js/kirie.js?v=64"></script>
-<script src="js/sodatsu.js?v=64"></script>
-<script src="js/flow.js?v=64"></script>
+<script src="js/tabbar.js?v=65"></script>
+<script src="js/log.js?v=65"></script>
+<script src="js/booths.js?v=65"></script>
+<script src="js/share.js?v=65"></script>
+<script src="js/tree.js?v=65"></script>
+<script src="js/kirie.js?v=65"></script>
+<script src="js/sodatsu.js?v=65"></script>
+<script src="js/flow.js?v=65"></script>
 <script>
 /* =====================================================================
    みんなで育てる木の設定
@@ -329,7 +329,8 @@ function apply(r, first){
   if (r.seq.length < seq.length || (seq && !r.seq.startsWith(seq.slice(0, 20)))){ tree.clear(); seq = ""; nWords = 0; birds = 0; first = true; }   // 記録を消したとき
   const add = r.seq.slice(seq.length); seq = r.seq; const many = first || add.length >= 40; if (many) tree.fast = true;
   if (many) [...add].forEach(c => leaf(boothOf(parseInt(c, 36)))); else [...add].forEach((c, i) => setTimeout(() => leaf(boothOf(parseInt(c, 36)), { fly:true, mute:i > 5 }), i * 260));
-  if (!many && r.words > nWords && document.body.classList.contains("screen")){ MinmachiFeed.poll(); setTimeout(() => { for (; nWords < r.words; nWords++) flower("", { fly:true, mute:true }); retext(); }, 9000); }   // 会場の画面では、文と一緒に花が咲くように、先に文を読む
+  const gap = r.words - nWords; if (!many && gap >= 8){ tree.fast = true; for (; nWords < r.words; nWords++) flower(""); tree.fast = false; }   // しばらく離れていた分は、一気に咲かせる
+  else if (!many && gap > 0 && document.body.classList.contains("screen")){ MinmachiFeed.poll(); setTimeout(() => { for (; nWords < r.words; nWords++) flower("", { fly:true, mute:true }); retext(); }, 9000); }   // 会場の画面では、文と一緒に花が咲くように、先に文を読む
   else for (; nWords < r.words; nWords++) flower("", { fly:!many });
   while (birds < r.done) bird(first);
   if (many) tree.fast = false;
@@ -343,7 +344,7 @@ async function sheet(first){
     try {
       const r = await (await fetch(MINMACHI_LOG_URL.trim() + "?type=tree&test=" + (APP_DEMO ? 1 : 0), { cache:"no-store" })).json();
       if (r && r.ok && typeof r.seq === "string"){ ok = true; if (HOME.wait){ delete HOME.wait; HOME.text = "あなたのスタンプも、この木の葉になっています"; if (!cur) show(null); } const v = { seq:r.seq.replace(/[^0-9a-z]/g, ""), words:Math.min(500, Number(r.words) || 0), done:Math.min(500, Number(r.done) || 0) }; apply(v, first && !seq); try { localStorage.setItem(LAST, JSON.stringify(v)); } catch(e){} $("#src").textContent = APP_DEMO ? "テストの記録で育っています" : ""; }
-      else $("#src").textContent = "シートの貼り直し待ちです（まだ数を読めません）";
+      else $("#src").textContent = "シートの貼り直し待ち";
     } catch(e){ $("#src").textContent = "電波待ち。最後に読めた木を出しています"; }
   }
   setTimeout(sheet, ok ? 20000 + Math.random() * 4000 : 40000);
@@ -391,7 +392,9 @@ if (SRC === "sheet"){
   MinmachiFeed.onBoard = items => {
     if (!items) return;
     texts = items.map(i => i.t);
-    const fresh = flow.set(texts), scr = document.body.classList.contains("screen");
+    // 新しく届いたもの：いちばん上から、見たことのある文までの間だけ（かくして出てきた古い文や、また出した文は、お知らせしない）
+    const k = texts.findIndex(t => flow.items.has(t)), fresh = [...new Set(k < 0 ? texts : texts.slice(0, k))].reverse(), scr = document.body.classList.contains("screen");
+    flow.set(texts);
     if (!first && scr) fresh.forEach((t, i) => { flow.add(t, true); setTimeout(() => { if (!texts.includes(t)) return; nWords++; flower(t, { fly:true }); }, i * 900); });
     first = false;
     wait_ = wait_.filter(m => !m.word || texts.includes(m.word)); if (cur && cur.word && !texts.includes(cur.word)) show(wait_.shift() || null);
